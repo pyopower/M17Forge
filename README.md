@@ -1,16 +1,56 @@
 # M17Forge
 
-**M17Forge is based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed. It is not an
-official RadioFoundry release.** It adds M17 stream voice (Codec 2 3200) to RadioFoundry: see
-[docs/spec/m17.md](docs/spec/m17.md). Everything else follows RadioFoundry, merged in regularly. M17 has been tried
-on air on the TYT MD-UV380; other radios build but are untested.
+**M17 digital voice for the TYT MD-UV380 and similar radios.** M17Forge is
+[RadioFoundry](https://github.com/radiofoundry/radiofoundry) (free multi-mode firmware: DMR, FM and more) with
+**M17** added: [Codec 2](https://github.com/pyopower/codec2-rforge) 3200 runs in software on the radio's own CPU,
+so no extra hardware is needed. It is not an official RadioFoundry release.
 
-**Licenses.** RadioFoundry's code and M17Forge's own code are MIT. The voice codec, Codec 2
-([third_party/codec2](third_party/codec2)), is under the LGPL, version 2.1 ([LICENSES/LGPL-2.1-only.txt](LICENSES/LGPL-2.1-only.txt)): its source, with our changes, is in that submodule, so you
-can rebuild and relink the firmware with your own copy. An image built with `CONFIG_M17=y` contains it and its
-license applies to that part. Images never contain the AMBE codec.
+### 🌐 [Install it from your browser: pyopower.github.io/M17Forge](https://pyopower.github.io/M17Forge/)
 
-Report M17Forge problems here, not to RadioFoundry. The text below is RadioFoundry's README.
+| | |
+|---|---|
+| **[Web installer](https://pyopower.github.io/M17Forge/flash/)** | Chrome or Edge, radio on USB. Backs up the radio first, installs, updates, and can put the original firmware back |
+| **[Codeplug editor](https://pyopower.github.io/M17Forge/codeplug/)** | Channels, zones, contacts, DMR ID database |
+| **[Releases](https://github.com/pyopower/M17Forge/releases)** | The firmware images, for the [command line tool](docs/user/02-installing.md) |
+
+Your files never leave your computer: the installer and the tools send nothing to any server.
+
+## Radios
+
+| Radio | M17 | Tried on air |
+|---|---|---|
+| TYT MD-UV380 / MD-UV390 / Retevis RT3S (5 W) | ✅ | ✅ voice, through a hotspot to an M17 echo |
+| TYT MD-UV390 Plus (10 W) | ✅ | same firmware as the 5 W radio |
+| Baofeng DM-1701 | ✅ | ⚠️ not yet: built and checked only |
+| TYT MD-9600 | ✅ | ⚠️ not yet: built and checked only |
+
+Other RadioFoundry radios get the rest of RadioFoundry, without M17. If you try a DM-1701 or an MD-9600,
+please tell us how it went in [Issues](https://github.com/pyopower/M17Forge/issues).
+
+## Using M17
+
+1. **Settings > M17**: your callsign (empty uses the radio name), the destination (empty is `@ALL`; a reflector
+   module such as `M17-XXX A`, or `ECHO` for a hotspot's echo), TX CAN and RX CAN.
+2. Go to the VFO (**OK**, **4** Zones, first row **VFO**), type the frequency, then **\*** (quick settings) **> Mode**
+   until it shows **M17**. A channel can be M17 too.
+3. Press **PTT** and talk. Received calls show the caller's callsign.
+
+What works: voice TX and RX, source and destination callsigns, CAN, settings kept across power cycles, mic AGC
+(Settings > Mic AGC), pre-emphasis. Codec 2 3200 is a low-rate codec and can sound slightly synthetic. Packet mode,
+Codec 2 1600 and encryption are not handled (an encrypted call is not played). Details: [docs/spec/m17.md](docs/spec/m17.md).
+
+**Changed from RadioFoundry** to make room for M17 beside the satellite passes: the USB network adapter and the DMR IP
+gateway are off on the radios above. Everything else follows RadioFoundry and its manual, merged in regularly.
+
+## Licenses and reports
+
+RadioFoundry's code and M17Forge's own code are MIT. Codec 2 ([third_party/codec2](third_party/codec2)) is LGPL 2.1
+([LICENSES/LGPL-2.1-only.txt](LICENSES/LGPL-2.1-only.txt)): its source, with our changes, is in that submodule, so you
+can rebuild and relink the firmware with your own copy. Images never contain the AMBE codec: the installer keeps the
+one already in your radio.
+
+Report M17Forge problems [here](https://github.com/pyopower/M17Forge/issues), not to RadioFoundry. The text below is
+RadioFoundry's own README: its links to radiofoundry.org install RadioFoundry, without M17.
 
 ---
 
