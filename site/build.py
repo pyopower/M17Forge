@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from rfoundrysite import repo  # noqa: E402
 
-DEFAULT_REPO = "https://github.com/radiofoundry/radiofoundry"
+DEFAULT_REPO = "https://github.com/pyopower/M17Forge"
 
 
 def main(argv=None):
