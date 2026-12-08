@@ -4,8 +4,8 @@
 // A port of tools/rfoundry/rfoundry/stockfw.py; the profiles come from that file through data/flash-boards.json, so
 // both read the same table. The codec and the key are only ever handled on the user's machine.
 
-import { u32le, sha256, startsWith, crc32, hex } from "./bytes.js?v=98c47f42c4";
-import { byCodeSha, moveCode, moveBranches, branchesIn, moveWindow, unmoveWindow, tableWindow, relocate, MapError } from "./codecmap.js?v=98c47f42c4";
+import { u32le, sha256, startsWith, crc32, hex } from "./bytes.js?v=d975c5fc9f";
+import { byCodeSha, moveCode, moveBranches, branchesIn, moveWindow, unmoveWindow, tableWindow, relocate, MapError } from "./codecmap.js?v=d975c5fc9f";
 
 // code: what kind of problem it is, for the page's explanation (explain.js) and the error report: "not-vendor" (not a
 // vendor firmware file), "damaged", "other-radio" (a file for another radio; params.board names it), "wrong-key" (it

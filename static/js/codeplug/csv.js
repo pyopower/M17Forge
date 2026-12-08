@@ -6,9 +6,9 @@
 // their references cleared. A file may hold only some columns: the others keep their values. Problems come back as
 // {row, column, code, params}, and the page words them.
 
-import { parseFreq, parseTone, mhz } from "./fields.js?v=98c47f42c4";
-import { LIMITS, POWER_NAMES, CALL_TYPES, validDtmf } from "./records.js?v=98c47f42c4";
-import { newChannel, newContact, remove, assignNumbers } from "./model.js?v=98c47f42c4";
+import { parseFreq, parseTone, mhz } from "./fields.js?v=d975c5fc9f";
+import { LIMITS, POWER_NAMES, CALL_TYPES, validDtmf } from "./records.js?v=d975c5fc9f";
+import { newChannel, newContact, remove, assignNumbers } from "./model.js?v=d975c5fc9f";
 
 // --- RFC 4180 ---
 

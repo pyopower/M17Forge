@@ -1,9 +1,9 @@
 {
  "format": "rfoundry-site/1",
- "git": "9f522dbb",
- "version": "9f522dbb",
+ "git": "83c2c4d4",
+ "version": "v26.12.1-4-g83c2c4d4",
  "built": "2026-12-08",
- "release": "v26.12",
+ "release": "v26.12.1",
  "beta": "",
  "branch": "m17forge",
  "repo": "https://github.com/pyopower/M17Forge",
@@ -40,7 +40,7 @@
  },
  "tool": {
   "zip": "downloads/rfoundry-tool.zip",
-  "sha256": "633db7529348d91ce8f801b558ae4b26727febb0b7b912c961b5f50958b6b5a6",
-  "size": 564067
+  "sha256": "444ee8b9a95cd89a31849fc41387b446bd9d94c8b73a5e53330a8268c7c7095f",
+  "size": 564141
  }
 }

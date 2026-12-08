@@ -4,30 +4,30 @@
 // written back to the radio. Everything runs in the page; the codeplug never leaves it unless the user puts it in a
 // bug report (report.js). The working codeplug is kept in this browser (IndexedDB) so a reload doesn't lose edits.
 
-import { h, t, ROOT, HOME, button, notice, download, progressBar, num as fmtNum, date as fmtDate } from "../flasher/dom.js?v=98c47f42c4";
-import { equal } from "../flasher/bytes.js?v=98c47f42c4";
-import { SerialStream, serialSupported, serialApi, RFOUNDRY_USB, CABLES, browserErrorKey, noDeviceChosen, knownRadioPort } from "../flasher/link.js?v=98c47f42c4";
-import { CodeplugImage, IDDB_HEADER, EDITOR_REGIONS } from "../codeplug/image.js?v=98c47f42c4";
-import { decode, encode, empty, remove, validate, newChannel, newContact, numberAll, assignNumbers, followListen } from "../codeplug/model.js?v=98c47f42c4";
-import { LIMITS, decodeGeneral } from "../codeplug/records.js?v=98c47f42c4";
-import { CpsSerial, TransportError, estimate, keepIdentity, IDENTITY, iddbRanges, idDbEnd } from "../codeplug/transport.js?v=98c47f42c4";
-import { FastError } from "../codeplug/fastlink.js?v=98c47f42c4";
-import { areaForWrite, KEYS, RECORD_KEYS, SIG_HZ_MAX, SIG_HZ_UNIT, SIG_MS_MAX, SIG_STEPS } from "../codeplug/kv.js?v=98c47f42c4";
-import { toSerial, CLICK_WAIT_MS } from "../flasher/netmode.js?v=98c47f42c4";
-import { convert as convertDb, readHeader as dbHeader } from "../codeplug/iddb.js?v=98c47f42c4";
-import { convertIddb, fitIddb, eraseIddb, iddbEnd } from "../codeplug/sources/output.js?v=98c47f42c4";
-import { FakeCpsRadio } from "../codeplug/fakecps.js?v=98c47f42c4";
-import { Grid } from "./grid.js?v=98c47f42c4";
-import { History } from "./undo.js?v=98c47f42c4";
-import { bulkColumns, columns, channelForm, formDialog, membersDialog, refLabel, parseAreaKey } from "./views.js?v=98c47f42c4";
-import { systemsTab, systemsShown, modeSettingsPart } from "./modesview.js?v=98c47f42c4";
-import { syncModes, countSecrets, withoutSecrets } from "../codeplug/channelmodes.js?v=98c47f42c4";
-import { openFile, saveBytes, tftpBytes, datedName, FileError, imageFrom, saveDraft, loadDraft, clearDraft } from "./files.js?v=98c47f42c4";
-import { extensions } from "./extensions.js?v=98c47f42c4";
-import "./parts.js?v=98c47f42c4";
-import * as diag from "../diag.js?v=98c47f42c4";
-import { initReporting, reportedLine } from "../report.js?v=98c47f42c4";
-import { updateFor } from "../flasher/version.js?v=98c47f42c4";
+import { h, t, ROOT, HOME, button, notice, download, progressBar, num as fmtNum, date as fmtDate } from "../flasher/dom.js?v=d975c5fc9f";
+import { equal } from "../flasher/bytes.js?v=d975c5fc9f";
+import { SerialStream, serialSupported, serialApi, RFOUNDRY_USB, CABLES, browserErrorKey, noDeviceChosen, knownRadioPort } from "../flasher/link.js?v=d975c5fc9f";
+import { CodeplugImage, IDDB_HEADER, EDITOR_REGIONS } from "../codeplug/image.js?v=d975c5fc9f";
+import { decode, encode, empty, remove, validate, newChannel, newContact, numberAll, assignNumbers, followListen } from "../codeplug/model.js?v=d975c5fc9f";
+import { LIMITS, decodeGeneral } from "../codeplug/records.js?v=d975c5fc9f";
+import { CpsSerial, TransportError, estimate, keepIdentity, IDENTITY, iddbRanges, idDbEnd } from "../codeplug/transport.js?v=d975c5fc9f";
+import { FastError } from "../codeplug/fastlink.js?v=d975c5fc9f";
+import { areaForWrite, KEYS, RECORD_KEYS, SIG_HZ_MAX, SIG_HZ_UNIT, SIG_MS_MAX, SIG_STEPS } from "../codeplug/kv.js?v=d975c5fc9f";
+import { toSerial, CLICK_WAIT_MS } from "../flasher/netmode.js?v=d975c5fc9f";
+import { convert as convertDb, readHeader as dbHeader } from "../codeplug/iddb.js?v=d975c5fc9f";
+import { convertIddb, fitIddb, eraseIddb, iddbEnd } from "../codeplug/sources/output.js?v=d975c5fc9f";
+import { FakeCpsRadio } from "../codeplug/fakecps.js?v=d975c5fc9f";
+import { Grid } from "./grid.js?v=d975c5fc9f";
+import { History } from "./undo.js?v=d975c5fc9f";
+import { bulkColumns, columns, channelForm, formDialog, membersDialog, refLabel, parseAreaKey } from "./views.js?v=d975c5fc9f";
+import { systemsTab, systemsShown, modeSettingsPart } from "./modesview.js?v=d975c5fc9f";
+import { syncModes, countSecrets, withoutSecrets } from "../codeplug/channelmodes.js?v=d975c5fc9f";
+import { openFile, saveBytes, tftpBytes, datedName, FileError, imageFrom, saveDraft, loadDraft, clearDraft } from "./files.js?v=d975c5fc9f";
+import { extensions } from "./extensions.js?v=d975c5fc9f";
+import "./parts.js?v=d975c5fc9f";
+import * as diag from "../diag.js?v=d975c5fc9f";
+import { initReporting, reportedLine } from "../report.js?v=d975c5fc9f";
+import { updateFor } from "../flasher/version.js?v=d975c5fc9f";
 
 const TABS = ["radio", "channels", "zones", "contacts", "rxLists", "dtmfContacts", "aprs", "systems", "iddb", "problems"];
 const TABLE_MAX = { channels: LIMITS.channels, zones: LIMITS.zones, contacts: LIMITS.contacts, rxLists: LIMITS.rxLists, dtmfContacts: LIMITS.dtmfContacts, aprs: LIMITS.aprs };

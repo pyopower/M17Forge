@@ -5,7 +5,7 @@
 // (site/static/vendor/tom-select, loaded by the editor page). Typing filters the list, the arrow keys move, Enter or a
 // click picks, and a value missing from the list is still taken when spec.accept() allows it. Without the library (the
 // host tests, a blocked script) the input stays a text box with the values as a datalist.
-import { h } from "../flasher/dom.js?v=98c47f42c4";
+import { h } from "../flasher/dom.js?v=d975c5fc9f";
 
 let listN = 0;
 
