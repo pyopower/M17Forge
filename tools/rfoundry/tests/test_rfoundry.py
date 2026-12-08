@@ -2482,6 +2482,14 @@ class FlashLog(unittest.TestCase):
         cli.urllib.request.urlopen = fake
         self.addCleanup(setattr, cli.urllib.request, "urlopen", real)
         os.environ.pop("REPORTING", None)
+        # M17Forge turns reporting off (cli.REPORTING); the code path is still tested with it on
+        self.addCleanup(setattr, cli, "REPORTING", cli.REPORTING)
+        cli.REPORTING = True
+
+    def test_off_by_default_in_m17forge(self):
+        cli.REPORTING = False
+        self.assertIsNone(cli.flash_started(self.args(), DM1701, {"version": "v0.1.0"}))
+        self.assertEqual(self.sent, [])
 
     def args(self, off=False):
         return cli.build_parser().parse_args(["flash", "x.bin"] + (["--no-reporting"] if off else []))

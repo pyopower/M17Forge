@@ -13,7 +13,7 @@ import urllib.request
 
 from . import manifest as mf
 
-DEFAULT_REPO = "radiofoundry/radiofoundry"
+DEFAULT_REPO = "pyopower/M17Forge"	# M17Forge's releases
 API = "https://api.github.com/repos/%s/releases/%s"
 
 

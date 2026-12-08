@@ -67,6 +67,7 @@ class UsageError(Exception):
 # minimal non-invasive reporting for helping the RadioFoundry project track programming failures; opt out with
 # --no-reporting or env REPORTING=0
 FLASH_LOG_URL = "https://api.radiofoundry.org/v1/flashes"
+REPORTING = False	# M17Forge
 
 
 def _send_in_background(method, url, body):
@@ -84,7 +85,8 @@ def _send_in_background(method, url, body):
 
 
 def flash_started(args, board, man):
-    if args.no_reporting or os.environ.get("REPORTING") == "0":
+    # M17Forge: never reports; the service above is RadioFoundry's, for RadioFoundry's own installs
+    if not REPORTING or args.no_reporting or os.environ.get("REPORTING") == "0":
         return None
     fid = str(uuid.uuid4())
     sent = _send_in_background("POST", FLASH_LOG_URL, {
