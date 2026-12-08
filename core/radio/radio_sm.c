@@ -6716,9 +6716,12 @@ static const radio_air_ops_t *air_ops(const radio_sm_t *sm)
 #elif CONFIG_NXDN
 	(void)sm;
 	return &radio_nxdn_air;
-#else
+#elif CONFIG_P25
 	(void)sm;
 	return &radio_p25_air;
+#else
+	(void)sm;
+	return &radio_m17_air;	// M17 is the only air-framed mode
 #endif
 }
 

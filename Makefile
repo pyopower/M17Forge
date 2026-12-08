@@ -472,7 +472,9 @@ endif
 # Hot code builds $(OPT_HOT) where the rest is $(OPT): DSP and FEC kernels that run per sample or per burst, where
 # unrolling and scheduling pay for their flash. LTO keeps each function's level
 OPT_HOT ?= -O2
-HOT_SRC := core/dmr/fec/dmrFec.c core/dmr/fec/dmrSoftBptc.c core/air/air_softmodem.c
+HOT_SRC := core/dmr/fec/dmrFec.c core/dmr/fec/dmrSoftBptc.c
+# M17's softmodem shares the CPU with Codec2: there it is worth the flash -O2 costs (about 1.3 KB)
+HOT_SRC += $(if $(filter y,$(CONFIG_M17)),core/air/air_softmodem.c)
 $(filter $(HOT_SRC:%.c=$(BUILD)/%.o),$(APP_OBJ)): CFLAGS_APP += $(OPT_HOT)
 
 $(filter %.o,$(APP_SRC:%.c=$(BUILD)/%.o)): $(BUILD)/%.o: %.c

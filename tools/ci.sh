@@ -69,8 +69,9 @@
 #
 # Build trees: build/ci/<board>-<config>/ (logs next to them). The exit status is 0 only when nothing failed.
 set -u
-# Switches the maximal configuration leaves off on every board: bench diagnostics, never in a release
-MAXIMAL_SKIP="AUDIO_PROBE AIR_RAW DEBUGLINK_DMRIP"
+# Switches the maximal configuration leaves off on every board: bench diagnostics, never in a release; and M17, whose
+# Codec2 (about 39 KB of flash, a 16 KB stack) fits only beside a trimmed set (each board's [ci] extra "m17")
+MAXIMAL_SKIP="AUDIO_PROBE AIR_RAW DEBUGLINK_DMRIP M17"
 cd "$(dirname "$0")/.." || exit 2
 
 QUICK=0
