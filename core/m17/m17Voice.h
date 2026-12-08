@@ -21,6 +21,15 @@
 
 #define M17_VOICE_QUEUE		16	// received frames (320 ms), power of two
 #define M17_VOICE_PRIME		4	// queued before playback starts (two stream frames)
+#define M17_AGC_TARGET		3300u	// speech RMS the AGC aims at, about -20 dBFS
+#define M17_AGC_GATE		60u	// a block quieter than this (at the user's gain, about -55 dBFS) holds the gain
+#define M17_AGC_START_Q8	1024u	// +12 dB at key-up
+#define M17_AGC_MAX_Q8		4096u	// +24 dB
+#define M17_AGC_FALL_Q8		228u	// -1 dB a block at most
+#define M17_AGC_RISE_Q8		262u	// +0.2 dB a block at most (5 dB a second)
+#define M17_PRE_EMPH_Q15	24576	// 0.75 (pre_emphasis)
+#define M17_MAKEUP_Q8		1024u	// +12 dB with the AGC off
+#define M17_VOICE_SHED_US	25000u	// a decode longer than this (wall time) skips the next frame (rx_block)
 #define M17_VOICE_TX_QUEUE	8	// encoded frames waiting for the engine (160 ms), power of two
 // Codec2 3200's memory. Its state (26292 bytes on the STM32, best fit, third_party/codec2/README.RadioFoundry) goes
 // into the regions the platform lends while M17 runs (m17VoiceBegin's extra) and the rest into M17_VOICE_ARENA. Its
@@ -56,6 +65,11 @@ typedef struct {
 	uint32_t stack_free;	// the least of M17_VOICE_STACK left unused so far
 	uint32_t begin_fails;	// Codec2 did not fit
 	uint32_t c2_us_max;	// the longest Codec2 call, wall time (other tasks' share included)
+	uint32_t c2_enc_us_max, c2_dec_us_max;	// the same, encodes and decodes apart
+	uint32_t c2_enc_calls, c2_enc_us_sum;	// encodes and their summed wall time (the mean)
+	uint32_t c2_dec_calls, c2_dec_us_sum;
+	uint32_t c2_over20;	// calls over 20 ms, one audio block's time
+	uint32_t rx_shed;	// good frames not decoded: the decode before ran over M17_VOICE_SHED_US
 	uint32_t c2_asserts;	// Codec2's own checks that failed (rfassert/assert.h), and the first one's place
 	uint16_t c2_assert_line;
 	char c2_assert_file[14];
@@ -72,6 +86,8 @@ bool m17VoiceBegin(m17_voice_mem_t *mem, const m17_voice_region_t *lent);
 void m17VoicePoll(void);
 void m17VoiceTx(bool on);
 void m17VoiceSetMicGainQ8(uint16_t q8);
+// Settings > Mic AGC for M17 too: on, the gain follows the speech (m17Voice.c agc_gain); off, a fixed makeup gain
+void m17VoiceSetAgc(bool on);
 void m17VoiceEnd(void);
 bool m17VoiceStreaming(void);
 typedef bool (*m17_voice_mixer_t)(int16_t *spk);

@@ -46,6 +46,11 @@ void debuglink_view_m17(const radio_view_t *v, dl_text_t *t)
 	dl_text(t, "m17.v.tx_mic_muted=%u\nm17.v.arena_used=%u\nm17.v.arena=%u\nm17.v.begin_fails=%u\n",
 		(unsigned)vs.tx_mic_muted, (unsigned)vs.arena_used, (unsigned)M17_VOICE_ARENA, (unsigned)vs.begin_fails);
 	dl_text(t, "m17.v.c2_us_max=%u\n", (unsigned)vs.c2_us_max);
+	dl_text(t, "m17.v.c2_enc=%u/%u/%u\nm17.v.c2_dec=%u/%u/%u\nm17.v.c2_over20=%u\n", (unsigned)vs.c2_enc_calls,
+		(unsigned)(vs.c2_enc_calls ? vs.c2_enc_us_sum / vs.c2_enc_calls : 0u), (unsigned)vs.c2_enc_us_max,
+		(unsigned)vs.c2_dec_calls, (unsigned)(vs.c2_dec_calls ? vs.c2_dec_us_sum / vs.c2_dec_calls : 0u),
+		(unsigned)vs.c2_dec_us_max, (unsigned)vs.c2_over20);
+	dl_text(t, "m17.v.rx_shed=%u\n", (unsigned)vs.rx_shed);
 	dl_text(t, "m17.v.stack_free=%u\nm17.v.c2_asserts=%u\nm17.v.c2_assert=%s:%u\n", (unsigned)vs.stack_free,
 		(unsigned)vs.c2_asserts, vs.c2_assert_file, (unsigned)vs.c2_assert_line);
 #else

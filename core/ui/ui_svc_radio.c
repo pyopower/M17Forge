@@ -34,6 +34,7 @@
 #if CONFIG_M17
 #include "radio/radio_m17.h"
 #include "m17/m17.h"
+#include "m17/m17Voice.h"
 #endif
 #if CONFIG_P25
 #include "radio/radio_p25.h"
@@ -470,6 +471,9 @@ void ui_svc_apply(uint8_t id, int32_t value)
 		bool agc = (id == UI_SET_MIC_AGC ? value : ui_svc_setting_get(UI_SET_MIC_AGC)) != 0;
 		ambeVoiceSetEncodeOptions(VOCODER_OPT_TONE_FRAMES | (nr ? VOCODER_OPT_NOISE_REDUCTION : 0u) |
 					  (agc ? VOCODER_OPT_AGC : 0u));
+#if CONFIG_M17
+		m17VoiceSetAgc(agc);
+#endif
 		if (id == UI_SET_MIC_AGC) {
 			apply_mic_gain(ui_svc_setting_get(UI_SET_MIC_GAIN), agc);
 		}
