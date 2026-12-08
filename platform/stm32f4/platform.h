@@ -41,6 +41,9 @@ void board_sysboot_prepare(void);
 // and the quiesce, copy-to-SRAM-base and jump. The transmitter goes off first (board_rf_safe); the power latch, display
 // and USB pins stay
 uint8_t *stm32_stub_region(uint32_t *size);
+// M17 borrows the staging buffer while it runs (NULL: a stub load began this boot), and gives it back
+uint8_t *stm32_stub_stage_lend(uint32_t *size);
+void stm32_stub_stage_return(void);
 bool stm32_enter_stub(uint32_t entry);
 // With CONFIG_WATCHDOG and the IWDG running: true only for an image whose header (stub/stm32f4/f4stub_header.h) says
 // the stub feeds the IWDG. Otherwise true

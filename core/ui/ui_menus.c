@@ -6570,7 +6570,8 @@ static const ui_scr_def_t tools_screen = {
 
 typedef enum { ST_TOGGLE, ST_LIST, ST_NUMBER, ST_ACTION } set_type_t;
 enum { SA_DIAG, SA_FIRMWARE, SA_CODEPLUG, SA_RESET, SA_MY_RADIO, SA_CRASH, SA_LANGUAGE, SA_HARDWARE, SA_FIXED_POS,
-	SA_SAVE_GPS_POS, SA_DATA_SERVICES, SA_BL_TEST, SA_SIG_BEGIN, SA_SIG_END, SA_SIG_IDLE };	// signaling tone steps, by sig_event_t
+	SA_SAVE_GPS_POS, SA_DATA_SERVICES, SA_BL_TEST, SA_SIG_BEGIN, SA_SIG_END, SA_SIG_IDLE,	// signaling tone steps, by sig_event_t
+	SA_M17_SRC, SA_M17_DST };	// M17's callsigns (m17_call_edit)
 
 typedef struct {
 	tr_id_t name;			// TRN; TR_NONE for a key's row (set_name)
@@ -7024,6 +7025,34 @@ static const set_item_t s_my_radio[] = {
 	// Also in Advanced, where users didn't look for it
 	ACTION(TRN(TITLE_ABOUT, "About"), "firmware version release build date", SA_FIRMWARE),
 };
+#if CONFIG_M17
+// M17 (docs/spec/ui.md 4): our callsign, whom we call, the CAN sent and the one heard (kept in settings_t m17_*)
+static const set_item_t s_m17[] = {
+	ACTION(TRN(M17_ROW_CALLSIGN, "Callsign"), "M17 source my call", SA_M17_SRC),
+	ACTION(TRN(M17_ROW_DESTINATION, "Destination"), "M17 reflector call ALL target", SA_M17_DST),
+	NUMBER(TRN(M17_ROW_TX_CAN, "TX CAN"), "M17 channel access number", UI_SET_M17_TX_CAN, 0, 15, 1, NULL),
+	NUMBER(TRN(M17_ROW_RX_CAN, "RX CAN"), "M17 channel access number filter", UI_SET_M17_RX_CAN, -1, 15, 1, NULL),
+};
+
+static char m17_text[10];
+static bool m17_text_dst;
+
+static void m17_call_kept(void)
+{
+	if (ui_svc_m17_set_call(m17_text_dst, m17_text))
+		ui_toast(TR(TOAST_SAVED, "Saved"));
+	else
+		ui_toast(TR(M17_TOAST_NOT_CALLSIGN, "Not an M17 callsign"));
+}
+
+static void m17_call_edit(bool dst)
+{
+	m17_text_dst = dst;
+	ui_svc_m17_call(dst, m17_text);
+	ui_text_open(m17_text, sizeof m17_text - 1u);
+	text_done = m17_call_kept;
+}
+#endif
 static const set_item_t s_advanced[] = {
 	ACTION(TRN(TITLE_ABOUT, "About"), "firmware version license authors", SA_FIRMWARE),
 	ACTION(TRN(TITLE_CODEPLUG, "Codeplug"), NULL, SA_CODEPLUG),
@@ -7073,6 +7102,9 @@ static const set_group_t groups[] = {
 		s_sigtones),
 #endif
 	GROUP(TRN(SET_ROW_ADVANCED, "Advanced"), s_advanced),
+#if CONFIG_M17
+	GROUP(TRN(SET_ROW_M17, "M17"), s_m17),	// last: the groups above keep their keys
+#endif
 };
 #define GROUPS	(sizeof groups / sizeof groups[0])
 
@@ -7620,6 +7652,15 @@ static void group_item(uint16_t i, ui_item_t *it)
 		strcpy(it->value, "-");
 	if (s->type == ST_NUMBER && s->id == UI_SET_MIC_GAIN && !edit && mic_agc_on())
 		strcpy(it->value, "AGC");
+#if CONFIG_M17
+	if (s->type == ST_ACTION && (s->id == SA_M17_SRC || s->id == SA_M17_DST)) {
+		ui_svc_m17_call(s->id == SA_M17_DST, it->value);
+		if (!it->value[0])
+			str_copy(it->value, sizeof it->value, TR(M17_VALUE_RADIO_NAME, "Radio name"));
+	}
+	if (s->type == ST_NUMBER && s->id == UI_SET_M17_RX_CAN && (edit ? set_value : ui_svc_setting_get(s->id)) < 0)
+		str_copy(it->value, sizeof it->value, TR(M17_VALUE_ANY_CAN, "Any"));
+#endif
 	if (edit)
 		it->flags |= UI_ITEM_EDIT;
 	if (set_why_not(s) != NULL)
@@ -7713,6 +7754,10 @@ static void group_select(uint16_t i, bool hold)
 #endif
 #if CONFIG_POSITION
 		case SA_FIXED_POS: ui_push(SCR_FIXED_POS, 0); break;
+#endif
+#if CONFIG_M17
+		case SA_M17_SRC: m17_call_edit(false); break;
+		case SA_M17_DST: m17_call_edit(true); break;
 #endif
 #if CONFIG_POSITION && CONFIG_GPS && CONFIG_SATELLITE_TLE
 		case SA_SAVE_GPS_POS:

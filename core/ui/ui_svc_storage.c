@@ -157,6 +157,14 @@ static __attribute__((noinline)) int32_t setting_get_radio(uint8_t id)
 {
 	radio_settings_t rs;
 	switch (id) {
+#if CONFIG_M17
+	case UI_SET_M17_TX_CAN:
+	case UI_SET_M17_RX_CAN: {
+		radio_m17_settings_t m;
+		radio_m17_settings(&m);
+		return id == UI_SET_M17_TX_CAN ? m.tx_can : m.rx_can == M17_CAN_ANY ? -1 : m.rx_can;
+	}
+#endif
 	case UI_SET_KEY_TONES:
 	case UI_SET_TONE_VOLUME:
 	case UI_SET_TOT_S:
@@ -436,6 +444,21 @@ bool ui_svc_setting_set(uint8_t id, int32_t value)
 	}
 #endif
 	switch (id) {
+#if CONFIG_M17
+	case UI_SET_M17_TX_CAN:
+	case UI_SET_M17_RX_CAN: {
+		radio_m17_settings_t m;
+		if (value < (id == UI_SET_M17_RX_CAN ? -1 : 0) || value > 15)
+			return false;
+		radio_m17_settings(&m);
+		if (id == UI_SET_M17_TX_CAN)
+			m.tx_can = (uint8_t)value;
+		else
+			m.rx_can = value < 0 ? M17_CAN_ANY : (uint8_t)value;
+		radio_m17_set_settings(&m);	// kept in settings_t (radio_m17.c)
+		return true;
+	}
+#endif
 	case UI_SET_KEY_TONES:
 	case UI_SET_TONE_VOLUME:
 	case UI_SET_TOT_S:

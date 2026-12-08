@@ -256,11 +256,19 @@ typedef struct {
 	// copy 60 bytes
 	uint8_t sig_dmr[3];
 	uint8_t sig_fm[3];
-	uint8_t reserved11[2];		// 0
+	// M17 (appended in reserved11: an older record reads 0, nothing stored): m17_can SETTINGS_M17_STORED and the
+	// transmit CAN in bits 0-3; m17_rx_can 0 = every call, n = CAN n - 1 only
+	uint8_t m17_can;
+	uint8_t m17_rx_can;
 	// DMR AES: the end of the MI positions reserved for our overs (dmrAesSeq_t, dmr-voice.md 5.1; appended: an older
 	// record reads 0, no position yet). A restart starts here, past every position sent
 	uint32_t aes_mi_res;
+	// M17's callsigns (appended: an older record reads ""), NUL padded: ours ("" = the radio name) and whom we call
+	// ("" = broadcast); kept only with SETTINGS_M17_STORED in m17_can
+	char m17_src[10];
+	char m17_dst[10];
 } settings_t;
+#define SETTINGS_M17_STORED	0x80u
 
 // Pages: settings_t is stored as records of SETTINGS_PAGE_BYTES each (settings-store.md 2.1). Only the pages its size
 // needs are written, each with its own length, so settings_t grows by appending fields; the record's page field

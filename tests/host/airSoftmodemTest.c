@@ -306,7 +306,7 @@ static void testFit(void)
 	bb.rx_rate_hz = 96000;
 	CHECK(air_softmodem_rx_fit(&p, &bb) == 0, "96 kHz needs a decimator the board must do");
 	CHECK(!air_softmodem_rx_open(&m, &p, 96000, 0, on_chunk, NULL) && air_softmodem_rx_open(&m, &p, 8000, 0, on_chunk, NULL), "open follows the rate");
-	CHECK(sizeof(air_softmodem_t) <= 400, "state is %zu bytes", sizeof(air_softmodem_t));	// (three 8-byte pointers here)
+	CHECK(sizeof(air_softmodem_t) <= 424, "state is %zu bytes", sizeof(air_softmodem_t));	// (three 8-byte pointers here; the boards check their own room)
 }
 
 // A stream of P25-shaped symbols at every tap phase and a few tap rates: no symbol wrong, soft values on their
@@ -523,6 +523,44 @@ static void testShapes(void)
 	CHECK(out_nsync == 7, "2-level: %u syncs", out_nsync);
 }
 
+// M17's shape: syncs of 8 symbols opening frames of 192, searched near the frame grid only once locked. Every sync
+// found at every noise level the other modes meet, and no symbol lost against the full search
+static void testFrameGrid(void)
+{
+	static const struct { double sigma; double ser_max; uint8_t syncs_min; } t[] = {
+		{ 150, 0.0005, 55 }, { 300, 0.006, 55 }, { 450, 0.04, 50 } };
+	air_profile_t p;
+	air_softmodem_t m;
+
+	memset(&p, 0, sizeof(p));
+	p.sym_rate = 4800;
+	p.levels = 4;
+	p.shape = AIR_SHAPE_RRC;
+	p.shape_param = 50;
+	p.dev_outer_hz = 2400;
+	p.sync_any_syms = 192;
+	p.nsyncs = 2;
+	p.sync[0] = (air_sync_t){ .id = 1, .nsyms = 8, .max_errs = 1, .syms = { 0xFF, 0x5D } };
+	p.sync[1] = (air_sync_t){ .id = 0, .nsyms = 8, .max_errs = 1, .flags = AIR_SYNC_START_ONLY, .syms = { 0x55, 0xF7 } };
+	air_stream(&p, 0, 11000, 500, 192);	// 55 stream syncs
+	modulate(&p, 0);
+	for (uint8_t i = 0; i < 3; i++) {
+		uint32_t nerr, ncmp;
+		double rms;
+
+		sample_tap(8000, 17, 3600, 2000, 400, t[i].sigma);
+		air_softmodem_rx_open(&m, &p, 8000, 2000, on_chunk, NULL);
+		out_reset();
+		feed(&m, 8000, 0, tap_n, 256);
+		CHECK(compare(&p, 500, 192, &nerr, &ncmp, &rms), "frame grid, sigma %.0f: no sync", t[i].sigma);
+		printf("  frame grid, noise %.0f counts: %u syncs of 55, symbol errors %u of %u (%.2f %%)\n", t[i].sigma,
+		       out_nsync, nerr, ncmp, ncmp ? 100.0 * nerr / ncmp : 0);
+		CHECK(ncmp > 10000 && (double)nerr / ncmp <= t[i].ser_max, "frame grid, sigma %.0f: %u errors in %u",
+		      t[i].sigma, nerr, ncmp);
+		CHECK(out_nsync >= t[i].syncs_min, "frame grid, sigma %.0f: %u syncs", t[i].sigma, out_nsync);
+	}
+}
+
 // ── A P25 call through the tap, the modem, the framer and the receive hooks ──
 static p25_rx_unit_t got[40];
 static uint8_t got_air[40][P25_UNIT_BYTES_MAX];
@@ -692,6 +730,7 @@ int main(void)
 	testNoise();
 	testGate();
 	testShapes();
+	testFrameGrid();
 	testCall();
 	testHole();
 	printf("airSoftmodemTest: %d checks, %d failed\n", checks, failures);

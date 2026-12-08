@@ -492,6 +492,11 @@ msgctxt "QUICK_WHY_FM_ONLY_NXDN_CHANNEL"
 msgid "FM only: this is NXDN"
 msgstr "FM seul: canal NXDN"
 
+#: core/ui/ui_app.c
+msgctxt "QUICK_WHY_FM_ONLY_M17"
+msgid "FM only: this is M17"
+msgstr "FM seul : c'est M17"
+
 #: core/ui/ui_app.c core/ui/ui_menus.c
 msgctxt "WHY_NOT_IN_BUILD"
 msgid "Not in this build"
@@ -4208,6 +4213,31 @@ msgid "DMR ID and name"
 msgstr "ID DMR et nom"
 
 #: core/ui/ui_menus.c
+msgctxt "M17_ROW_CALLSIGN"
+msgid "Callsign"
+msgstr "Indicatif"
+
+#: core/ui/ui_menus.c
+msgctxt "M17_ROW_DESTINATION"
+msgid "Destination"
+msgstr "Destination"
+
+#: core/ui/ui_menus.c
+msgctxt "M17_ROW_TX_CAN"
+msgid "TX CAN"
+msgstr "CAN TX"
+
+#: core/ui/ui_menus.c
+msgctxt "M17_ROW_RX_CAN"
+msgid "RX CAN"
+msgstr "CAN RX"
+
+#: core/ui/ui_menus.c
+msgctxt "M17_TOAST_NOT_CALLSIGN"
+msgid "Not an M17 callsign"
+msgstr "Pas un indicatif M17"
+
+#: core/ui/ui_menus.c
 msgctxt "SET_ROW_FACTORY_RESET"
 msgid "Factory reset"
 msgstr "Réinit. usine"
@@ -4296,6 +4326,11 @@ msgstr "Tonalités de signalisation"
 msgctxt "SET_ROW_ADVANCED"
 msgid "Advanced"
 msgstr "Avancé"
+
+#: core/ui/ui_menus.c
+msgctxt "SET_ROW_M17"
+msgid "M17"
+msgstr "M17"
 
 #: core/ui/ui_menus.c
 msgctxt "HINT_0_9_OPEN_BACK"
@@ -4446,6 +4481,16 @@ msgstr "Pas de GPS sur radio"
 msgctxt "WHY_DMR_POSITION_NOT_IN_BUILD"
 msgid "DMR position: not in this build"
 msgstr "Pos. DMR non dispo."
+
+#: core/ui/ui_menus.c
+msgctxt "M17_VALUE_RADIO_NAME"
+msgid "Radio name"
+msgstr "Nom radio"
+
+#: core/ui/ui_menus.c
+msgctxt "M17_VALUE_ANY_CAN"
+msgid "Any"
+msgstr "Tous"
 
 #: core/ui/ui_menus.c
 msgctxt "WHY_DIAGNOSTICS_NOT_IN_BUILD"
@@ -5351,6 +5396,11 @@ msgstr "Autre TG : non lu"
 msgctxt "CALL_HINT_MON_DMON"
 msgid "MON: digital monitor"
 msgstr "MON: moniteur num."
+
+#: core/ui/ui_screens.c
+msgctxt "CALL_WHY_OTHER_CAN"
+msgid "Other CAN: not played"
+msgstr "Autre CAN : non joué"
 
 #: core/ui/ui_screens.c
 msgctxt "ACTIVITY_STATE_SQUELCH_OPEN"

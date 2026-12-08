@@ -494,6 +494,11 @@ msgctxt "QUICK_WHY_FM_ONLY_NXDN_CHANNEL"
 msgid "FM only: this is NXDN"
 msgstr "仅 FM：这是 NXDN"
 
+#: core/ui/ui_app.c
+msgctxt "QUICK_WHY_FM_ONLY_M17"
+msgid "FM only: this is M17"
+msgstr "仅 FM：这是 M17"
+
 #: core/ui/ui_app.c core/ui/ui_menus.c
 msgctxt "WHY_NOT_IN_BUILD"
 msgid "Not in this build"
@@ -4210,6 +4215,31 @@ msgid "DMR ID and name"
 msgstr "DMR ID 和名称"
 
 #: core/ui/ui_menus.c
+msgctxt "M17_ROW_CALLSIGN"
+msgid "Callsign"
+msgstr "呼号"
+
+#: core/ui/ui_menus.c
+msgctxt "M17_ROW_DESTINATION"
+msgid "Destination"
+msgstr "目标"
+
+#: core/ui/ui_menus.c
+msgctxt "M17_ROW_TX_CAN"
+msgid "TX CAN"
+msgstr "发射 CAN"
+
+#: core/ui/ui_menus.c
+msgctxt "M17_ROW_RX_CAN"
+msgid "RX CAN"
+msgstr "接收 CAN"
+
+#: core/ui/ui_menus.c
+msgctxt "M17_TOAST_NOT_CALLSIGN"
+msgid "Not an M17 callsign"
+msgstr "不是 M17 呼号"
+
+#: core/ui/ui_menus.c
 msgctxt "SET_ROW_FACTORY_RESET"
 msgid "Factory reset"
 msgstr "恢复出厂设置"
@@ -4298,6 +4328,11 @@ msgstr "信令音"
 msgctxt "SET_ROW_ADVANCED"
 msgid "Advanced"
 msgstr "高级"
+
+#: core/ui/ui_menus.c
+msgctxt "SET_ROW_M17"
+msgid "M17"
+msgstr "M17"
 
 #: core/ui/ui_menus.c
 msgctxt "HINT_0_9_OPEN_BACK"
@@ -4448,6 +4483,16 @@ msgstr "本机无 GPS"
 msgctxt "WHY_DMR_POSITION_NOT_IN_BUILD"
 msgid "DMR position: not in this build"
 msgstr "DMR 定位：本版本无"
+
+#: core/ui/ui_menus.c
+msgctxt "M17_VALUE_RADIO_NAME"
+msgid "Radio name"
+msgstr "电台名称"
+
+#: core/ui/ui_menus.c
+msgctxt "M17_VALUE_ANY_CAN"
+msgid "Any"
+msgstr "全部"
 
 #: core/ui/ui_menus.c
 msgctxt "WHY_DIAGNOSTICS_NOT_IN_BUILD"
@@ -5353,6 +5398,11 @@ msgstr "其他通话组：不播放"
 msgctxt "CALL_HINT_MON_DMON"
 msgid "MON: digital monitor"
 msgstr "MON：数字监听"
+
+#: core/ui/ui_screens.c
+msgctxt "CALL_WHY_OTHER_CAN"
+msgid "Other CAN: not played"
+msgstr "其他 CAN：不播放"
 
 #: core/ui/ui_screens.c
 msgctxt "ACTIVITY_STATE_SQUELCH_OPEN"

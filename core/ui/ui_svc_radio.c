@@ -30,6 +30,10 @@
 #if CONFIG_NXDN
 #include "radio/radio_nxdn.h"
 #endif
+#if CONFIG_M17
+#include "radio/radio_m17.h"
+#include "m17/m17.h"
+#endif
 #if CONFIG_P25
 #include "radio/radio_p25.h"
 #endif
@@ -157,7 +161,7 @@ bool ui_svc_vfo_sfr(uint8_t a)
 bool ui_svc_mode(uint8_t mode)
 {
 	if (mode != RADIO_MODE_FM && mode != RADIO_MODE_DMR && !(mode == RADIO_MODE_P25 && CONFIG_P25) &&
-	    !(mode == RADIO_MODE_NXDN && CONFIG_NXDN)) {
+	    !(mode == RADIO_MODE_NXDN && CONFIG_NXDN) && !(mode == RADIO_MODE_M17 && CONFIG_M17)) {
 		return false;
 	}
 	radio_req_mode(mode);
@@ -223,6 +227,9 @@ uint32_t ui_svc_feat_radio(void)
 #endif
 #if CONFIG_NXDN
 	       (radio_nxdn_fits() ? UI_FEAT_NXDN : 0) |
+#endif
+#if CONFIG_M17
+	       (radio_m17_fits() ? UI_FEAT_M17 : 0) |
 #endif
 	       0;
 }
@@ -547,3 +554,38 @@ void ui_svc_apply(uint8_t id, int32_t value)
 	}
 	rs_send(&was);
 }
+
+#if CONFIG_M17
+bool ui_svc_m17_call(bool dst, char out[10])
+{
+	radio_m17_settings_t m;
+
+	radio_m17_settings(&m);
+	strcpy(out, dst ? m.dst : m.src);
+	return true;
+}
+
+bool ui_svc_m17_set_call(bool dst, const char *cs)
+{
+	radio_m17_settings_t m;
+	uint8_t enc[6];
+	char up[RADIO_M17_CS_LEN + 1];
+	size_t n = strlen(cs);
+
+	while (n > 0 && cs[n - 1] == ' ')
+		n--;		// trailing spaces: not part of a callsign
+	if (n > RADIO_M17_CS_LEN)
+		return false;
+	for (size_t i = 0; i < n; i++)
+		up[i] = cs[i] >= 'a' && cs[i] <= 'z' ? (char)(cs[i] - 'a' + 'A') : cs[i];
+	up[n] = 0;
+	if (n > 0 && strcmp(up, "@ALL") && !m17_callsign_encode(up, enc))
+		return false;
+	if (dst && n == 0)
+		strcpy(up, "@ALL");
+	radio_m17_settings(&m);
+	strcpy(dst ? m.dst : m.src, up);
+	radio_m17_set_settings(&m);
+	return true;
+}
+#endif

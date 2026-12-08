@@ -7,6 +7,9 @@
 #include <string.h>
 #include "board.h"
 #include "radio/radio_p25.h"
+#if CONFIG_M17
+#include "radio/radio_m17.h"
+#endif
 #include "p25/p25_codeplug.h"
 #include "codeplug/codeplug_modes.h"
 #include "radio/radio_bands.h"
@@ -65,6 +68,13 @@ typedef struct {
 #ifdef HAL_VOCODER_LEND_BYTES
 // The platform's DMR vocoder lends its memory while P25 runs (hal_vocoder_t.lend): no copy here
 _Static_assert(sizeof(p25_mem_t) <= HAL_VOCODER_LEND_BYTES, "P25 does not fit the memory the vocoder lends");
+#elif CONFIG_M17
+// M17 runs in this memory while P25 is idle (radio_m17.c): as large as either needs
+static union {
+	p25_mem_t p25;
+	radio_m17_mem_t m17;
+} own_mem_u;
+#define own_mem	own_mem_u.p25
 #else
 static p25_mem_t own_mem;
 #endif
@@ -908,7 +918,11 @@ const radio_air_ops_t radio_p25_air = {
 #ifndef HAL_VOCODER_LEND_BYTES
 void *radio_p25_idle_mem(size_t *len)
 {
+#if CONFIG_M17
+	*len = sizeof(own_mem_u);
+#else
 	*len = sizeof(own_mem);
+#endif
 	return mem == NULL ? &own_mem : NULL;
 }
 #endif

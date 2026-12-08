@@ -192,9 +192,18 @@ static uint32_t encode_flags(void)
 	return enc_flags;
 }
 
+// The state block, lent while no DMR voice runs (hal_vocoder_t.lend): the next call builds its half again. Only the
+// M17 voice path takes it (radio_m17.c, through stm32_m17_lend); this platform defines no HAL_VOCODER_LEND_BYTES
+static void *lend(size_t *len)
+{
+	held = HELD_NONE;
+	*len = sizeof(state);
+	return state;
+}
+
 const hal_vocoder_t stm32_vocoder = {
 	.present = present, .reset = reset, .encode = encode, .decode = decode, .profile = profile,
-	.options = options, .set_options = set_options, .encode_flags = encode_flags,
+	.options = options, .set_options = set_options, .encode_flags = encode_flags, .lend = lend,
 };
 
 #endif	// CONFIG_DMR

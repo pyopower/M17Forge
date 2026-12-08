@@ -1191,6 +1191,12 @@ static void draw_talk(const radio_view_t *v, bool label_first)
 			sb_str(&b, "TG ");
 		sb_u32(&b, v->p25.talk, 1);
 #endif
+#if CONFIG_M17
+	} else if (v->ch.mode == RADIO_MODE_M17) {
+		// Where PTT goes: the destination callsign
+		sb_str(&b, GLYPH_ARROW " ");
+		sb_str(&b, v->m17.tx_dst[0] ? v->m17.tx_dst : "@ALL");
+#endif
 #if CONFIG_NXDN
 	} else if (v->ch.mode == RADIO_MODE_NXDN) {
 		// The same for NXDN: the group, or the unit's ID
@@ -2157,10 +2163,12 @@ static void draw_dmr_call(const radio_view_t *v, const ui_state_t *s)
 typedef struct {
 	bool played, enc, unit;
 	uint32_t src, dst;
+	const char *src_cs, *dst_cs;	// M17: callsigns instead of IDs
 } air_call_t;
 
 static bool air_call(const radio_view_t *v, air_call_t *c)
 {
+	memset(c, 0, sizeof(*c));
 #if CONFIG_P25
 	if (v->ch.mode == RADIO_MODE_P25 && (v->p25.flags & RADIO_P25_RX) != 0) {
 		const radio_p25_view_t *p = &v->p25;
@@ -2169,6 +2177,14 @@ static bool air_call(const radio_view_t *v, air_call_t *c)
 		c->unit = (p->flags & RADIO_P25_UNIT) != 0;
 		c->src = p->src;
 		c->dst = p->dst;
+		return true;
+	}
+#endif
+#if CONFIG_M17
+	if (v->ch.mode == RADIO_MODE_M17 && (v->m17.flags & RADIO_M17_RX) != 0) {
+		c->played = (v->m17.flags & RADIO_M17_PLAYED) != 0;
+		c->src_cs = v->m17.src;
+		c->dst_cs = v->m17.dst;
 		return true;
 	}
 #endif
@@ -2195,6 +2211,17 @@ static void air_call_line(const air_call_t *c, const font_t *f, int y)
 	char buf[64], fit[48];
 	sbuf_t b;
 
+	if (c->src_cs != NULL) {
+		// M17: "EA3XYZ > M17-213 A", or the CAN that kept it from playing
+		sb_init(&b, buf, sizeof buf);
+		sb_str(&b, c->src_cs[0] ? c->src_cs : "?");
+		sb_str(&b, " " GLYPH_ARROW " ");
+		sb_str(&b, c->dst_cs);
+		gfx_text_fit(f, c->played ? buf : TR(CALL_WHY_OTHER_CAN, "Other CAN: not played"), gfx_width(), fit,
+			     sizeof fit);
+		gfx_text(f, 0, y, fit, c->played ? ui_col.rx : ui_col.warn);
+		return;
+	}
 	if (!c->played) {
 		gfx_text_fit(f, c->enc ? TR(CALL_WHY_ENCRYPTED, "Encrypted: not played") :
 			TR(CALL_WHY_OTHER_TG, "Other TG: not played"), gfx_width(), fit, sizeof fit);

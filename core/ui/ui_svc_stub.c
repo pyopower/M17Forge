@@ -234,4 +234,6 @@ bool ui_svc_ram_set(uint8_t id, int32_t value)
 }
 
 WEAK int32_t ui_svc_setting_get(uint8_t id) { return ui_svc_ram_get(id); }
+WEAK bool ui_svc_m17_call(bool dst, char out[10]) { (void)dst; out[0] = 0; return false; }
+WEAK bool ui_svc_m17_set_call(bool dst, const char *cs) { (void)dst; (void)cs; return false; }
 WEAK bool ui_svc_setting_set(uint8_t id, int32_t value) { return ui_svc_ram_set(id, value); }

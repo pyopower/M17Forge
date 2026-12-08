@@ -119,6 +119,12 @@ AIR_PROFILES = {
             "slot_syms": 0, "sync_every_syms": 864, "idle": 0x5F,
             "syncs": [{"id": 0, "nsyms": 24, "max_errs": 4, "flags": 0, "frame_at": 0,
                        "syms": bytes([0x55, 0x75, 0xF5, 0xFF, 0x77, 0xFF])}]},
+    "m17": {"sym_rate": 4800, "levels": 4, "shape": 0, "shape_param": 50, "dev_outer_hz": 2400, "timing": 0, "bw": 0,
+            "slot_syms": 0, "sync_every_syms": 0, "idle": 0x77,
+            "syncs": [{"id": 1, "nsyms": 8, "max_errs": 1, "flags": 0, "frame_at": 0,
+                       "syms": bytes([0xFF, 0x5D, 0, 0, 0, 0])},
+                      {"id": 0, "nsyms": 8, "max_errs": 1, "flags": 1, "frame_at": 0,
+                       "syms": bytes([0x55, 0xF7, 0, 0, 0, 0])}]},
 }
 CRASH_TESTS = {"trap": 1, "assert": 2, "hang": 3, "stall": 4}
 CRASH_TOKEN = 0x48535243            # 'CRSH'
@@ -215,7 +221,7 @@ VIEW_SECTIONS = ["core", "channel", "dmr", "dmr_call", "dmr_stats", "hotspot", "
                  "storage", "dmr_ext", "dmr_data_stats", "roam", "aprs", "aprs_set", "dmr_ip", "net", "snmp", "usrp",
                  "sfr", "tasks", "crash", "watchdog", "reset", "air", "net_svc", "net_link", "cps", "board", "audio", "t3",
                  "t3_svc", "t3_roam", "voice_cap", "t3_msg", "t3_ra", "p25", "p25_trunk", "nxdn", "power",
-                 "dmrip"]
+                 "dmrip", "m17"]
 
 OP_CHANNEL_STEP, OP_ZONE_POS, OP_ZONE, OP_VFO, OP_VFO_SET, OP_VFO_STEP, OP_POWER, OP_SQUELCH, OP_BANDWIDTH, \
     OP_TONE, OP_MONITOR, OP_CLEAR_TEMP, OP_REPLY_CANCEL, OP_HOTSPOT_EXIT, OP_DMR_TARGET, OP_DMR_CONTACT, \
@@ -240,8 +246,9 @@ OP_PA_KEYUP = 37
 OP_VFO_SFR = 38
 OP_P25 = 42
 OP_NXDN = 43
+OP_M17 = 44
 P25_TALKAROUND = {"auto": 0, "on": 1, "off": 2}
-CHANNEL_MODES = {"fm": 0, "dmr": 1, "p25": 2, "nxdn": 3}
+CHANNEL_MODES = {"fm": 0, "dmr": 1, "p25": 2, "nxdn": 3, "m17": 4}
 # The VFO's SFR role names (sfrRole_t, docs/spec/sfr.md 4): off, user, user of an ERDM repeater, repeater, ERDM style
 SFR_ROLES = {"off": 0, "user": 1, "user-erdm": 2, "rpt": 3, "rpt-erdm": 4}
 OP_PA_SWEEP = 39
@@ -1469,6 +1476,26 @@ class DebugLink:
         flags = (1 if rate9600 else 0) | (2 if unit_call else 0) | (4 if emergency else 0)
         self.radio(OP_NXDN, struct.pack("<BBBHHH", flags, rx_ran, tx_ran, rx_gid, unit_id, tx_dst))
 
+    def m17_settings(self, src="", dst="@ALL", tx_can=0, rx_can=0xFF):
+        """The M17 settings (RADIO op 44; RAM only, the m17 view section shows them): our callsign ("" = the codeplug's
+        radio name), the destination, the transmit CAN and the receive CAN (0xFF every call)."""
+        def cs(x):
+            b = x.upper().encode()
+            if len(b) > 9:
+                raise ValueError("m17_settings: callsigns up to 9 characters")
+            return b.ljust(9, b"\0")
+        self.radio(OP_M17, struct.pack("<BB", tx_can, rx_can) + cs(src) + cs(dst))
+
+    def m17_settings_update(self, **kw):
+        """m17_settings with the settings in force changed only where kw says."""
+        v = self.view(["m17"])
+        if v.get("m17.built") != "1":
+            raise SystemExit("m17: not in this build")
+        cur = {"src": v.get("m17.set.src", ""), "dst": v.get("m17.set.dst", "@ALL"),
+               "tx_can": int(v.get("m17.set.tx_can", "0")), "rx_can": int(v.get("m17.set.rx_can", "255"))}
+        cur.update(kw)
+        self.m17_settings(**cur)
+
     def nxdn_settings_update(self, **kw):
         """nxdn_settings with the settings in force (the nxdn view section) changed only where kw says."""
         v = self.view(["nxdn"])
@@ -2250,6 +2277,21 @@ def cmd_radio(link, a):
             else:
                 raise SystemExit(usage)
         link.nxdn_settings_update(**kw)
+    elif op == "m17":                 # m17 [src=CALL] [dst=CALL|@ALL] [can=N] [tx_can=N] [rx_can=N|any]
+        kw = {}
+        for a in args:
+            k, _, val = a.partition("=")
+            if k in ("src", "dst"):
+                kw[k] = val.replace("_", " ")
+            elif k == "can":
+                kw["tx_can"] = kw["rx_can"] = int(val, 0)
+            elif k == "tx_can":
+                kw[k] = int(val, 0)
+            elif k == "rx_can":
+                kw[k] = 0xFF if val == "any" else int(val, 0)
+            else:
+                raise SystemExit("m17 [src=CALL] [dst=CALL|@ALL] (_ for a space) [can=N] [tx_can=N] [rx_can=N|any]")
+        link.m17_settings_update(**kw)
     elif op == "cc":                  # cc 0..15
         link.dmr_fields(cc=num(0))
     elif op == "ts":                  # ts 1|2
@@ -3198,7 +3240,7 @@ def main(argv=None):
                                   "monitor", "clear", "reply-cancel", "hotspot-exit", "target", "contact", "call-back",
                                   "target-clear", "privacy", "scan", "scan-vfo", "beep", "burst", "set", "usb",
                                   "usb-settings", "ppp", "vibrate", "mode", "cc", "ts", "sfr", "copy-vfo", "voice-test", "dtmf",
-                                  "tx-limit", "tx-drive", "pa-keyup", "pa-sweep", "pa-keyrun", "p25", "nxdn"])
+                                  "tx-limit", "tx-drive", "pa-keyup", "pa-sweep", "pa-keyrun", "p25", "nxdn", "m17"])
     p.add_argument("args", nargs="*")
     p = sub.add_parser("data", help="DMR data: sms, call alert, radio check, settings, inbox")
     p.add_argument("op", choices=["sms", "alert", "check", "settings", "inbox", "read", "emergency", "em-settings",

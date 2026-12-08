@@ -186,6 +186,10 @@ bool air_softmodem_rx_open(air_softmodem_t *m, const air_profile_t *p, uint32_t 
 		if (s->nsyms * s2 - s1 * s1 <= 0)
 			continue;	// one level only: nothing to fit
 		m->valid |= (uint8_t)(1u << i);
+		m->lev_sum[i] = (int8_t)s1;
+		m->lev_det[i] = (int16_t)(s->nsyms * s2 - s1 * s1);
+		if (s->nsyms > m->max_n)
+			m->max_n = s->nsyms;
 		// The gate's bits: bit j is the step from the symbol j + 1 back to the symbol j back
 		for (unsigned j = 0; j + 1 < s->nsyms && j < 16; j++) {
 			int d = air_sym_level(air_sym_get(s->syms, (uint16_t)(s->nsyms - 1 - j)))
@@ -345,7 +349,7 @@ static uint16_t search(const air_softmodem_t *m, unsigned back, uint8_t *which, 
 	// x[k]: the sample k symbols back
 	if (at < 0)
 		at += LINE;
-	for (unsigned k = 0; k < AIR_SYNC_SYMS_MAX; k++) {
+	for (unsigned k = 0; k < m->max_n; k++) {
 		x[k] = m->line[at];
 		at -= SPS;
 		if (at < 0)
@@ -353,7 +357,7 @@ static uint16_t search(const air_softmodem_t *m, unsigned back, uint8_t *which, 
 	}
 	for (unsigned i = 0; valid >> i; i++) {
 		const air_sync_t *s = &p->sync[i];
-		int32_t n = s->nsyms, sxe = 0, s1 = 0, s2 = 0, det, num, a, b, r, a2;
+		int32_t n = s->nsyms, sxe = 0, s1, det, num, a, b, r, a2;
 		uint32_t q;
 
 		if (!(valid >> i & 1))
@@ -364,14 +368,10 @@ static uint16_t search(const air_softmodem_t *m, unsigned back, uint8_t *which, 
 				sx += x[k];
 			summed = s->nsyms;
 		}
-		for (int k = 0; k < n; k++) {
-			int e = air_sym_level(air_sym_get(s->syms, (uint16_t)k));
-
-			sxe += x[n - 1 - k] * e;
-			s1 += e;
-			s2 += e * e;
-		}
-		det = n * s2 - s1 * s1;
+		for (int k = 0; k < n; k++)
+			sxe += x[n - 1 - k] * air_sym_level(air_sym_get(s->syms, (uint16_t)k));
+		s1 = m->lev_sum[i];
+		det = m->lev_det[i];
 		num = n * sxe - s1 * sx;
 		// Most samples stop here: no slope of the pattern's sign and size
 		if (num * 256 < lvl_min * det)
@@ -415,6 +415,22 @@ static bool gate(const air_softmodem_t *m, unsigned steps)
 	return false;
 }
 
+// Locked in a mode whose syncs open frames of one length (sync_any_syms, no 24-symbol pattern): the next sync can only
+// end a whole number of frames after the last, so the fit runs near there only. Fitting at every sample is most of the
+// soft modem's time at 4800 symbols/s. A sync missed ends the lock, and the search everywhere comes back
+#define WINDOW_SYMS	3
+
+static bool sync_may_end(const air_softmodem_t *m)
+{
+	uint16_t sp = m->p->sync_any_syms;
+	unsigned r;
+
+	if (!m->locked || !sp || m->p->sync_every_syms || m->since_sync == 0xFFFF)
+		return true;
+	r = m->since_sync % sp;
+	return r <= WINDOW_SYMS || r + WINDOW_SYMS >= sp;
+}
+
 // One filtered sample v (summed input counts, before the gain) into the line; t_us as emit's
 static void filtered(air_softmodem_t *m, int32_t v, uint32_t t_us)
 {
@@ -436,7 +452,7 @@ static void filtered(air_softmodem_t *m, int32_t v, uint32_t t_us)
 	m->due++;
 	// The fit, where it can matter: on a peak being climbed, and where the gate lets a pattern through. A peak's
 	// near side is the sample before, fitted now if it was not then
-	if (!m->hold && (m->cand_q != Q_NONE || gate(m, steps))) {
+	if (!m->hold && (m->cand_q != Q_NONE || (sync_may_end(m) && gate(m, steps)))) {
 		q = search(m, 0, &which, &lvl, &off);
 		if (!m->fitted && q <= Q_MAX) {
 			uint8_t w;

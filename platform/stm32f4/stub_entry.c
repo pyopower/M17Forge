@@ -24,11 +24,35 @@
 #define STUB_FLAG_USB_ADOPT	0x1u		// r0 at entry: the OTG_FS core is a configured CDC-ACM device (ours)
 
 static uint8_t stage[STUB_STAGE_SIZE] __attribute__((aligned(8)));
+// The staging buffer is idle until a host loads a stub: M17 borrows it while it runs (stm32_stub_stage_lend), unless a
+// load began this boot; a load asked for while it is lent is refused until it comes back
+static volatile bool stage_handed, stage_lent;
 
 uint8_t *stm32_stub_region(uint32_t *size)
 {
+	if (stage_lent) {
+		*size = 0;
+		return NULL;
+	}
+	stage_handed = true;
 	*size = sizeof(stage);
 	return stage;
+}
+
+uint8_t *stm32_stub_stage_lend(uint32_t *size)
+{
+	if (stage_handed) {
+		*size = 0;
+		return NULL;
+	}
+	stage_lent = true;
+	*size = sizeof(stage);
+	return stage;
+}
+
+void stm32_stub_stage_return(void)
+{
+	stage_lent = false;
 }
 
 static uint32_t handoff_flags(void)
