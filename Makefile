@@ -427,7 +427,7 @@ endif
 ifeq ($(CONFIG_M17),y)
 ABOUT_MORE += core/m17/THIRD_PARTY
 endif
-$(shell python3 tools/gen_about.py AUTHORS platform/$(PLATFORM)/THIRD_PARTY $(BUILD)/gen/rfoundry_about.h $(ABOUT_MORE) | grep -q changed \
+$(shell python3 tools/gen_about.py MAINTAINERS platform/$(PLATFORM)/THIRD_PARTY $(BUILD)/gen/rfoundry_about.h $(ABOUT_MORE) | grep -q changed \
 	&& rm -f $(ABOUT_OBJ))
 # The text keys every file that includes i18n.h needs (tools/i18n.py, tr_keys.h, rewritten only when a key changed:
 # the dependency files rebuild those). A failure stops the build: the old keys would compile without a word. The

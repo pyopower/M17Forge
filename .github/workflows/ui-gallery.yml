@@ -22,6 +22,7 @@ on:
       - "tests/host/sim/**"
       - "tools/ui_gallery_compare.py"
       - "tools/gen_about.py"
+      - "MAINTAINERS"
       - "AUTHORS"
       - ".github/workflows/ui-gallery.yml"
 

@@ -830,7 +830,7 @@ void ui_draw_hint(const char *text, bool toast)
 
 // --- boot splash ---
 
-// The mark: a hexagon with a skyline behind a handheld radio, signal arcs either side of its antenna. It is drawn
+// The mark: a hexagon with an anvil behind a handheld radio, signal arcs either side of its antenna. It is drawn
 // per pixel from shapes laid out on a 1024 grid (hex radius 482, center 512,512), so it scales to every display class
 // with no bitmap. Six flat colors fit the 16-entry palette of a 4 bpp panel. On a 1 bpp panel the hexagon is solid ink
 // with the radio and arcs cut out of it, and a small mark has one arc a side, so the strokes stay a pixel or more
@@ -880,13 +880,12 @@ static int mark_color(int X, int Y, bool mono, bool small)
 	}
 	if (mono)
 		return ink;
-	// Skyline: a sawtooth roof, two chimneys, in a darker orange than the hexagon
-	if (X >= 30 && X < 994) {
-		int roof = 490 - 120 * ((X - 30) % 241) / 241;
-		if (Y >= roof || (X >= 678 && X < 762 && Y >= 230 && Y < 260) || (X >= 690 && X < 750 && Y >= 250) ||
-		    (X >= 223 && X < 267 && Y >= 270))
-			return SKY;
-	}
+	// M17Forge: an anvil behind the radio (the forge), in a darker orange than the hexagon: a face with a horn to the
+	// left, a waist and a foot
+	if ((Y >= 560 && Y < 625 && X >= 150 && X < 880) ||
+	    (Y >= 560 && Y < 600 && X >= 60 && X < 150 && (Y - 560) * 90 < (X - 60) * 40) ||
+	    (Y >= 625 && Y < 730 && X >= 330 && X < 694) || (Y >= 730 && Y < 800 && X >= 250 && X < 774))
+		return SKY;
 	return ORANGE;
 }
 
@@ -903,13 +902,16 @@ static void draw_mark(int cx, int cy, int r)
 	}
 }
 
-// The wordmark: "M17" in the accent color, "Forge" in the text color, centered; returns its height
+// The wordmark: "M" in the text color, "17" in red (M17's colors), "Forge" in the text color, centered; returns its
+// height
 static int draw_wordmark(const font_t *f, int y)
 {
-	int w1 = gfx_text_width(f, "M17") + 1, w = w1 + gfx_text_width(f, "Forge");
+	const color_t red = gfx_bpp() == 1 ? ui_col.fg : RGB565(230, 0, 0);
+	int w1 = gfx_text_width(f, "M"), w2 = gfx_text_width(f, "17") + 1, w = w1 + w2 + gfx_text_width(f, "Forge");
 	int x = (gfx_width() - w) / 2;
-	gfx_text(f, x, y, "M17", gfx_bpp() == 1 ? ui_col.fg : AMBER);
-	gfx_text(f, x + w1, y, "Forge", ui_col.fg);
+	gfx_text(f, x, y, "M", ui_col.fg);
+	gfx_text(f, x + w1, y, "17", red);
+	gfx_text(f, x + w1 + w2, y, "Forge", ui_col.fg);
 	return f->h;
 }
 
