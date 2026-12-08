@@ -977,8 +977,10 @@ static uint32_t power_to_dac(const md380_cal_point_t *cal, uint8_t level)
 {
 	uint32_t lo = cal->power_dac[0], hi = cal->power_dac[1];
 	switch (level) {
-	case 0: return lo * 565u / 1000u;
-	case 1: return lo * 807u / 1000u;
+	// Measured on a UHF MD-380 at 433.45 MHz against its 1 W row (relative, 1 dB steps; 8 Dec 2026): 56.5 % of it gave
+	// about 2 mW and 80.7 % about 200 mW. 71.2 % gives -10 dB and 84.3 % -3 to -4 dB, both well above the zero point
+	case 0: return lo * 712u / 1000u;
+	case 1: return lo * 843u / 1000u;
 	case 2: return lo;
 	case 3: return hi > lo ? lo + (hi - lo) * 45u / 100u : lo;
 	default: return hi;
