@@ -144,6 +144,14 @@ static uint16_t rx_head(const air_frame_t *f, void *ctx)
 	bool synced = !(f->flags & AIR_FRAME_NO_SYNC);
 
 	e->head_kind = K_NONE;
+	// The EOT marker (its pattern repeated through a whole frame) ends a call. The soft modem doesn't search for it
+	// (one level nearly: nothing to take a timing from), so it comes as a frame placed by counting after the last
+	// one, or on a stream sync found in it. Some senders (MMDVMHost) never set the frame number's last bit: without
+	// this the call ran on into noise frames, each played as a bad one (the last syllable drawn out)
+	if (e->active && sync_diff(f->hard, 0, M17_SYNC_EOT) <= 1 && sync_diff(f->hard, M17_SYNC_SYMS, M17_SYNC_EOT) <= 1) {
+		e->head_kind = K_EOT;
+		return M17_FRAME_SYMS;
+	}
 	if (!synced) {
 		// Placed by counting: worth trying only inside a call (its voice frames)
 		if (!e->active)
