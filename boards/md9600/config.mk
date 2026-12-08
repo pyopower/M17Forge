@@ -67,3 +67,9 @@ CONFIG_LANG_ES ?= n
 # The maximal configuration leaves the other languages and their fonts (about 110 KB) out of its flash check.
 CONFIG_RX_EXT ?= n
 BOARD_NOT_WRITTEN += RX_EXT	# no receive range in its chip documents (a PLL and an IF chain, no single receiver chip)
+# M17Forge: M17 voice (Codec 2 in software) on by default beside the satellite passes, NOT YET TRIED ON THIS RADIO
+# (built and stack-checked only). Its room: the USB network
+# adapter and the DMR IP gateway that needs it are off (with them the RAM runs short)
+CONFIG_M17 ?= y
+CONFIG_DMR_IP_GATEWAY ?= n
+CONFIG_USB_NETWORK ?= n

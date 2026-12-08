@@ -2193,7 +2193,7 @@ static void ui_text_open_message(bool aprs)
 }
 #endif
 
-#if CONFIG_CHANNEL_EDIT
+#if CONFIG_CHANNEL_EDIT || CONFIG_M17	// the channel editor's names, M17's callsigns
 static void ui_text_open(char *target, uint8_t max) { text_open(target, max, SCR_TEXT); }
 #endif
 #if CONFIG_SATELLITE_TLE

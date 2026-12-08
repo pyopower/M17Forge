@@ -16,6 +16,9 @@
 #   tools/ci.sh --steps host,python   only these steps (registry, host, bench, python, firmware, licenses,
 #                                     similarity; default all)
 #   JOBS=8 tools/ci.sh          parallel make jobs (default: the CPU count)
+#   RFOUNDRY_CI_PAR=8 tools/ci.sh   build that many matrix configurations at once, each with JOBS/8 make jobs (default
+#                               1). Each build's LTO link runs on one core, so on a many-core machine this is where the
+#                               matrix's time goes; the output and the size report keep their order
 #   RFOUNDRY_CI_SANITIZE=1 tools/ci.sh   the host step also runs the host tests under ASan and UBSan (make SANITIZE=1)
 #   RFOUNDRY_CI_PRUNE=0 tools/ci.sh  keep every build tree (about 65 MB per configuration). By default each tree is
 #                               removed once its size is in the report and it built clean (the log and the .bin stay;
@@ -516,14 +519,44 @@ build() {
 	fi
 }
 
+# pbuild BOARD NAME [make variables...]: build, in the background when RFOUNDRY_CI_PAR > 1. Its output, failures,
+# warnings and report row go to files that pflush prints in the order the builds were started; pflush runs when PAR
+# builds are under way and before anything that must follow them
+PAR=${RFOUNDRY_CI_PAR:-1}
+PJOBS=$((JOBS / PAR)); [ "$PJOBS" -ge 2 ] || PJOBS=2
+PQUEUE=""
+pbuild() {
+	[ "$PAR" -gt 1 ] || { build "$@"; return; }
+	p="$OUT/par-$1-$2"
+	( FAILED=""; WARNED=""; JOBS=$PJOBS; REPORT="$p.report"; : > "$REPORT"
+	  build "$@"
+	  printf '%s' "$FAILED" > "$p.failed"; printf '%s' "$WARNED" > "$p.warned" ) > "$p.out" 2>&1 &
+	PQUEUE="$PQUEUE $p"
+	set -- $PQUEUE
+	[ $# -lt "$PAR" ] || pflush
+}
+pflush() {
+	[ -n "$PQUEUE" ] || return 0
+	wait
+	for p in $PQUEUE; do
+		cat "$p.out"
+		cat "$p.report" >> "$REPORT"
+		FAILED="$FAILED$(cat "$p.failed" 2>/dev/null)"
+		WARNED="$WARNED$(cat "$p.warned" 2>/dev/null)"
+		rm -f "$p.out" "$p.report" "$p.failed" "$p.warned"
+	done
+	PQUEUE=""
+}
+
 # builds BOARD [--extra]: each "name VAR=value..." line tools/boards.py builds prints, built. Read from a file, not a
 # pipe: a pipe's loop runs in a subshell, and build's ok / bad would be lost with it
 builds() {
 	reg builds "$@" > "$OUT/$1.builds" || bad "$1: tools/boards.py builds $*"
 	while read -r bname bargs <&3; do
 		# shellcheck disable=SC2086
-		build "$1" "$bname" $bargs
+		pbuild "$1" "$bname" $bargs
 	done 3< "$OUT/$1.builds"
+	pflush
 	rm -f "$OUT/$1.builds"
 }
 
@@ -567,16 +600,19 @@ for bm in boards/*/board.mk boards/*/; do
 	required=" $(make -s BOARD="$b" print-required 2>/dev/null) "
 	for kv in $features; do
 		f=${kv%%=*}
-		case "$unsupported" in *" $f "*) ;; *) all_on="$all_on CONFIG_$f=y" ;; esac
+		# left out means off, even where the board turns it on by default (M17Forge: M17 on the MD-UV380)
+		case "$unsupported" in *" $f "*) all_on="$all_on CONFIG_$f=n" ;; *) all_on="$all_on CONFIG_$f=y" ;; esac
 		[ "$QUICK" = 1 ] && continue
 		case "$required" in *" $f "*) continue ;; esac
-		[ "${kv#*=}" = y ] && build "$b" "no-$f" "CONFIG_$f=n"
+		[ "${kv#*=}" = y ] && pbuild "$b" "no-$f" "CONFIG_$f=n"
 	done
+	pflush
 	if [ "$QUICK" = 0 ]; then
 		# The board's [ci] extra configurations (a diagnostic only one board carries, with what it needs to fit)
 		builds "$b" --extra
-		build "$b" fm-minimal CONFIG_DMR=n CONFIG_USB=n CONFIG_VFO=n CONFIG_DIAG=n CONFIG_SUBTONE=n CONFIG_FONT_XL=n
+		pbuild "$b" fm-minimal CONFIG_DMR=n CONFIG_USB=n CONFIG_VFO=n CONFIG_DIAG=n CONFIG_SUBTONE=n CONFIG_FONT_XL=n
 	fi
+	pflush
 	# A switch whose parent is left out (everything that needs DMR on a board where DMR isn't written) is left out too:
 	# config/features.mk's checks name one such switch per pass, until the set passes them
 	maximal_vars=$(make -s BOARD="$b" print-maximal-vars 2>/dev/null)

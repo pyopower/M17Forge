@@ -46,6 +46,7 @@ extra = [
 [flash]
 family = "usb-dfu"
 keep_codec = true
+notice = "M17Forge: M17 voice has not been tried on a DM-1701 yet (it is built for it and runs on the MD-UV380, which has the same chips). Keep a backup so you can go back, and please report what you find."
 stock_download = "https://github.com/daniel5600/BAOFENG-DM1701-Original-Firmware"
 stock_versions = ["V02.06 CSV", "V02.06 noCSV", "V02.03 CSV", "V02.03 noCSV", "V02.02 CSV", "V02.01 CSV"]
 backup = { stock = "none", rfoundry = "full", spi_size = 0x1000000 }

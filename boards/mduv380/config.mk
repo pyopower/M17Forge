@@ -12,12 +12,9 @@ CONFIG_DISPLAY_INSET_LEFT ?= 2
 # APRS receive takes the HR_C6000's FM receive audio from the I2S stream (docs/spec/aprs.md 5.3). The iGate (RF to
 # APRS-IS through tools/aprs_gate.py, 1.9 KB) is off by default
 CONFIG_APRS_IGATE ?= n
-# M17Forge: M17 voice (Codec 2 in software) on by default, as tested on the radio. Its room: the satellite passes,
-# the DMR IP gateway and the USB network adapter are off (the ci extras "m17" and "m17-10w" built the same set).
-# CONFIG_AIR_RAW keeps the air interface's bench commands on the debug link (docs/spec/debuglink.md 3.28)
+# M17Forge: M17 voice (Codec 2 in software) on by default, beside the satellite passes. Its room: the USB network
+# adapter and the DMR IP gateway that needs it are off (with them the RAM overflows by about 4 KB on the MD-UV380)
 CONFIG_M17 ?= y
-CONFIG_AIR_RAW ?= y
-CONFIG_SATELLITE_TLE ?= n
 CONFIG_DMR_IP_GATEWAY ?= n
 CONFIG_USB_NETWORK ?= n
 MAXIMAL_VARS := LTO=1
