@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
+# Copyright (c) 2026 M17Forge contributors
 ## Firmware build, one tree for every radio:
 ##
 ##   make BOARD=<radio>         -> build/<radio>/rfoundry_<radio>.{elf,bin,map}, plus rfoundry_<radio>_codec.bin when the
@@ -422,6 +423,9 @@ ABOUT_OBJ := $(patsubst %.c,$(BUILD)/%.o,$(shell grep -l rfoundry_about.h $(APP_
 ABOUT_MORE :=
 ifeq ($(CONFIG_MBE),y)
 ABOUT_MORE += core/mbe/THIRD_PARTY
+endif
+ifeq ($(CONFIG_M17),y)
+ABOUT_MORE += core/m17/THIRD_PARTY
 endif
 $(shell python3 tools/gen_about.py AUTHORS platform/$(PLATFORM)/THIRD_PARTY $(BUILD)/gen/rfoundry_about.h $(ABOUT_MORE) | grep -q changed \
 	&& rm -f $(ABOUT_OBJ))

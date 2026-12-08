@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 M17Forge contributors
 // What this platform lends M17 while it runs (radio_m17.h): the stub entry's staging buffer, idle until a host loads a
 // stub, and the DMR codec's state block in CCM, idle with the DMR stack stopped. Codec2 keeps part of its state there.
 #include "config.h"

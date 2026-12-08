@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 M17Forge contributors
 // The soft modem (docs/spec/air-interface.md 6): discriminator samples from a board's tap (hal_baseband.h) to the
 // air interface's symbol chunks, for a provider that receives through a tap. It resamples to five samples per
 // symbol, applies a receive filter, finds the profile's sync patterns in the filtered samples (a least squares fit

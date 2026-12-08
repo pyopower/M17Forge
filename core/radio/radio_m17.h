@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 M17Forge contributors
 // M17 stream voice on the VFO or a channel whose mode was changed to M17, the radio core's side: the engine
 // (core/m17/m17_engine.h) and its Codec2 voice path (m17Voice.h) on the memory they run in, the settings, and a compact
 // view for the radio view. radio_sm.c decides when M17 runs and keys the transmitter (radio_air.h).

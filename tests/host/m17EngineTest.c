@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 M17Forge contributors
 // The M17 engine (core/m17/m17_engine.c) and the air interface session under it, on the made-up providers of
 // nxdnEngineTest.c: a call from one radio is heard by the other with its LSF and its Codec2 frames in order; late
 // entry through the LICH; the CAN squelch; an abort. With a file argument, symbols a radio received on air

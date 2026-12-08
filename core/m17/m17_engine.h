@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 M17Forge contributors
 // M17 stream voice on a channel (m17.h): receive and transmit on an air interface session (core/air/air_session.h),
 // laid out as the NXDN engine (nxdn_engine.h). The radio core begins it on an M17 channel or VFO and ends it on
 // leaving. Codec2 frames cross to and from the voice path through the caller's hooks, one 20 ms frame at a time.

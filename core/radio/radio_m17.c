@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 M17Forge contributors
 // M17 on a channel, the radio core's side (radio_m17.h)
 #include "config.h"
 #if CONFIG_M17	// the whole file

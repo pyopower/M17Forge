@@ -1,3 +1,19 @@
+# M17Forge
+
+**M17Forge is based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed. It is not an
+official RadioFoundry release.** It adds M17 stream voice (Codec 2 3200) to RadioFoundry: see
+[docs/spec/m17.md](docs/spec/m17.md). Everything else follows RadioFoundry, merged in regularly. M17 has been tried
+on air on the TYT MD-UV380; other radios build but are untested.
+
+**Licenses.** RadioFoundry's code and M17Forge's own code are MIT. The voice codec, Codec 2
+([third_party/codec2](third_party/codec2)), is under the LGPL, version 2.1 ([LICENSES/LGPL-2.1-only.txt](LICENSES/LGPL-2.1-only.txt)): its source, with our changes, is in that submodule, so you
+can rebuild and relink the firmware with your own copy. An image built with `CONFIG_M17=y` contains it and its
+license applies to that part. Images never contain the AMBE codec.
+
+Report M17Forge problems here, not to RadioFoundry. The text below is RadioFoundry's README.
+
+---
+
 # RadioFoundry
 
 **English** · [简体中文](README.zh.md)

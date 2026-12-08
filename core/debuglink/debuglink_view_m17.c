@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 M17Forge contributors
 // The m17 section: M17 on the channel (core/radio/radio_m17.h): the call heard, the settings, what the board's provider
 // gives, the engine's and the voice path's counters. "m17.built=0" without CONFIG_M17
 #include "config.h"

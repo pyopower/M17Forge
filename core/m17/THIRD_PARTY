@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 M17Forge contributors
+# Third-party code in the M17 voice path, shown on Settings > Advanced > About (tools/gen_about.py): Codec 2
+# (third_party/codec2). The notice itself: LICENSES/LGPL-2.1-only.txt
+Codec 2: LGPL 2.1

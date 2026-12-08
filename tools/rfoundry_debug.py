@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
+# Copyright (c) 2026 M17Forge contributors
 """rfoundry_debug: talk to a radio's USB debug link (docs/spec/debuglink.md). Command line tool and Python module
 (tests/hil uses the DebugLink class).
 

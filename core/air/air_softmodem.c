@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 M17Forge contributors
 // The soft modem's receiver (air_softmodem.h, docs/spec/air-interface.md 6).
 //
 // Input samples -> minus the tap's offset -> polyphase interpolator to five samples per symbol -> integrate and

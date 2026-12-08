@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 M17Forge contributors
 // Runtime entry to the STM32F4 flash stub (CONFIG_STUB_ENTRY, docs/spec/debuglink.md 3.18, docs/spec/stub-stm32f4.md).
 //
 // The debug link loads the stub image into a staging buffer in RadioFoundry's own RAM while RadioFoundry runs. The image is linked to

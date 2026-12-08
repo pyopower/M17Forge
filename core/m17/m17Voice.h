@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 M17Forge contributors
 // M17 voice between the engine (m17_engine.h, Codec2 3200 frames) and the board's PCM audio (hal_audio_t), laid out
 // as p25Voice.h: one Codec2 instance (third_party/codec2) in the caller's memory, the decoder and the encoder run
 // only in the audio block callback, queues single producer / single consumer, no RTOS call.

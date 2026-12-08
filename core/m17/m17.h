@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 M17Forge contributors
 // M17 (the M17 Project's specification, part I: the RF protocol): stream mode voice at 3200 bit/s Codec2.
 //
 // On air: 4800 symbols/s 4FSK, root raised cosine 0.5, the outer symbols at +-2400 Hz; dibits as everywhere here

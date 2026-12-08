@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 M17Forge contributors
 // M17 frames (m17.h): callsigns, the CRC, the LICH, and the coded part of the LSF and stream frames.
 #include "m17.h"
 

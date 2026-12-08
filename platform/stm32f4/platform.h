@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
+// Copyright (c) 2026 M17Forge contributors
 // STM32F4 platform services for boards built on it
 #ifndef PLATFORM_STM32F4_H
 #define PLATFORM_STM32F4_H

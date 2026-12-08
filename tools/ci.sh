@@ -1,6 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
+# Copyright (c) 2026 M17Forge contributors
 #
 # The release gate: everything CI runs, in one script (docs/testing/README.md).
 #

@@ -1,6 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
+# Copyright (c) 2026 M17Forge contributors
 # Fails if any source file outside docs/ and LICENSES/ carries a marker of
 # code that must not be in this repository (see docs/CLEANROOM.md). The READMEs'
 # Acknowledgements (致谢) sections name people on purpose and are skipped. FORKING.md shows
@@ -15,7 +16,8 @@ readme=$(awk '/^## /{skip=($0=="## Acknowledgements")} !skip{print FILENAME":"FN
          grep -iE "$pattern")
 readme_zh=$(awk '/^## /{skip=($0=="## 致谢")} !skip{print FILENAME":"FNR":"$0}' README.zh.md |
             grep -iE "$pattern")
-hits=$(printf '%s\n%s\n%s' "$hits" "$readme" "$readme_zh" | sed '/^$/d')
+# M17Forge: Codec 2's license text (LICENSES/LGPL-2.1-only.txt) may be named; it is the one LGPL component
+hits=$(printf '%s\n%s\n%s' "$hits" "$readme" "$readme_zh" | sed '/^$/d' | grep -v 'LGPL-2\.1-only')
 if [ -n "$hits" ]; then
     echo "$hits"
     echo "license_grep: markers found" >&2

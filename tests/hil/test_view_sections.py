@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
+# Copyright (c) 2026 M17Forge contributors
 """The debug link's view section numbers (docs/spec/debuglink.md 3.7): fixed, the same in the firmware and in
 tools/rfoundry_debug.py. No radio: these run anywhere, and tools/ci.sh runs them."""
 import os
