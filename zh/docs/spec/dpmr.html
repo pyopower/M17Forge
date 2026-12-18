@@ -1,0 +1,183 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="zh" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dPMR · M17Forge</title>
+<meta name="description" content="适用于数字电台的开源多模固件。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="M17Forge">
+<meta property="og:title" content="dPMR · M17Forge">
+<meta property="og:description" content="适用于数字电台的开源多模固件。">
+<meta property="og:url" content="https://pyopower.github.io/M17Forge/zh/docs/spec/dpmr.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://pyopower.github.io/M17Forge/static/img/social.png?v=cb8475101d">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="运行 RadioFoundry 的各款电台，每台显示不同的屏幕。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py e08e5176">
+<link rel="alternate" hreflang="en" href="https://pyopower.github.io/M17Forge/docs/spec/dpmr.html">
+<link rel="alternate" hreflang="es" href="https://pyopower.github.io/M17Forge/es/docs/spec/dpmr.html">
+<link rel="alternate" hreflang="it" href="https://pyopower.github.io/M17Forge/it/docs/spec/dpmr.html">
+<link rel="alternate" hreflang="zh" href="https://pyopower.github.io/M17Forge/zh/docs/spec/dpmr.html">
+<link rel="alternate" hreflang="x-default" href="https://pyopower.github.io/M17Forge/docs/spec/dpmr.html">
+<link rel="icon" href="../../../static/img/icon.svg?v=cb8475101d" type="image/svg+xml">
+<link rel="icon" href="../../../static/img/icon-32.png?v=cb8475101d" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/apple-touch-icon.png?v=cb8475101d">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=cb8475101d">
+<link rel="stylesheet" href="../../../static/css/site.css?v=cb8475101d">
+<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-doc" data-root="../../../" data-home="../../../zh/" data-gl-more="更多">
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../../zh/index.html">
+			<img src="../../../static/img/icon.svg?v=cb8475101d" alt="" width="28" height="28">
+			<span>M<b style="color:#e60000">17</b>Forge <small class="muted">· based on RadioFoundry</small></span>
+		</a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">菜单</button>
+		<nav id="site-nav" class="site-nav" aria-label="主导航"><a href="../../../zh/radios/index.html">电台</a><a href="../../../zh/features/index.html">功能</a><a href="../../../zh/flash/index.html">安装</a><a href="../../../zh/codeplug/index.html">电台频率</a><a href="../../../zh/docs/index.html" aria-current="page">文档</a><a href="../../../zh/screenshots/index.html">屏幕截图</a><a href="../../../zh/tools/index.html">工具</a><a href="../../../zh/support/index.html">支持</a></nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="语言" title="语言">ZH</summary><nav aria-label="语言"><a href="../../../docs/spec/dpmr.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../../es/docs/spec/dpmr.html" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../../it/docs/spec/dpmr.html" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../../zh/docs/spec/dpmr.html" aria-current="true" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="切换浅色和深色" title="切换浅色和深色">◐</button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="规范">
+		<p class="eyebrow"><a href="../../../zh/docs/index.html">文档</a> / 规范</p>
+		<ul><li><a href="index.html">Specifications</a></li><li><a href="air-interface.html">Air interface</a></li><li><a href="airband-and-broadcast.html">Air band AM receive and broadcast FM receive</a></li><li><a href="aprs.html">APRS</a></li><li><a href="capabilities.html">Capabilities</a></li><li><a href="channel-modes.html">Channel modes</a></li><li><a href="codec-dm1701.html">DM-1701: hosting the AMBE+2 codec</a></li><li><a href="codec-dm1801pro.html">DM-1801 Pro: the AMBE+2 codec and how it is called</a></li><li><a href="codec-dm32.html">DM-32UV: hosting the AMBE+2 codec</a></li><li><a href="codec-md380.html">MD-380: hosting the AMBE+2 codec</a></li><li><a href="codec-md9600.html">MD-9600: hosting the AMBE+2 codec</a></li><li><a href="codec-mduv380.html">MD-UV380 / MD-UV390: hosting the AMBE+2 codec</a></li><li><a href="codec-placement.html">Codec placement: moving the stock codec to where RadioFoundry wants it</a></li><li><a href="codeplug-native.html">Native codeplug (draft)</a></li><li><a href="codeplug-port.html">Codeplug port: vendor codeplug to RadioFoundry</a></li><li><a href="codeplug-settings.html">Codeplug settings area</a></li><li><a href="codeplug-stock-tyt.html">Stock TYT-family codeplugs</a></li><li><a href="cps-fast.html">Fast codeplug protocol</a></li><li><a href="cps-protocol.html">CPS protocol</a></li><li><a href="crash-log.html">Crash log</a></li><li><a href="debuglink.html">USB debug link</a></li><li><a href="dm32-migration.html">DM-32UV flashing and migration from the vendor firmware</a></li><li><a href="dm32-stock-codeplug.html">DM-32UV stock codeplug</a></li><li><a href="dm32-stock-cps.html">DM-32UV vendor programming protocol (interop facts)</a></li><li><a href="dmr-data.html">DMR data services</a></li><li><a href="dmr-emergency.html">DMR emergency</a></li><li><a href="dmr-modem.html">DMR modem behavior and the `dmr_modem` HAL contract</a></li><li><a href="dmr-roaming.html">DMR repeater roaming</a></li><li><a href="dmr-trunking-codeplug.html">DMR Tier III in the codeplug</a></li><li><a href="dmr-trunking.html">DMR Tier III trunking (mobile station)</a></li><li><a href="dmr-voice.html">DMR voice calls</a></li><li><a href="dpmr.html" aria-current="page">dPMR</a></li><li><a href="dstar.html">D-STAR</a></li><li><a href="gotchas.html">Gotchas: DMR modem and radio bring-up</a></li><li><a href="ham-trunking.html">Recommended ham trunked systems</a></li><li><a href="hardware-anytone.html">Anytone AT-D868UV / AT-D878UV / AT-D578UV hardware</a></li><li><a href="hardware-db25d.html">Radioddity DB25-D PRO hardware</a></li><li><a href="hardware-dm1701.html">Baofeng DM-1701 hardware (and its STM32 siblings)</a></li><li><a href="hardware-dm1801pro.html">Baofeng DM-1801 Pro hardware</a></li><li><a href="hardware-dm32.html">Baofeng DM-32UV hardware</a></li><li><a href="hardware-gd88.html">Radioddity GD-88 (Kydera DR-880UV) hardware</a></li><li><a href="hardware-md380.html">TYT MD-380 hardware (MD-390, Retevis RT3, and the &quot;G&quot; GPS models)</a></li><li><a href="hardware-md9600.html">TYT MD-9600 / Retevis RT90 hardware (mobile)</a></li><li><a href="hardware-mduv380.html">TYT MD-UV380 hardware (MD-UV390, Retevis RT3S, MD-UV390 Plus 10 W)</a></li><li><a href="hardware-rt10.html">Retevis RT10 hardware</a></li><li><a href="hardware-uv5r-chirp-image.html">CHIRP image of the Baofeng UV-5R</a></li><li><a href="hrc6000-registers.html">HR_C6000 register reference</a></li><li><a href="iddb-compact.html">Compact DMR ID database (format C)</a></li><li><a href="m17.html">M17</a></li><li><a href="mbe-2400.html">The 2400 bit/s MBE codec</a></li><li><a href="mbe.html">The MBE voice core</a></li><li><a href="md380-migration.html">MD-380 migration from stock firmware</a></li><li><a href="mdns.html">mDNS and DNS-SD on the USB network link</a></li><li><a href="mmdvm-protocol.html">The MMDVM modem protocol, as a DMR-only radio must speak it</a></li><li><a href="modem-hrc6000.html">HR_C6000 as a DMR modem</a></li><li><a href="modem-hrc7000.html">HR_C7000 as a DMR modem</a></li><li><a href="nand-sectors.html">NOR-like sectors over NAND</a></li><li><a href="nxdn-codeplug.html">NXDN in the codeplug</a></li><li><a href="nxdn.html">NXDN</a></li><li><a href="ook.html">OOK remote controls</a></li><li><a href="open-firmware-cps.html">Open-firmware CPS interoperability</a></li><li><a href="p25-codeplug.html">P25 in the codeplug</a></li><li><a href="p25-trunking.html">P25 trunking</a></li><li><a href="p25.html">P25</a></li><li><a href="pa-keyup.html">DMR PA key-up</a></li><li><a href="pocsag.html">POCSAG</a></li><li><a href="position.html">Position</a></li><li><a href="ppp.html">PPP on the serial host link</a></li><li><a href="qdmr-yaml.html">qdmr YAML codeplug</a></li><li><a href="radio-features.html">Everyday radio features</a></li><li><a href="radios.html">Radios: hardware survey and port plan</a></li><li><a href="rx2-link.html">The second receiver&#x27;s link</a></li><li><a href="satellite.html">Satellite Tracking</a></li><li><a href="settings-store.html">Settings store and safe flash writes</a></li><li><a href="sfr.html">Single frequency repeater (SFR)</a></li><li><a href="snmp.html">SNMP agent</a></li><li><a href="split-duplex.html">Split duplex repeater (two radios as one duplex MMDVM modem)</a></li><li><a href="stub-entry.html">Stub entry</a></li><li><a href="stub-stm32f4.html">STM32F4 flash stub</a></li><li><a href="support-info.html">Support info</a></li><li><a href="tcp-services.html">TCP services on the USB network link</a></li><li><a href="tftp.html">TFTP codeplug access on the USB network link</a></li><li><a href="ui.html">The user interface</a></li><li><a href="usb-audio.html">Analog and DMR voice over USB: feasibility and design</a></li><li><a href="usb-network.html">USB network personality and the IP gateway</a></li><li><a href="watchdog.html">Hardware watchdog</a></li><li><a href="ysf-codeplug.html">YSF in the codeplug</a></li><li><a href="ysf.html">YSF (Yaesu System Fusion) / C4FM</a></li><li><a href="zone-share.html">Zone sharing over DMR data</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		<p class="notice">本页尚未翻译，目前显示英文。</p>
+		<div lang="en"><!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 M17Forge contributors -->
+<h1 id="dpmr">dPMR</h1>
+<p>dPMR Mode 1 (peer to peer) voice, <abbr class="gl" tabindex="0" title="European Telecommunications Standards Institute, which publishes the DMR standard." data-more="../dev/glossary.html#t-etsi">ETSI</abbr> <abbr class="gl" tabindex="0" title="One of the two time slots of a DMR channel, TS1 and TS2." data-more="../user/22-glossary.html#t-timeslot">TS</abbr> 102 658 V2.6.1, as a variant of the NXDN engine (<a href="nxdn.html">nxdn.md</a>): the
+same 4FSK at 2400 symbols/s, the same memory, the same voice path (the 72-bit TCH frames are <abbr class="gl" tabindex="0" title="DVSI&#x27;s voice codec used by DMR. Not part of RadioFoundry. Taken from each radio&#x27;s stock firmware." data-more="../dev/codec.html">AMBE+2</abbr> frames as <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr>'s).
+Switch: <code>CONFIG_DPMR</code>, on by default where <code>CONFIG_NXDN</code> is. Clause numbers are TS 102 658's.</p>
+<p>State:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Frame codec: preamble, header (FS1, MI, CC), payload frames (FS2/CC, CCH, 4 TCH), end (FS3)</td>
+<td>written, host tested</td>
+</tr>
+<tr>
+<td>Receive: header, late entry from the CCH, the IDs, the end</td>
+<td>written, host tested; through the soft modem down to noise 300 (NXDN 4800: 400)</td>
+</tr>
+<tr>
+<td>Transmit</td>
+<td>written, host tested (loopback through the receiver)</td>
+</tr>
+<tr>
+<td>Radio core, channel editor, VFO mode, home screen, debug link</td>
+<td>written; checked on a radio</td>
+</tr>
+<tr>
+<td>On air</td>
+<td><abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">transmit</abbr> checked with dsd-fme (CCH, IDs, voice); <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr> checked from an <abbr class="gl" tabindex="0" title="Software defined radio: a receiver that digitizes the radio spectrum so software can decode it. The SDR bench uses one." data-more="../dev/glossary.html#t-sdr">SDR</abbr> replay</td>
+</tr>
+<tr>
+<td>Mode 2 / 3, data, status messages, encryption</td>
+<td>not written. The standard leaves security out of its scope (clause 4); vendor encryption is proprietary</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="1-on-air">1. On air</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+<th>Clause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Symbol rate, shaping</td>
+<td>2400 symbols/s, root raised cosine 0,2; outer deviation 1050 Hz</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Preamble</td>
+<td>72 bits of 0x5F</td>
+<td>6.1.1</td>
+</tr>
+<tr>
+<td>Header</td>
+<td>FS1 (24 symbols), MI0 (120 bits), <abbr class="gl" tabindex="0" title="A number from 0 to 15 a DMR channel uses. Radios only hear calls with their color code." data-more="../user/22-glossary.html#t-color-code">CC</abbr> (24 bits), MI1 (120 bits): 156 symbols</td>
+<td>6.1.2</td>
+</tr>
+<tr>
+<td>Payload frame</td>
+<td>FS2 (12 symbols) or CC, CCH (72 bits: Hamming (12,8), interleaved, PN9 scrambled), 4 TCH of 72 bits: 192 symbols</td>
+<td>6.1.3</td>
+</tr>
+<tr>
+<td>End</td>
+<td>FS3 (12 symbols) + END (36 symbols)</td>
+<td>6.1.4</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2-receive">2. Receive</h2>
+<p>The framer's unit is two payload frames (384 symbols), each pair opened by FS2; FS1 opens the header and FS3 the end.
+Without a call in progress an FS2 is taken only when the CCH that follows passes its <abbr class="gl" tabindex="0" title="Cyclic redundancy check: a checksum that detects damaged data." data-more="../dev/glossary.html#t-crc">CRC</abbr>, so a false sync doesn't open a
+call. The CCH carries half an ID per frame (frame numbers 0/1 called, 2/3 calling): a late entry shows the IDs once
+both halves are in. Every call plays: dPMR Mode 1 has no RAN, and the channel code is only shown.</p>
+<h2 id="3-radio">3. Radio</h2>
+<p>A stored NXDN channel with the dPMR bit (4) is dPMR; the <abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="../user/22-glossary.html#t-vfo">VFO</abbr> takes it from the NXDN settings (<abbr class="gl" tabindex="0" title="RadioFoundry&#x27;s USB serial protocol for reading state and driving the radio from a computer." data-more="../dev/debug-link.html">debug link</abbr> bit 3,
+<code>rfoundry_debug.py radio nxdn rate=dpmr</code>). The VFO's mode tile lists dPMR as a mode of its own, after NXDN: it is NXDN
+with the settings' dPMR on, and the choice is kept across power cycles in the settings record (<code>vfo_ts</code> bit 6,
+<a href="settings-store.html">settings-store.md</a> 3). The screens name the mode dPMR. Our ID is the channel's <abbr class="gl" tabindex="0" title="The number that identifies your radio on DMR. Amateur IDs come from RadioID.net." data-more="../user/22-glossary.html#t-dmr-id">DMR ID</abbr>, else the radio's, read as a 7-digit dial
+string (annex A); an ID that doesn't map leaves the channel receive-only. PTT calls the talk contact's ID the same way,
+or the <abbr class="gl" tabindex="0" title="DMR talkgroup 16777215, heard by every radio on the slot." data-more="../user/22-glossary.html#t-all-call">all call</abbr> (&quot;*******&quot;). The channel code sent comes from the <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">transmit</abbr> frequency (clause 6.1.5.1). The home screen
+shows &quot;dPMR <abbr class="gl" tabindex="0" title="A number from 0 to 15 a DMR channel uses. Radios only hear calls with their color code." data-more="../user/22-glossary.html#t-color-code">CC</abbr> n&quot;, what PTT calls, and the call heard as &quot;calling &gt; called&quot; dial strings.</p>
+<h2 id="4-codeplug">4. Codeplug</h2>
+<p>The NXDN conventional block (<a href="nxdn-codeplug.html">nxdn-codeplug.md</a>), byte 0 bit 3 (<code>NXDN_CP_DPMR</code>) set, with the 4800
+bit (2) set too so a firmware without dPMR reads it as NXDN 4800 (the same modulation). The RAN bytes are kept and not
+used.</p>
+</div>
+		<nav class="prev-next"></nav>
+		<p class="muted small"><a href="https://github.com/pyopower/M17Forge/blob/main/docs/spec/dpmr.md">查看本页源码</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="本页内容">
+		<p class="eyebrow">本页内容</p>
+		<ul><li class="l2"><a href="#1-on-air">1. On air</a></li><li class="l2"><a href="#2-receive">2. Receive</a></li><li class="l2"><a href="#3-radio">3. Radio</a></li><li class="l2"><a href="#4-codeplug">4. Codeplug</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer">
+	<div class="wrap footer-help">
+		<a class="help-card" href="https://github.com/pyopower/M17Forge/discussions" target="_blank" rel="noopener">
+			<span class="icon icon-facebook help-card-icon" aria-hidden="true"></span>
+			<span><strong>加入 RadioFoundry 社区</strong><span class="small muted">在 Facebook 上提问、获取电台使用帮助和最新消息。</span></span>
+		</a>
+		<a class="help-card" href="https://github.com/pyopower/M17Forge/issues/new/choose" target="_blank" rel="noopener">
+			<span class="icon icon-github help-card-icon" aria-hidden="true"></span>
+			<span><strong>发现了错误？希望支持您的电台？</strong><span class="small muted">在 GitHub 上提交问题。</span></span>
+		</a>
+	</div>
+	
+	<div class="wrap footer-row">
+		<p>RadioFoundry 采用 MIT 许可证 · <a href="https://github.com/pyopower/M17Forge">源代码</a> · <a href="https://github.com/pyopower/M17Forge/discussions" target="_blank" rel="noopener">社区</a> · <a href="../../../zh/docs/index.html">文档</a></p>
+		<p class="build-stamp"><a href="https://github.com/pyopower/M17Forge/releases/tag/v26.12.14">固件 v26.12.14</a> · <a href="https://github.com/pyopower/M17Forge/releases">更新日志</a> · <a href="https://github.com/pyopower/M17Forge/commit/e08e51761492fe43a1e7b8a694375802b945cb5f">e08e5176</a> · <time datetime="2026-12-18T19:58Z">2026-12-18 19:58 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../../static/js/site.js?v=cb8475101d"></script>
+
+</body>
+</html>

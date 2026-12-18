@@ -1,0 +1,432 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="it" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YSF (Yaesu System Fusion) / C4FM · M17Forge</title>
+<meta name="description" content="Firmware multimodo open source per radio digitali.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="M17Forge">
+<meta property="og:title" content="YSF (Yaesu System Fusion) / C4FM · M17Forge">
+<meta property="og:description" content="Firmware multimodo open source per radio digitali.">
+<meta property="og:url" content="https://pyopower.github.io/M17Forge/it/docs/spec/ysf.html">
+<meta property="og:locale" content="it_IT">
+<meta property="og:image" content="https://pyopower.github.io/M17Forge/static/img/social.png?v=cb8475101d">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="Le radio su cui gira RadioFoundry, ognuna con una schermata diversa.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py e08e5176">
+<link rel="alternate" hreflang="en" href="https://pyopower.github.io/M17Forge/docs/spec/ysf.html">
+<link rel="alternate" hreflang="es" href="https://pyopower.github.io/M17Forge/es/docs/spec/ysf.html">
+<link rel="alternate" hreflang="it" href="https://pyopower.github.io/M17Forge/it/docs/spec/ysf.html">
+<link rel="alternate" hreflang="zh" href="https://pyopower.github.io/M17Forge/zh/docs/spec/ysf.html">
+<link rel="alternate" hreflang="x-default" href="https://pyopower.github.io/M17Forge/docs/spec/ysf.html">
+<link rel="icon" href="../../../static/img/icon.svg?v=cb8475101d" type="image/svg+xml">
+<link rel="icon" href="../../../static/img/icon-32.png?v=cb8475101d" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/apple-touch-icon.png?v=cb8475101d">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=cb8475101d">
+<link rel="stylesheet" href="../../../static/css/site.css?v=cb8475101d">
+<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-doc" data-root="../../../" data-home="../../../it/" data-gl-more="Altro">
+<a class="skip" href="#main">Vai al contenuto</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../../it/index.html">
+			<img src="../../../static/img/icon.svg?v=cb8475101d" alt="" width="28" height="28">
+			<span>M<b style="color:#e60000">17</b>Forge <small class="muted">· based on RadioFoundry</small></span>
+		</a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+		<nav id="site-nav" class="site-nav" aria-label="Principale"><a href="../../../it/radios/index.html">Radio</a><a href="../../../it/features/index.html">Funzioni</a><a href="../../../it/flash/index.html">Installa</a><a href="../../../it/codeplug/index.html">Codeplug</a><a href="../../../it/docs/index.html" aria-current="page">Documenti</a><a href="../../../it/screenshots/index.html">Schermate</a><a href="../../../it/tools/index.html">Strumenti</a><a href="../../../it/support/index.html">Supporto</a></nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="Lingua" title="Lingua">IT</summary><nav aria-label="Lingua"><a href="../../../docs/spec/ysf.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../../es/docs/spec/ysf.html" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../../it/docs/spec/ysf.html" aria-current="true" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../../zh/docs/spec/ysf.html" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="Passa da chiaro a scuro" title="Passa da chiaro a scuro">◐</button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="Specifiche">
+		<p class="eyebrow"><a href="../../../it/docs/index.html">Documentazione</a> / Specifiche</p>
+		<ul><li><a href="index.html">Specifications</a></li><li><a href="air-interface.html">Air interface</a></li><li><a href="airband-and-broadcast.html">Air band AM receive and broadcast FM receive</a></li><li><a href="aprs.html">APRS</a></li><li><a href="capabilities.html">Capabilities</a></li><li><a href="channel-modes.html">Channel modes</a></li><li><a href="codec-dm1701.html">DM-1701: hosting the AMBE+2 codec</a></li><li><a href="codec-dm1801pro.html">DM-1801 Pro: the AMBE+2 codec and how it is called</a></li><li><a href="codec-dm32.html">DM-32UV: hosting the AMBE+2 codec</a></li><li><a href="codec-md380.html">MD-380: hosting the AMBE+2 codec</a></li><li><a href="codec-md9600.html">MD-9600: hosting the AMBE+2 codec</a></li><li><a href="codec-mduv380.html">MD-UV380 / MD-UV390: hosting the AMBE+2 codec</a></li><li><a href="codec-placement.html">Codec placement: moving the stock codec to where RadioFoundry wants it</a></li><li><a href="codeplug-native.html">Native codeplug (draft)</a></li><li><a href="codeplug-port.html">Codeplug port: vendor codeplug to RadioFoundry</a></li><li><a href="codeplug-settings.html">Codeplug settings area</a></li><li><a href="codeplug-stock-tyt.html">Stock TYT-family codeplugs</a></li><li><a href="cps-fast.html">Fast codeplug protocol</a></li><li><a href="cps-protocol.html">CPS protocol</a></li><li><a href="crash-log.html">Crash log</a></li><li><a href="debuglink.html">USB debug link</a></li><li><a href="dm32-migration.html">DM-32UV flashing and migration from the vendor firmware</a></li><li><a href="dm32-stock-codeplug.html">DM-32UV stock codeplug</a></li><li><a href="dm32-stock-cps.html">DM-32UV vendor programming protocol (interop facts)</a></li><li><a href="dmr-data.html">DMR data services</a></li><li><a href="dmr-emergency.html">DMR emergency</a></li><li><a href="dmr-modem.html">DMR modem behavior and the `dmr_modem` HAL contract</a></li><li><a href="dmr-roaming.html">DMR repeater roaming</a></li><li><a href="dmr-trunking-codeplug.html">DMR Tier III in the codeplug</a></li><li><a href="dmr-trunking.html">DMR Tier III trunking (mobile station)</a></li><li><a href="dmr-voice.html">DMR voice calls</a></li><li><a href="dpmr.html">dPMR</a></li><li><a href="dstar.html">D-STAR</a></li><li><a href="gotchas.html">Gotchas: DMR modem and radio bring-up</a></li><li><a href="ham-trunking.html">Recommended ham trunked systems</a></li><li><a href="hardware-anytone.html">Anytone AT-D868UV / AT-D878UV / AT-D578UV hardware</a></li><li><a href="hardware-db25d.html">Radioddity DB25-D PRO hardware</a></li><li><a href="hardware-dm1701.html">Baofeng DM-1701 hardware (and its STM32 siblings)</a></li><li><a href="hardware-dm1801pro.html">Baofeng DM-1801 Pro hardware</a></li><li><a href="hardware-dm32.html">Baofeng DM-32UV hardware</a></li><li><a href="hardware-gd88.html">Radioddity GD-88 (Kydera DR-880UV) hardware</a></li><li><a href="hardware-md380.html">TYT MD-380 hardware (MD-390, Retevis RT3, and the &quot;G&quot; GPS models)</a></li><li><a href="hardware-md9600.html">TYT MD-9600 / Retevis RT90 hardware (mobile)</a></li><li><a href="hardware-mduv380.html">TYT MD-UV380 hardware (MD-UV390, Retevis RT3S, MD-UV390 Plus 10 W)</a></li><li><a href="hardware-rt10.html">Retevis RT10 hardware</a></li><li><a href="hardware-uv5r-chirp-image.html">CHIRP image of the Baofeng UV-5R</a></li><li><a href="hrc6000-registers.html">HR_C6000 register reference</a></li><li><a href="iddb-compact.html">Compact DMR ID database (format C)</a></li><li><a href="m17.html">M17</a></li><li><a href="mbe-2400.html">The 2400 bit/s MBE codec</a></li><li><a href="mbe.html">The MBE voice core</a></li><li><a href="md380-migration.html">MD-380 migration from stock firmware</a></li><li><a href="mdns.html">mDNS and DNS-SD on the USB network link</a></li><li><a href="mmdvm-protocol.html">The MMDVM modem protocol, as a DMR-only radio must speak it</a></li><li><a href="modem-hrc6000.html">HR_C6000 as a DMR modem</a></li><li><a href="modem-hrc7000.html">HR_C7000 as a DMR modem</a></li><li><a href="nand-sectors.html">NOR-like sectors over NAND</a></li><li><a href="nxdn-codeplug.html">NXDN in the codeplug</a></li><li><a href="nxdn.html">NXDN</a></li><li><a href="ook.html">OOK remote controls</a></li><li><a href="open-firmware-cps.html">Open-firmware CPS interoperability</a></li><li><a href="p25-codeplug.html">P25 in the codeplug</a></li><li><a href="p25-trunking.html">P25 trunking</a></li><li><a href="p25.html">P25</a></li><li><a href="pa-keyup.html">DMR PA key-up</a></li><li><a href="pocsag.html">POCSAG</a></li><li><a href="position.html">Position</a></li><li><a href="ppp.html">PPP on the serial host link</a></li><li><a href="qdmr-yaml.html">qdmr YAML codeplug</a></li><li><a href="radio-features.html">Everyday radio features</a></li><li><a href="radios.html">Radios: hardware survey and port plan</a></li><li><a href="rx2-link.html">The second receiver&#x27;s link</a></li><li><a href="satellite.html">Satellite Tracking</a></li><li><a href="settings-store.html">Settings store and safe flash writes</a></li><li><a href="sfr.html">Single frequency repeater (SFR)</a></li><li><a href="snmp.html">SNMP agent</a></li><li><a href="split-duplex.html">Split duplex repeater (two radios as one duplex MMDVM modem)</a></li><li><a href="stub-entry.html">Stub entry</a></li><li><a href="stub-stm32f4.html">STM32F4 flash stub</a></li><li><a href="support-info.html">Support info</a></li><li><a href="tcp-services.html">TCP services on the USB network link</a></li><li><a href="tftp.html">TFTP codeplug access on the USB network link</a></li><li><a href="ui.html">The user interface</a></li><li><a href="usb-audio.html">Analog and DMR voice over USB: feasibility and design</a></li><li><a href="usb-network.html">USB network personality and the IP gateway</a></li><li><a href="watchdog.html">Hardware watchdog</a></li><li><a href="ysf-codeplug.html">YSF in the codeplug</a></li><li><a href="ysf.html" aria-current="page">YSF (Yaesu System Fusion) / C4FM</a></li><li><a href="zone-share.html">Zone sharing over DMR data</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		<p class="notice">Questa pagina non è ancora tradotta; è mostrata in inglese.</p>
+		<div lang="en"><!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<!-- Copyright (c) 2026 lyra XE1POC (changes) -->
+<h1 id="ysf-yaesu-system-fusion--c4fm">YSF (Yaesu System Fusion) / C4FM</h1>
+<p>YSF conventional voice and data (Yaesu &quot;Amateur Radio Digital Standards&quot;,
+Rev. 1.02), on the air interface (<a href="air-interface.html">air-interface.md</a>).
+Switch: <code>CONFIG_YSF</code> (off by default; a board that carries it turns it on; it needs <code>CONFIG_DMR</code>, whose <abbr class="gl" tabindex="0" title="DVSI&#x27;s voice codec used by DMR. Not part of RadioFoundry. Taken from each radio&#x27;s stock firmware." data-more="../dev/codec.html">vocoder</abbr>
+plays the voice), which also builds the air interface (<a href="../build-config.html">build-config.md</a>). Which radios could carry
+it: <a href="../feature-matrix.html">feature-matrix.md</a>. Clause numbers below are the
+Yaesu standard's unless they say otherwise.</p>
+<p>State:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Frame codec: sync, FICH (Golay + Viterbi + deinterleave + CRC-16), DCH (deinterleave + Viterbi + whitening + CRC-16), whitening PN(9,5)</td>
+<td>written, host tested</td>
+</tr>
+<tr>
+<td>Receive, the call layer, the engine</td>
+<td>written, host tested; <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">RX</abbr> through the generic soft modem and framer, <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">TX</abbr> through the provider's native 4FSK slot engine</td>
+</tr>
+<tr>
+<td>Voice half-rate (V/D-1 and DN)</td>
+<td>written, host tested in loopback; the 49 parameter bits go through the <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> side's voice path to the vocoder the board hosts (<code>hal_vocoder_t</code>)</td>
+</tr>
+<tr>
+<td>Voice full-rate (VW, DT 3, 88 parameter bits)</td>
+<td>RX and TX use the shared IMBE voice path on a channel set to VW</td>
+</tr>
+<tr>
+<td>DG-ID squelch</td>
+<td>written, host tested; first cut, see below</td>
+</tr>
+<tr>
+<td>The radio core: mode, settings, PTT, debug link, home screen</td>
+<td>not written: no channel mode, no <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">codeplug</abbr> kind, no editor row, no UI</td>
+</tr>
+<tr>
+<td>Codeplug channels, the site's Codeplug Editor</td>
+<td>not written</td>
+</tr>
+<tr>
+<td>On air</td>
+<td>not checked: no YSF transmission has been received or sent on a radio yet; the RX tap response (M2) is unmeasured</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="1-on-air">1. On air</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+<th>Clause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bit rate</td>
+<td>9600 bit/s</td>
+<td>4.2.1</td>
+</tr>
+<tr>
+<td>Symbol rate</td>
+<td>4800 symbols/s</td>
+<td>4.2.1</td>
+</tr>
+<tr>
+<td>Modulation</td>
+<td>4FSK (C4FM), 2 bits per symbol</td>
+<td>4.2.1</td>
+</tr>
+<tr>
+<td>Deviation of the outer symbols (+3, -3)</td>
+<td>2700 Hz wide, 1350 Hz narrow</td>
+<td>4.2.1</td>
+</tr>
+<tr>
+<td>Transmit filter</td>
+<td>root raised cosine, roll-off 0.2</td>
+<td>4.2.1</td>
+</tr>
+<tr>
+<td>Channel bandwidth</td>
+<td>12.5 kHz</td>
+<td>4.2.1</td>
+</tr>
+<tr>
+<td>Frame</td>
+<td>480 symbols, 100 ms</td>
+<td>4.2.1</td>
+</tr>
+<tr>
+<td>Frame sync</td>
+<td><code>D471C9634D</code>, 20 symbols (40 bits)</td>
+<td>4.2.1(3)</td>
+</tr>
+<tr>
+<td>Sync repetition</td>
+<td>every frame (480 symbols)</td>
+<td>4.2.1</td>
+</tr>
+<tr>
+<td>Call end (N2)</td>
+<td>4 lost frames end a call</td>
+<td>4.2.1(6)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The dibit map is the air interface's (<code>01</code> +3, <code>00</code> +1, <code>10</code> -1, <code>11</code> -3).
+A frame is 120 bytes (960 bits, 480 dibits):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Bytes</th>
+<th>Field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0-4</td>
+<td>Frame sync <code>D471C9634D</code></td>
+</tr>
+<tr>
+<td>5-29</td>
+<td>FICH, 25 bytes (200 bits)</td>
+</tr>
+<tr>
+<td>30-119</td>
+<td>Payload, 90 bytes (5 blocks of 18 bytes)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The framer's symbols are packed four to a byte, the first on air in bits 7-6
+of byte 0: exactly the frame's own packing, so the <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr> layer takes the
+120 frame bytes as the packed symbols, with no dibit conversion.</p>
+<h2 id="2-fich">2. FICH</h2>
+<p>The 32 info bits, <abbr class="gl" tabindex="0" title="Most significant bit (or byte): the first, highest-value one." data-more="../dev/glossary.html#t-msb">MSB</abbr> first: FI(2) CS(2) CM(2) BN(2) BT(2) FN(3) FT(3)
+rsv(1) Dev(1) MR(3) VoIP(1) <abbr class="gl" tabindex="0" title="Data type: the field of a burst&#x27;s slot type that says what the burst carries (header, terminator, rate 1/2 block and so on)." data-more="../dev/glossary.html#t-dt">DT</abbr>(2) SQL(1) SC(7). Dev: 0 Wide, 1 Narrow.
+SC is the DG-ID: 0 none, 1..126 codes, 127 Break Out. This layer follows the
+spec (MR 3 bits, CS and SQL present); <abbr class="gl" tabindex="0" title="Multi-Mode Digital Voice Modem: the modem protocol MMDVMHost speaks." data-more="mmdvm-protocol.html">MMDVM</abbr> reads MR as 2 bits and exposes
+neither CS nor SQL.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FI</td>
+<td>0 header, 1 communication, 2 terminator, 3 test</td>
+</tr>
+<tr>
+<td>DT</td>
+<td>0 V/D mode 1, 1 Data FR, 2 V/D mode 2 (DN), 3 Voice FR (VW)</td>
+</tr>
+<tr>
+<td>CM</td>
+<td>0 group, 1 radio ID, 3 individual</td>
+</tr>
+<tr>
+<td>MR</td>
+<td>0 direct, 1 downlink free, 2 downlink busy</td>
+</tr>
+</tbody>
+</table></div>
+<p>The FICH is Golay(24,12) protected, convolutionally coded R=1/2 K=5
+(G1 = 1+x^3+x^4, G2 = 1+x+x^2+x^4), interleaved, with a CRC-16. The
+Golay decoder corrects up to 3 errors in the 24-bit word, counting the
+extension (parity) bit: an odd-parity corrected word is still valid when the
+23-bit error pattern has weight 2 or less (the parity bit is the third
+error); weight 3 with odd parity is four errors and is rejected.</p>
+<h2 id="3-dch-and-whitening">3. DCH and whitening</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Unit</th>
+<th>Data</th>
+<th>Transmitted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DCH1 (V/D-1, Data FR, header, terminator)</td>
+<td>20 bytes</td>
+<td>45 bytes (360 bits)</td>
+</tr>
+<tr>
+<td>DCH2 (DN)</td>
+<td>10 bytes</td>
+<td>25 bytes (200 bits)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Home displays the decoded source call sign during an active reception.
+The source and destination in a CRC-valid header are still used when the
+separately protected downlink and uplink block fails its <abbr class="gl" tabindex="0" title="Cyclic redundancy check: a checksum that detects damaged data." data-more="../dev/glossary.html#t-crc">CRC</abbr>.</p>
+<p>A header or terminator always carries two DCH1s (CSD1: destination, source,
+downlink, uplink; CSD2: downlink, uplink, remote 1..4). A V/D-1 or DN
+communication frame carries one DCH; a Data FR communication frame carries
+two DCH1s. The DCH is deinterleaved, Viterbi decoded, de-whitened, and
+CRC-16 checked; the CRC covers the whitened data.</p>
+<p>Whitening is PN(9,5), a 9-bit register with initial value <code>0x1C9</code>, reset per
+unit (4.5(2)(b)). It generates the 20 bytes <abbr class="gl" tabindex="0" title="Multi-Mode Digital Voice Modem: the modem protocol MMDVMHost speaks." data-more="mmdvm-protocol.html">MMDVM</abbr> carries as the fixed
+<code>WHITENING_DATA</code> table; the host test compares the two byte by byte.</p>
+<h2 id="4-voice-half-rate">4. Voice, half-rate</h2>
+<p>Both half-rate modes carry 49 <abbr class="gl" tabindex="0" title="DVSI&#x27;s voice codec used by DMR. Not part of RadioFoundry. Taken from each radio&#x27;s stock firmware." data-more="../dev/codec.html">AMBE+2</abbr> parameter bits per 20 ms block, the
+same count as the <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> side's <code>hal_vocoder_t</code> interface, and the blocks go
+through that interface. Whether the 49 YSF parameters are semantically the
+same ones the DVSI blob expects is <strong>not proven</strong>: no public YSF voice
+vector exists, and no real YSF voice capture has been decoded yet. Voice
+would decode as garbage if they differ; that is settled only by a real
+capture.</p>
+<p>V/D-1 (<abbr class="gl" tabindex="0" title="Data type: the field of a burst&#x27;s slot type that says what the burst carries (header, terminator, rate 1/2 block and so on)." data-more="../dev/glossary.html#t-dt">DT</abbr> 0): the 72-bit voice channel (VCH) is exactly the DMR AMBE+2
+3600x2450 frame (Golay 24,12 + Golay 23,12 + 25 unprotected bits), so the
+existing <code>ambeFec</code> encode/decode is reused directly, with no permutation and
+no whitening. A failed frame follows the firmware's DMR behavior
+(pass-through with concealment by repetition in the voice sink), not <abbr class="gl" tabindex="0" title="Multi-Mode Digital Voice Modem: the modem protocol MMDVMHost speaks." data-more="mmdvm-protocol.html">MMDVM</abbr>'s
+silence substitution.</p>
+<p>DN (DT 2): the 104-bit voice field (VCH 72 + VeCH 32, block bits 40..143)
+carries the 49 parameters raw, with no Golay: bits 0..80 are parameters
+<code>p[0..26]</code> tripled (three copies of each), bits 81..102 are <code>p[27..48]</code>
+direct, bit 103 is zero padding on <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">transmit</abbr> and ignored on <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr>. The
+field is whitened with the first 13 bytes of <code>WHITENING_DATA</code>, reset per
+20 ms block, and interleaved 26x4 (bits, not dibits). Receive takes a
+majority vote per triplet; a non-unanimous triplet counts one error. The
+&quot;triplet k = parameter k&quot; order is inferred from Yaesu figure 4-32, not
+directly observed in MMDVM (which never extracts DN parameters).</p>
+<p>VW (DT 3) uses 88 speech bits per 20 ms block. It shares the Golay/Hamming
+codes and whitening with P25 and uses the YSF-specific 144-bit interleaver.
+The initial communication frame (FN=0, FT=1) carries CSD3, 72 reserved bits,
+and two voice blocks. Normal communication frames carry five voice blocks.</p>
+<p>M17Forge: the full-rate (VW) voice path is not ported. A VW call is received and shown but not played, and a VW or
+Data FR channel sends DN. Use DN or V/D-1.</p>
+<h2 id="5-the-engine">5. The engine</h2>
+<p><code>core/ysf/ysf_engine.c</code> mirrors the NXDN engine: one <code>ysf_engine_t</code> on an
+<code>air_session_t</code> over a <code>hal_air_t</code> provider, with hooks for the call
+(<code>rx_start</code> / <code>rx_update</code> / <code>rx_end</code>), voice (<code>rx_voice</code> / <code>tx_voice</code>, one
+9-byte <abbr class="gl" tabindex="0" title="DVSI&#x27;s voice codec used by DMR. Not part of RadioFoundry. Taken from each radio&#x27;s stock firmware." data-more="../dev/codec.html">AMBE</abbr> frame per call) and data (<code>rx_data</code> / <code>tx_data</code>).</p>
+<p><abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">Receive</abbr>: the generic <code>air_softmodem</code> (the FM RX copy at 8 kHz, resampled to
+5 samples per symbol, sync fit) plus <code>air_framer</code> (YSF sync, 20 symbols,
+tolerating up to 2 symbol errors) plus <code>ysf_rx</code>, which decodes the FICH and
+DCH and hands the voice blocks to the engine. Only communication frames
+carry voice; a header or terminator holds DCHs where the voice would be.</p>
+<p>Voice PTT queues alternating outer symbols (0x77) before the first header.
+The default is 200 ms. A board may set <code>YSF_VOICE_PREAMBLE_MS</code> to account
+for its own <abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="../user/22-glossary.html#t-rf">RF</abbr> startup. The provider's idle slots precede this interval.
+WIRES-X data keeps its separate 200 ms lead and then sends the header 10
+times (1 s) before its two data frames: a simplex <abbr class="gl" tabindex="0" title="A small DMR modem that connects radios nearby to a DMR network over the internet." data-more="../user/14-hotspot.html">hotspot</abbr> with several modes
+scans them while idle and holds YSF only once it catches a sync in its YSF
+turn. A voice over that misses its header is still picked up by a late entry;
+a data burst has none, and one header alone was missed about 4 times in 5 on
+the air. Each frame still begins with the same 20-symbol sync and 100-symbol
+FICH.</p>
+<p><abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">Transmit</abbr>: the sequence builder (<code>ysf_tx_frame_build</code>) makes one frame at a
+time — header, then communication frames FN 0..7 repeating while PTT is
+held, then terminator — and the engine queues its dibits through
+<code>air_session_tx</code> to the provider's <strong>native 4FSK slot engine</strong>, not through
+the TX <abbr class="gl" tabindex="0" title="Random access memory: working memory that loses its content at power off." data-more="../dev/glossary.html#t-ram">RAM</abbr> route. The old design doc planned the TX RAM route (the NXDN
+precedent), but the current build's NXDN TX already uses the native slot
+engine, so YSF follows it; the host <code>ysf_tx</code> streamer's sample output is
+not ported.</p>
+<p>The engine stages voice in a ring of 10 blocks (two frames): <code>tx_fill</code>
+collects every block the encoder has made, and a frame is built from the
+ring, so the encoder's real-time rate and the frame's five-at-once demand
+meet. Blocks already staged for the frame in hand stay staged: a wait is
+resumed, never re-fetched, so the encoder's blocks are taken once, in
+order. A block the encoder has not made yet is waited for while the
+provider's queue holds more than its lead (60 ms plus one chunk); once the
+queue runs short, silence goes instead. After the key, a communication
+frame is still built while voice the encoder already made waits in the
+ring, so the tail of the over is sent, not dropped, and the terminator
+follows once the ring is empty. The tail is at most the ring (10 blocks in
+sq, 5 staged: 3 frames), so past 10 communication frames after the key the
+terminator is forced and the rest of the ring is dropped: a voice source
+that never stops cannot hold the transmitter on. The voice stream is
+restarted at every transmission (the <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> call does the same), so each over
+starts with a live audio callback and a fresh microphone route: the stream
+otherwise runs since the channel was selected, and a beep or a stream
+takeover can leave it stale or dead and every over goes out silent.</p>
+<h2 id="6-dg-id-squelch">6. DG-ID squelch</h2>
+<p>First cut, to confirm against a real Yaesu radio: a call is taken when the
+receiver's DG-ID is 0 (any), or the frame's SC equals it, or SC is 0, or SC
+is 127 (Break Out). A DG-ID the squelch does not take drops the frame before
+any call starts; a DG-ID change mid-call ends the old call.</p>
+<h2 id="7-not-written">7. Not written</h2>
+<ul>
+<li>The <code>hrc6000AirTest</code> provider fit case: the engine test's fake provider
+covers the YSF fit; the CI firmware build is the real check.</li>
+<li>On-air validation of any of it (M2, M4, M5b, M5c in
+<code>docs/ysf-c4fm.md</code>).</li>
+</ul>
+<h2 id="8-the-channel-kind">8. The channel kind</h2>
+<p>The <abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="../user/22-glossary.html#t-vfo">VFO</abbr> sends DN (V/D mode 2) to ALL with DG-ID 0, wide deviation (outer symbols ±2700 Hz, FICH Dev 0), on a
+12.5 kHz channel; the Quick menu's Mode tile offers YSF after D-STAR. A stored YSF channel (kind 6) takes its data
+type (V/D-1 or DN), deviation, DG-IDs and destination from its tag block. Low deviation uses ±1350 Hz and FICH Dev 1.</p>
+<p>The source call sign is the radio-wide identity record's when it holds one, else the digital modes' callsign
+setting (<code>radio_callsign.h</code>, Settings &gt; the group named after M17, D-STAR and YSF), else the <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">codeplug</abbr>'s radio name.
+Without one PTT is refused and the screen says where to set it. Rem4 carries a five-character station ID made from
+the <abbr class="gl" tabindex="0" title="Microcontroller: the processor that runs the firmware." data-more="../dev/glossary.html#t-mcu">MCU</abbr>'s unique ID.</p>
+<p>The radio glue: <code>RADIO_MODE_YSF</code>, <code>CODEPLUG_KIND_YSF</code> (kind 6), <code>core/radio/radio_ysf.c</code>, the mode tile, the talk
+line (<code>→ ALL</code>, <code>DG nn</code> when a DG-ID is sent), the call line and the <abbr class="gl" tabindex="0" title="RadioFoundry&#x27;s USB serial protocol for reading state and driving the radio from a computer." data-more="../dev/debug-link.html">debug link</abbr>'s mode request. The engine runs in
+P25's idle memory; the frame being decoded and the Viterbi decoder's state live in the engine (<code>ysf_rx_t</code>), off the
+modem task's stack. The channel format is <a href="ysf-codeplug.html">ysf-codeplug.md</a>: a 13-byte tag block on the channel
+(data type, deviation, DG-IDs, destination call sign) and a 30-byte radio-wide identity record (source, downlink
+and uplink call signs), both written by the web editor (<code>mode_ysf.js</code>).</p>
+<p>WIRES-X (lyra's <code>ysf_wiresx.c</code> and her screen): Quick tile 3 in YSF (in place of Tone) opens it. Find node, Connect
+to room (five digits) and Disconnect each go out as one Data FR burst of the radio's own (<code>RREQ_YSF_WX</code>, keyed as a
+transmission of the channel: <code>tx_check</code>, 200 ms lead, 10 headers), with the request serial; the node's Data FR answer is
+assembled in the provider's task and taken by the radio task's tick (<code>radio_ysf_wx_tick</code>), which drops a reply naming
+another room, and gives up 6 s after the burst ends (12 s for a list). A connect or disconnect also takes the node's DX
+status as its answer when the status agrees with it. Status, Node and Room show the answer. Any DG-ID's reply is heard
+on a channel that <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receives</abbr> DG-ID 0; a channel with its own DG-ID hears its RX and <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">TX</abbr> DG-IDs. A request serial whose
+checksum would equal the end marker (0x03) is skipped: a gateway finds the end by scanning back for it.</p>
+<p>Rooms asks for the node's room list a page at a time (ALL_REQ <code>5D 66 5F</code>: <code>&quot;01&quot;</code> and the 1-based first room as three
+digits from byte 5, the end marker at byte 15). The node answers with 20 rooms of 50 bytes after a 29-byte head that
+holds the total (<code>5D 46 5F 26</code>, 1031 bytes): four Data FR blocks (BT 3), FN1 one unit in DCH-2 (a 0x00 filler opens
+every block after the first), FN2..7 two units. The assembler (<code>ysf_wx_rx_t</code>) keeps each 20-byte unit where it
+belongs, in any order, with a bitmap of those that came; a row whose bytes all came is listed, so a lost frame loses
+only its rows and the page is marked partial. A Data FR frame whose DCH-1 or DCH-2 alone failed its <abbr class="gl" tabindex="0" title="Cyclic redundancy check: a checksum that detects damaged data." data-more="../dev/glossary.html#t-crc">CRC</abbr> still hands its
+good half to WIRES-X (<code>ysf_rx_frame_t.dch_ok</code>); the engine ignores it otherwise. The page lives with the exchange;
+<code>radio_get_ysf_wx_room</code> reads a row under the view's lock. The Rooms screen lists ID, name and users, with Previous
+and Next page rows; OK on a room sends Connect for it. The exchange lives with the engine in
+P25's idle memory (<code>radio_ysf_mem_t</code>); only its state is in the radio view. The tile is dimmed where the radio can't
+both send and receive YSF, and in <abbr class="gl" tabindex="0" title="A small DMR modem that connects radios nearby to a DMR network over the internet." data-more="../user/14-hotspot.html">hotspot</abbr> mode.</p>
+<p>In <abbr class="gl" tabindex="0" title="Listening on two channels, A and B, and talking on the selected one. With one receiver the radio alternates between them." data-more="../user/22-glossary.html#t-dual-watch">dual watch</abbr> a command goes out on the selected channel, tuned first if the receiver is on the other, as PTT does.
+The watch holds the selected channel while the reply is awaited and while a WIRES-X screen is open: the screens read
+the reply each redraw (<code>radio_ysf_wx_reads</code>), and the hold lasts <code>RADIO_WX_SCREEN_HOLD_MS</code> after the last read. A hop
+away would lose the reply's frames, and a hop back starts the engine again, which forgets the reply.</p>
+<p>The channel editor (ui.md 2.1): the Mode row steps to YSF where the radio runs it; a YSF channel has a DG-ID row (one
+DG-ID both ways, 0-99; 0 receives every DG-ID and sends none) and a Data type row that steps DN, DN narrow, V/D-1,
+V/D-1 narrow. Saving writes the tag's block (<code>ysf_conv_save</code>); the destination and a TX DG-ID apart from the RX one
+are kept as stored, set in the web editor. A VFO in YSF saved as a channel becomes a stored YSF channel with what the
+VFO sends.</p>
+<p>Not ported from lyra's tree: the VW voice path, the DG-ID and destination Quick tiles, dual watch and the debug
+link's YSF view.</p>
+</div>
+		<nav class="prev-next"></nav>
+		<p class="muted small"><a href="https://github.com/pyopower/M17Forge/blob/main/docs/spec/ysf.md">Vedi il sorgente di questa pagina</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="In questa pagina">
+		<p class="eyebrow">In questa pagina</p>
+		<ul><li class="l2"><a href="#1-on-air">1. On air</a></li><li class="l2"><a href="#2-fich">2. FICH</a></li><li class="l2"><a href="#3-dch-and-whitening">3. DCH and whitening</a></li><li class="l2"><a href="#4-voice-half-rate">4. Voice, half-rate</a></li><li class="l2"><a href="#5-the-engine">5. The engine</a></li><li class="l2"><a href="#6-dg-id-squelch">6. DG-ID squelch</a></li><li class="l2"><a href="#7-not-written">7. Not written</a></li><li class="l2"><a href="#8-the-channel-kind">8. The channel kind</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer">
+	<div class="wrap footer-help">
+		<a class="help-card" href="https://github.com/pyopower/M17Forge/discussions" target="_blank" rel="noopener">
+			<span class="icon icon-facebook help-card-icon" aria-hidden="true"></span>
+			<span><strong>Unisciti alla comunità RadioFoundry</strong><span class="small muted">Domande, aiuto con la tua radio e novità, su Facebook.</span></span>
+		</a>
+		<a class="help-card" href="https://github.com/pyopower/M17Forge/issues/new/choose" target="_blank" rel="noopener">
+			<span class="icon icon-github help-card-icon" aria-hidden="true"></span>
+			<span><strong>Hai trovato un bug? Vuoi che la tua radio sia supportata?</strong><span class="small muted">Apri una segnalazione su GitHub.</span></span>
+		</a>
+	</div>
+	
+	<div class="wrap footer-row">
+		<p>RadioFoundry ha licenza MIT · <a href="https://github.com/pyopower/M17Forge">Codice sorgente</a> · <a href="https://github.com/pyopower/M17Forge/discussions" target="_blank" rel="noopener">Comunità</a> · <a href="../../../it/docs/index.html">Documenti</a></p>
+		<p class="build-stamp"><a href="https://github.com/pyopower/M17Forge/releases/tag/v26.12.14">Firmware v26.12.14</a> · <a href="https://github.com/pyopower/M17Forge/releases">Novità</a> · <a href="https://github.com/pyopower/M17Forge/commit/e08e51761492fe43a1e7b8a694375802b945cb5f">e08e5176</a> · <time datetime="2026-12-18T19:58Z">2026-12-18 19:58 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../../static/js/site.js?v=cb8475101d"></script>
+
+</body>
+</html>
