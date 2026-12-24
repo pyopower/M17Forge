@@ -2520,15 +2520,28 @@ static void sim_tetra_set(const char *what)
 	*v = (tetra_view_t){ .state = TETRA_CAMPED, .voice = true, .cell = true, .sysinfo = true, .air_enc = true, .quality = 99, .cc = 5,
 		.mcc = 999, .mnc = 12, .la = 1021, .hz = 391012500, .main_hz = 391012500, .rssi_dbm = -78, .off_hz = -140,
 		.last_ssi = 10305, .last_party = 1002117, .last_ms = now_ms - 48000u, .nb_n = 4,
-		.nb_hz = { 390512500, 391262500, 392037500, 393487500 }, .nb_la = { 1022, 1023, 1024, 1025 } };
+		.nb_hz = { 390512500, 391262500, 392037500, 393487500 }, .nb_la = { 1022, 1023, 1024, 1025 },
+		.nb_dbm = { -86, -82, -93, -101 }, .meas_ms = now_ms - 3000u, .cell_hz = 391012500, .cell_dbm = -78 };
 	v->vfo_last = true;	// the setting's default: from the VFO on the last cell
 	if (strcmp(what, "call") == 0) {
 		v->state = TETRA_FOLLOWING;
 		v->follow = v->playing = true;
 		v->hz = 391737500;
+		v->rssi_dbm = -83;
+		v->meas_ms = now_ms - 45000u;
 		v->quality = 93;
 		v->ssi = 10201;
 		v->party = 1002003;
+	} else if (strcmp(what, "better") == 0) {	// a neighbor stronger than this cell, one not measured
+		v->nb_dbm[1] = -71;
+		v->nb_dbm[3] = 0;
+		v->nb_n = 6;
+		v->nb_hz[4] = 392262500;
+		v->nb_hz[5] = 394106250;
+		v->nb_dbm[4] = -88;
+		v->nb_dbm[5] = -97;
+	} else if (strcmp(what, "alone") == 0) {	// a cell that names no neighbor
+		v->nb_n = 0;
 	} else if (strcmp(what, "enc") == 0) {
 		v->ssi = 10410;
 		v->enc = true;
@@ -2614,7 +2627,7 @@ void ui_svc_tetra_private(bool on) { tetra_rx_private(&sim_tetra, on); }
 void ui_svc_tetra_direct(bool on) { sim_tetra_set(on ? "direct" : "idle"); }
 void ui_svc_tetra_tune(uint32_t hz)
 {
-	sim_tetra_view.hz = hz;
+	sim_tetra_view.hz = sim_tetra_view.cell_hz = hz;
 	sim_tetra_view.scan = TETRA_SCAN_OFF;
 }
 bool ui_svc_tetra_search(const uint32_t *hz, uint8_t n)

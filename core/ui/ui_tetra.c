@@ -119,6 +119,87 @@ static void sb_relay(sbuf_t *b, const tetra_view_t *v)
 }
 
 // The receiver from y down: the carrier, the call, the last one
+// The cells: this one first, then its neighbors, the strongest first, each with its level as a bar. C a control carrier
+// (every neighbor a network names is one), T the traffic carrier a call is followed on. Only this cell's level moves
+// during a call: a neighbor takes the receiver away from it
+#define CELL_ROW_GAP	0		// the sign leaves two lines free
+#define CELL_DBM_LOW	(-110)
+#define CELL_DBM_SPAN	60
+
+static void cell_row(int y, char kind, uint32_t hz, int dbm, color_t c, bool here)
+{
+	const font_t *f = ui_layout.small;
+	char buf[16], k[2] = { kind, '\0' };
+	int w = gfx_width(), x = f->w + 4, end = w - 4 * f->w - 6, n;
+	sbuf_t b;
+
+	gfx_fill(0, y + 1, f->w + 2, f->h - 2, c);
+	gfx_text(f, 1, y, k, ui_col.bg);
+	sb_init(&b, buf, sizeof buf);
+	sb_freq(&b, hz);
+	gfx_text(f, x, y, buf, here ? ui_col.fg : ui_col.dim);
+	x += 9 * f->w;				// 391.00625
+	if (dbm) {
+		n = (dbm - CELL_DBM_LOW) * (end - x) / CELL_DBM_SPAN;
+		n = n < 1 ? 1 : n > end - x ? end - x : n;
+		gfx_fill(x, y + 3, end - x, f->h - 6, ui_col.line);
+		gfx_fill(x, y + 3, n, f->h - 6, c);
+	}
+	sb_init(&b, buf, sizeof buf);
+	if (dbm)
+		sb_i32(&b, dbm);
+	else
+		sb_chr(&b, '-');
+	gfx_text(f, w - gfx_text_width(f, buf), y, buf, c);
+}
+
+static bool near_hz(uint32_t a, uint32_t b) { return (a > b ? a - b : b - a) <= 3000u; }
+
+static void draw_cells(const tetra_view_t *v, int y, int end)
+{
+	const font_t *f = ui_layout.small;
+	int step = f->h + CELL_ROW_GAP;
+	bool call = v->playing || v->follow, away = v->follow && !near_hz(v->hz, v->cell_hz);
+	uint16_t shown = 0;
+	char buf[24];
+	sbuf_t b;
+
+	gfx_hline(0, y, gfx_width(), ui_col.line);
+	y += 3;
+	gfx_text(f, 0, y, call && v->nb_n ? TR(TETRA_LABEL_CELLS_HELD, "Neighbors held") : TR(TETRA_LABEL_CELLS, "Cells"), ui_col.dim);
+	for (unsigned i = 0; i < v->nb_n; i++) {
+		if (!v->nb_dbm[i])
+			continue;
+		sb_init(&b, buf, sizeof buf);
+		sb_age_long(&b, hal_millis() - v->meas_ms);
+		gfx_text(f, gfx_width() - gfx_text_width(f, buf), y, buf, ui_col.dim);
+		break;
+	}
+	y += step;
+	cell_row(y, v->sysinfo && v->main_hz && !near_hz(v->main_hz, v->cell_hz) ? 'T' : 'C', v->cell_hz, v->cell_dbm,
+		 away ? ui_col.dim : ui_col.rx, true);
+	y += step;
+	if (away && y + f->h <= end) {
+		cell_row(y, 'T', v->hz, v->rssi_dbm, ui_col.rx, true);
+		y += step;
+	}
+	for (; y + f->h <= end; y += step) {
+		int best = -1;
+
+		// The strongest not shown yet, those not measured last
+		for (int i = 0; i < v->nb_n; i++)
+			if (!(shown & (1u << i)) && !near_hz(v->nb_hz[i], v->cell_hz) &&
+			    (best < 0 || (v->nb_dbm[i] ? v->nb_dbm[i] : -128) > (v->nb_dbm[best] ? v->nb_dbm[best] : -128)))
+				best = i;
+		if (best < 0)
+			break;
+		shown |= (uint16_t)(1u << best);
+		cell_row(y, 'C', v->nb_hz[best], v->nb_dbm[best],
+			 !call && v->nb_dbm[best] && v->cell_dbm && v->nb_dbm[best] > v->cell_dbm ? ui_col.warn : ui_col.dim, false);
+	}
+	ui_svc_tetra_watch();
+}
+
 static void draw_receiver(const tetra_view_t *v, int y)
 {
 	const font_t *sm = ui_layout.small;
@@ -161,7 +242,17 @@ static void draw_receiver(const tetra_view_t *v, int y)
 		bool lines = !small && end - y - 2 * gap >= ui_layout.medium->h + gap;
 		int foot = end - (lines ? 2 * gap : 0), mid;
 		const font_t *f;
+		int call_foot = foot;
 
+		// On a tall display the call moves up for the cells, without the empty line above it: a header and two rows at
+		// least
+		mid = y + ui_layout.large->h + 6;
+		if (tall && lines && !v->direct && v->cell && !searching(v) &&
+		    foot - 3 - mid >= 3 * (sm->h + CELL_ROW_GAP)) {
+			draw_cells(v, mid, foot - 3);
+			y -= sm->h;
+			foot = mid;
+		}
 		if (entry_n) {
 			sb_init(&b, buf, sizeof buf);
 			sb_entry(&b);
@@ -215,6 +306,7 @@ static void draw_receiver(const tetra_view_t *v, int y)
 			if (small && mid + f->h + 1 + sm->h <= foot)
 				center(sm, mid + f->h + 1, buf, v->voice ? ui_col.dim : ui_col.warn);
 		}
+		foot = call_foot;
 		if (lines) {
 			gfx_hline(0, foot - 1, w, ui_col.line);
 			if (v->last_ssi) {
@@ -354,13 +446,20 @@ const ui_scr_def_t ui_tetra_voice_screen = {
 
 // Tools > TETRA. Without the tables the page above comes first, every time: the radio
 // seems broken to who doesn't know. The network page opens it too
-void ui_tetra_open(void)
+// One thing of the view, for those that go on to another screen: the view is off the UI's stack by then
+enum { VIEW_ANY, VIEW_NO_VOICE, VIEW_VFO_LAST };
+static __attribute__((noinline)) bool view_says(uint8_t what)
 {
 	tetra_view_t v;
 
+	return ui_svc_tetra_view(&v) && (what == VIEW_ANY || (what == VIEW_NO_VOICE ? !v.voice : v.vfo_last));
+}
+
+void ui_tetra_open(void)
+{
 	ui_svc_tetra_run(true);
 	ui_push(SCR_TETRA, 0);
-	if (ui_svc_tetra_view(&v) && !v.voice)
+	if (view_says(VIEW_NO_VOICE))
 		ui_push(SCR_TETRA_VOICE, 0);
 }
 
@@ -375,11 +474,9 @@ void ui_tetra_resume(void)
 // (a frequency can still be typed). False where it can't
 bool ui_tetra_from_vfo(uint32_t hz)
 {
-	tetra_view_t v;
-
-	if (!ui_svc_tetra_view(&v))
+	if (!view_says(VIEW_ANY))
 		return false;
-	if (!v.vfo_last)
+	if (!view_says(VIEW_VFO_LAST))
 		ui_svc_tetra_tune(hz);
 	ui_tetra_open();
 	return true;

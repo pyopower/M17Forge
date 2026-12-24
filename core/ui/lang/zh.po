@@ -6315,6 +6315,16 @@ msgid "Gate. "
 msgstr "网关 "
 
 #: core/ui/ui_tetra.c
+msgctxt "TETRA_LABEL_CELLS_HELD"
+msgid "Neighbors held"
+msgstr "小区保持"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_LABEL_CELLS"
+msgid "Cells"
+msgstr "小区"
+
+#: core/ui/ui_tetra.c
 msgctxt "TETRA_CHIP_CALL_CARRIER"
 msgid "call"
 msgstr "呼叫"

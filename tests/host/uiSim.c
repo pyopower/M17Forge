@@ -152,6 +152,7 @@ static const struct { const char *name, *script; } gallery[] = {
 #endif
 #if CONFIG_TETRA
 	{ "tetra_idle", "tetra:idle ok 6 up ok" },
+	{ "tetra_cells", "tetra:better ok 6 up ok" },
 	{ "tetra_call", "tetra:call ok 6 up ok" },
 	{ "tetra_encrypted", "tetra:enc ok 6 up ok" },
 	{ "tetra_private", "tetra:private ok 6 up ok" },

@@ -79,6 +79,10 @@ typedef struct {
 	uint8_t nb_n;
 	uint32_t nb_hz[TETRA_NB_MAX];
 	uint16_t nb_la[TETRA_NB_MAX];
+	int8_t nb_dbm[TETRA_NB_MAX];	// at the last measurement, meas_ms; 0 not measured
+	uint32_t meas_ms;
+	uint32_t cell_hz;		// the cell's carrier, also while a call is followed on another; its level then, 0 not known
+	int8_t cell_dbm;
 } tetra_view_t;
 
 // Speech of the call being heard: 240 samples at 8 kHz, two of these every 57 ms or so
@@ -146,6 +150,8 @@ bool tetra_rx_start_direct(tetra_rx_t *m, uint32_t hz, uint32_t now_ms);
 // Samples as the tap gives them, and every 20 to 50 ms a tick
 void tetra_rx_samples(tetra_rx_t *m, const int16_t *x, uint16_t n);
 void tetra_rx_tick(tetra_rx_t *m, uint32_t now_ms, int16_t rssi_dbm);
+// Somebody looks at the neighbors' levels (tetra_follow_watch)
+void tetra_rx_watch(tetra_rx_t *m);
 void tetra_rx_view(const tetra_rx_t *m, tetra_view_t *v);
 
 // The groups: marked ones first, then the latest heard. Row i, false past the end

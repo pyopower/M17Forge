@@ -152,6 +152,10 @@ repeater), about 200 traffic timeslots each, on a computer:
 - **Measurements that find nothing better** double the wait, up to 3 minutes; the cell 10 dB weaker than at the
   last one (its level averaged over about 8 s: indoors it swings 15 dB second by second) starts it again. Indoors a
   weak cell was measured every 10 s, deaf a moment each time.
+- **Shown on the screen** (`tetra_follow_watch`, each time the cells are drawn with the backlight on): the neighbors are
+  measured every 10 s, or 2.5 s for each of them when that is more (4 % of the time), only for their levels
+  (`tetra.looks`). Not with a call heard in the last 10 s, nor with a block failing in a third or more. It decides no
+  move and leaves the roaming's timing as it is.
 - **Cell lost**, no burst or no good block for 6 s: the neighbors in turn, the strongest at the last measurement
   first, then the last cell, then `TETRA_LOST`: the owner searches the band.
 

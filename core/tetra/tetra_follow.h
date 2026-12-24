@@ -50,6 +50,8 @@ typedef struct {
 	uint8_t meas_n, meas_db;
 	uint32_t meas_hz[TETRA_NB_MAX];
 	int16_t meas_dbm[TETRA_NB_MAX];
+	uint32_t meas_ms;		// when, with meas_n
+	uint16_t looks;			// those made only to show the levels (tetra_follow_watch)
 
 	// Private from here on
 	uint32_t now, since, alive, left_ssi, left_ms, scan_ms, win_ms, burst_ms, bursts, good, bad;
@@ -65,6 +67,8 @@ typedef struct {
 	bool poor;
 	// A measurement in a call: where to come back to when no neighbor is better, and the speech heard meanwhile
 	bool ask, urgent;
+	bool watch, look;		// somebody watches the levels; this measurement is only for them
+	uint32_t watch_ms;
 	tetra_follow_state_t back;
 	uint32_t back_hz, speech_win_ms;
 	uint16_t speech_n, speech_bad;
@@ -95,6 +99,13 @@ void tetra_follow_tick(tetra_follow_t *f, uint32_t now_ms, int16_t rssi_dbm);
 // reselection margin. A moment of the call is lost (about 100 ms a neighbor). False: nothing to measure (no network
 // cell, roaming off, no neighbors)
 bool tetra_follow_reselect(tetra_follow_t *f);
+// Somebody looks at the neighbors' levels: call it at least every few seconds meanwhile. Out of a call and with the cell
+// received well, they are measured about every 10 s, only to be shown: the moves and their timing stay as they are
+void tetra_follow_watch(tetra_follow_t *f);
+// This cell's level: the one now, or on another carrier (a call's, a neighbor measured) the last one here. 0 not known
+int16_t tetra_follow_cell_dbm(const tetra_follow_t *f, int16_t rssi_dbm);
+// The level hz had at the last measurement, 0 not measured
+int16_t tetra_follow_nb_dbm(const tetra_follow_t *f, uint32_t hz);
 // Speech frames of the call heard, bad ones among them: a call heard badly for a few seconds measures the neighbors
 void tetra_follow_speech(tetra_follow_t *f, unsigned frames, unsigned bad);
 // Nothing tuned: the state is TETRA_LOST until tetra_follow_start. Direct mode runs the receiver meanwhile

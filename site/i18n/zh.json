@@ -2510,6 +2510,7 @@
  "flash.release.failed": "无法获取映像：{error}",
  "screen.tetra_idle": "TETRA：等待呼叫",
  "screen.tetra_call": "TETRA 组呼",
+ "screen.tetra_cells": "TETRA 小区信号电平",
  "screen.tetra_info": "TETRA 小区",
  "screen.tetra_info_end": "TETRA 小区及最近一次呼叫",
  "screen.tetra_lost": "TETRA：网络丢失",

@@ -17,6 +17,7 @@
 #include "radio/radio_p25.h"
 #include "radio/beep.h"
 #include "radio/on_stack.h"
+#include "ui/ui.h"
 #include "ui/ui_svc.h"
 #include "settings/settings.h"
 #include "storage/storage.h"
@@ -755,6 +756,7 @@ bool radio_tetra_roam(radio_tetra_roam_t *r)
 	r->moves = f->moves;
 	r->asked = f->asked;
 	r->speech_asked = f->speech_asked;
+	r->looks = f->looks;
 	r->speech_weak = f->speech_weak;
 	r->cell_dbm = f->meas_cell_dbm;
 	r->db = f->meas_db;
@@ -956,6 +958,20 @@ void ui_svc_tetra_search_stop(void)
 	if (rx == NULL)
 		return;
 	start_mode(rx);			// back where it was
+	xSemaphoreGive(lock);
+}
+
+void ui_svc_tetra_watch(void)
+{
+	tetra_rx_t *rx;
+
+	if (ui_backlight() == 0)		// nobody sees them: no holes in the reception for it
+		return;
+	rx = take();
+	if (rx == NULL)
+		return;
+	if (mem->scan.phase == TETRA_SCAN_OFF)
+		tetra_rx_watch(rx);
 	xSemaphoreGive(lock);
 }
 

@@ -1491,6 +1491,18 @@ static const flow_t flows[] = {
 #endif
 };
 
+#if CONFIG_TETRA
+// The cells' levels: on a tall display (UI_TALL_PX), and not on a small one
+static const flow_t tetra_tall_flows[] = {
+	{ "TETRA cells", "tetra:better ok 6 up ok", "", "shows=Cells shows=391.2625 shows=-71 shows=394.10625", 0, false },
+	{ "TETRA cells: held in a call", "tetra:call ok 6 up ok", "", "shows=Neighbors_held shows=10201 shows=391.7375 shows=-83", 0, false },
+	{ "TETRA cells: a cell that names none", "tetra:alone ok 6 up ok", "", "shows=Cells shows=-78 hides=391.2625", 0, false },
+	{ "TETRA cells: none in direct mode", "tetra:directcall ok 6 up ok", "", "hides=Cells shows=Rep.", 0, false },
+};
+static const flow_t tetra_small_flows[] = {
+	{ "TETRA cells: no room", "tetra:better ok 6 up ok", "", "hides=Cells shows=No_call", 0, false },
+};
+#endif
 #if CONFIG_SATELLITE_TLE
 static const flow_t satellite_detail_flows[] = {
 	{ "Satellite detail rounds AOS and LOS timers up", "satfuturepass",
@@ -2837,6 +2849,16 @@ int main(void)
 		for (size_t i = 0; i < sizeof flows / sizeof flows[0]; i++)
 			run_flow(&flows[i], g, runs[r].map, runs[r].name);
 	}
+#if CONFIG_TETRA
+	for (size_t i = 0; i < sizeof tetra_tall_flows / sizeof tetra_tall_flows[0]; i++) {
+		run_flow(&tetra_tall_flows[i], sim_geom_find("240x320"), SIM_MAP_K, "K 240x320 cells");
+		run_flow(&tetra_tall_flows[i], sim_geom_find("240x320i10x5"), SIM_MAP_K, "K 240x320i10x5 cells");
+	}
+	for (size_t i = 0; i < sizeof tetra_small_flows / sizeof tetra_small_flows[0]; i++) {
+		run_flow(&tetra_small_flows[i], sim_geom_find("128x64"), SIM_MAP_M, "M GD-77 cells");
+		run_flow(&tetra_small_flows[i], sim_geom_find("160x128"), SIM_MAP_K, "K 160x128 cells");
+	}
+#endif
 #if CONFIG_SATELLITE_TLE
 	const sim_geom_t *satellite_geom = sim_geom_find("240x320");
 	for (size_t i = 0; i < sizeof satellite_detail_flows / sizeof satellite_detail_flows[0]; i++)

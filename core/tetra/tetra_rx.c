@@ -411,6 +411,8 @@ static void view_direct(const tetra_rx_t *m, tetra_view_t *v)
 	}
 }
 
+static int8_t level8(int16_t dbm) { return (int8_t)(dbm < -127 ? -127 : dbm > 0 ? 0 : dbm); }
+
 static void view_network(const tetra_rx_t *m, tetra_view_t *v)
 {
 	const tetra_follow_t *f = &m->follow;
@@ -429,6 +431,13 @@ static void view_network(const tetra_rx_t *m, tetra_view_t *v)
 	v->mnc = d->mnc;
 	v->la = d->la;
 	v->hz = f->hz;
+	v->cell_hz = f->cell_hz;
+	v->cell_dbm = level8(tetra_follow_cell_dbm(f, m->rssi));
+	v->meas_ms = f->meas_ms;
+	if (f->look) {			// a moment away to show the levels: nothing the user need see
+		v->state = TETRA_CAMPED;
+		v->hz = f->cell_hz;
+	}
 	v->main_hz = d->main_hz;
 	v->off_hz = tetra_fm_off_hz(&m->fm);
 	for (unsigned i = 0; i < TETRA_CALLS_MAX; i++) {
@@ -451,9 +460,16 @@ static void view_network(const tetra_rx_t *m, tetra_view_t *v)
 	for (unsigned i = 0; i < d->nb_n && i < TETRA_NB_MAX; i++) {
 		v->nb_hz[v->nb_n] = tetra_dl_hz(d, d->nb[i].carrier, d->nb[i].band, d->nb[i].offset);
 		v->nb_la[v->nb_n] = d->nb[i].la;
+		v->nb_dbm[v->nb_n] = level8(tetra_follow_nb_dbm(f, v->nb_hz[v->nb_n]));
 		if (v->nb_hz[v->nb_n])
 			v->nb_n++;
 	}
+}
+
+void tetra_rx_watch(tetra_rx_t *m)
+{
+	if (!m->direct)
+		tetra_follow_watch(&m->follow);
 }
 
 void tetra_rx_view(const tetra_rx_t *m, tetra_view_t *v)
@@ -467,7 +483,7 @@ void tetra_rx_view(const tetra_rx_t *m, tetra_view_t *v)
 	v->filter = m->filter;
 	v->private_calls = m->follow.private_calls;
 	v->quality = m->quality;
-	v->rssi_dbm = m->rssi;
+	v->rssi_dbm = !m->direct && m->follow.look ? v->cell_dbm : m->rssi;
 	for (unsigned i = 0; i < TETRA_HEARD_MAX; i++)
 		v->marks = (uint8_t)(v->marks + m->heard[i].mark);
 	if (m->ssi) {

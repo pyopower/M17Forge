@@ -939,6 +939,12 @@
     "TETRA"
    ]
   },
+  "tetra_cells": {
+   "group": "tools",
+   "needs": [
+    "TETRA"
+   ]
+  },
   "tetra_direct": {
    "group": "tools",
    "needs": [

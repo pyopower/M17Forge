@@ -64,6 +64,7 @@ bool radio_tetra_view(tetra_view_t *v);
 typedef struct {
 	uint16_t resel, measures, moves;
 	uint16_t asked, speech_asked;		// measurements in a call: asked by hand, by bad speech
+	uint16_t looks;				// those only to show the levels
 	uint8_t speech_weak;
 	int16_t cell_dbm;
 	uint8_t nb_n, meas_n, db;

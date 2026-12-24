@@ -31,6 +31,11 @@
 					// within a call; none at all for 2 s is the cell going)
 #define FAILING_SCAN_MS	3000u		// ... and then again this often, whatever the measurements before found
 
+#define WATCH_MS	10000u		// watched: between two measurements, or this many ms for each neighbor when that is more
+#define WATCH_NB_MS	2500u		// (a neighbor takes 100 ms: 4 % of the time at most)
+#define WATCH_FIRST_MS	2000u		// ... and not at once on a cell or after a call's carrier
+#define WATCH_HOLD_MS	5000u		// nobody asked for this long: not watched any more
+
 static void go(tetra_follow_t *f, uint32_t hz, tetra_follow_state_t state, bool same_cell)
 {
 	f->hz = hz;
@@ -64,6 +69,7 @@ void tetra_follow_init(tetra_follow_t *f, tetra_dl_t *dl, void (*tune)(void *ctx
 
 void tetra_follow_stop(tetra_follow_t *f)
 {
+	f->look = false;
 	f->state = TETRA_LOST;
 	f->play_um = f->follow_um = 0;
 	memset(f->call, 0, sizeof f->call);
@@ -72,6 +78,8 @@ void tetra_follow_stop(tetra_follow_t *f)
 void tetra_follow_start(tetra_follow_t *f, uint32_t hz, uint32_t now_ms)
 {
 	f->futile = 0;
+	f->look = false;
+	f->meas_n = 0;			// maybe another network's
 	f->avg_dbm = 0;
 	f->now = f->scan_ms = now_ms;
 	f->cell_hz = hz;
@@ -335,6 +343,22 @@ static void measured(tetra_follow_t *f)
 	unsigned best = 0, db = 6;
 	uint32_t to;
 
+	f->meas_ms = f->now;
+	f->meas_n = f->cand_n < TETRA_NB_MAX ? f->cand_n : TETRA_NB_MAX;
+	for (unsigned i = 0; i < f->meas_n; i++) {
+		f->meas_hz[i] = f->cand[i];
+		f->meas_dbm[i] = f->cand_dbm[i];
+	}
+	if (f->look) {				// only to show: back, whatever was found
+		uint8_t weak = f->weak;
+
+		f->look = false;
+		f->looks++;
+		go(f, f->back_hz, f->back, true);
+		f->weak = weak;
+		return;
+	}
+
 	for (unsigned i = 1; i < f->cand_n; i++)
 		if (f->cand_dbm[i] > f->cand_dbm[best])
 			best = i;
@@ -347,11 +371,6 @@ static void measured(tetra_follow_t *f)
 	f->measures++;
 	f->meas_cell_dbm = f->cell_dbm;
 	f->meas_db = (uint8_t)db;
-	f->meas_n = f->cand_n < TETRA_NB_MAX ? f->cand_n : TETRA_NB_MAX;
-	for (unsigned i = 0; i < f->meas_n; i++) {
-		f->meas_hz[i] = f->cand[i];
-		f->meas_dbm[i] = f->cand_dbm[i];
-	}
 	f->urgent = false;
 	if (f->cand_dbm[best] < f->cell_dbm + (int)db) {
 		uint8_t weak = f->weak;
@@ -372,6 +391,29 @@ static void measured(tetra_follow_t *f)
 	f->cand_n = 2;
 	f->cand_at = 0;
 	go(f, to, TETRA_TRYING, false);
+}
+
+// The neighbors' levels for somebody who watches them: only while the cell is received well and nobody is heard
+static void look(tetra_follow_t *f)
+{
+	uint8_t weak = f->weak;
+	uint32_t every;
+
+	if (f->watch && f->now - f->watch_ms > WATCH_HOLD_MS)
+		f->watch = false;
+	if (!f->watch || (f->heard_ms && f->now - f->heard_ms < HANG_MS) || f->failing || f->poor || f->now - f->since < WATCH_FIRST_MS)
+		return;
+	every = f->dl->nb_n * WATCH_NB_MS;
+	if (f->meas_n && f->now - f->meas_ms < (every > WATCH_MS ? every : WATCH_MS))
+		return;
+	neighbors(f);
+	if (!f->cand_n)
+		return;
+	f->look = true;
+	f->back = TETRA_CAMPED;
+	f->back_hz = f->cell_hz;
+	go(f, f->cand[0], TETRA_MEASURING, true);
+	f->weak = weak;
 }
 
 static void camped(tetra_follow_t *f, int16_t rssi)
@@ -434,7 +476,9 @@ static void camped(tetra_follow_t *f, int16_t rssi)
 			go(f, f->cand[0], TETRA_MEASURING, true);
 			f->weak = weak;
 		}
+		return;
 	}
+	look(f);
 }
 
 // In a call: measured now, back on the call's carrier when no neighbor is better
@@ -459,12 +503,32 @@ static bool measure_in_call(tetra_follow_t *f, int16_t rssi)
 	return true;
 }
 
+void tetra_follow_watch(tetra_follow_t *f)
+{
+	f->watch = true;
+	f->watch_ms = f->now;
+}
+
+int16_t tetra_follow_cell_dbm(const tetra_follow_t *f, int16_t rssi_dbm)
+{
+	return f->state == TETRA_CAMPED ? rssi_dbm : f->avg_dbm;
+}
+
+int16_t tetra_follow_nb_dbm(const tetra_follow_t *f, uint32_t hz)
+{
+	int16_t dbm = last_dbm(f, hz);
+
+	return dbm == INT16_MIN ? 0 : dbm;
+}
+
 bool tetra_follow_reselect(tetra_follow_t *f)
 {
 	if (!f->roam || !f->dl->nb_n || f->state == TETRA_LOST)
 		return false;
 	if (f->state == TETRA_CAMPED || f->state == TETRA_FOLLOWING)
 		f->ask = true;		// at the next tick, with its level
+	else if (f->look)
+		f->ask = true;		// only to show: a real one after it
 	return true;			// measuring or trying already: that is the search
 }
 
@@ -523,7 +587,7 @@ void tetra_follow_tick(tetra_follow_t *f, uint32_t now_ms, int16_t rssi_dbm)
 		f->alive = now_ms;
 	d->um_seen[0] = d->um_seen[1] = 0;
 
-	if (f->ask) {
+	if (f->ask && !f->look) {
 		f->ask = false;
 		if (measure_in_call(f, rssi_dbm))
 			f->asked++;

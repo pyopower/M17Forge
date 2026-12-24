@@ -348,6 +348,80 @@ static void testFailing(void)
 	CHECK(f.cell_hz == HZ(C) && t < 10000, "then the strongest neighbor, C, in %u ms", t);
 }
 
+// Somebody looks at the levels
+static void watched(uint32_t ms)
+{
+	for (uint32_t t = 0; t < ms; t += 1000) {
+		tetra_follow_watch(&f);
+		run(1000);
+	}
+}
+
+static void testWatch(void)
+{
+	uint16_t m;
+	uint32_t t;
+
+	start();
+	level[B] = -84;
+	level[C] = -60;
+	run(30000);
+	CHECK(f.looks == 0 && tetra_follow_nb_dbm(&f, HZ(B)) == 0, "nobody looks: not measured");
+	m = f.measures;
+	watched(60000);
+	CHECK(f.looks >= 5 && f.looks <= 7, "%u in a minute", f.looks);
+	CHECK(tetra_follow_nb_dbm(&f, HZ(B)) == -84 && tetra_follow_nb_dbm(&f, HZ(C)) == -60, "their levels");
+	CHECK(f.cell_hz == HZ(A) && f.measures == m, "20 dB better, but moving isn't its business");
+	CHECK(tetra_follow_cell_dbm(&f, -80) == -80, "this cell's");
+	watched(100000);
+	CHECK(f.cell_hz == HZ(C), "the move comes when it did without it");
+	// A call: nothing measured, and 10 s after it the same
+	start();
+	level[B] = -84;
+	watched(5000);
+	CHECK(f.looks == 1, "soon after the start");
+	call(100, 10, A, TETRA_D_SETUP, GROUP_VOICE, 9);
+	on_air[A] = 1ull << 10;
+	m = f.looks;
+	t = tunes;
+	watched(60000);
+	CHECK(f.play_um == 10 && f.looks == m && tunes == t, "a call on this carrier isn't touched");
+	on_air[A] = 0;
+	watched(8000);
+	CHECK(f.looks == m && tunes == t, "nor its pauses");
+	watched(12000);
+	CHECK(f.looks > m, "then again");
+	on_air[A2] = 1ull << 20;
+	call(200, 20, A2, TETRA_D_SETUP, GROUP_VOICE, 9);
+	m = f.looks;
+	t = tunes;
+	watched(60000);
+	CHECK(f.state == TETRA_FOLLOWING && f.looks == m && tunes == t, "nor one on another carrier");
+	CHECK(tetra_follow_cell_dbm(&f, -99) == -80, "the cell's level is the last one there");
+	// Badly received: the roaming's own measurements only
+	start();
+	level[B] = -84;
+	bad_share = 40;
+	run(4000);
+	m = f.looks;
+	watched(60000);
+	CHECK(f.looks == m && f.measures > 0, "%u more on a poor cell", f.looks - m);
+	// The knob while it looks
+	start();
+	level[B] = -60;
+	for (unsigned i = 0; i < 1000 && !f.look; i++) {
+		tetra_follow_watch(&f);
+		run(20);
+	}
+	CHECK(f.look && f.state == TETRA_MEASURING && tetra_follow_reselect(&f), "asked meanwhile");
+	run(3000);
+	CHECK(f.asked == 1 && f.cell_hz == HZ(B), "a real one follows");
+	// Not watched any more
+	m = f.looks;
+	run(60000);
+	CHECK(f.looks == m, "it stops");
+}
+
 static void testLost(void)
 {
 	start();
@@ -422,6 +496,7 @@ int main(void)
 	testRoam();
 	testFailing();
 	testInCall();
+	testWatch();
 	testLost();
 	printf("tetraFollowTest: %d checks, %d failed\n", checks, failures);
 	return failures ? 1 : 0;

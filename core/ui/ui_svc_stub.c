@@ -46,6 +46,7 @@ WEAK void ui_svc_tetra_tune(uint32_t hz) { (void)hz; }
 WEAK bool ui_svc_tetra_search(const uint32_t *hz, uint8_t n) { (void)hz; (void)n; return false; }
 WEAK void ui_svc_tetra_search_stop(void) {}
 WEAK void ui_svc_tetra_search_skip(void) {}
+WEAK void ui_svc_tetra_watch(void) {}
 WEAK bool ui_svc_tetra_reselect(void) { return false; }
 WEAK void ui_svc_tetra_search_auto(bool on) { (void)on; }
 #if CONFIG_SSTV

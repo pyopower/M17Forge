@@ -26,6 +26,21 @@ On the command line: `tools/tetra_tables.py ETSI.zip --image IMAGE.bin -o FILLED
 The screen shows the network (country and network code), the carrier, how well it is received, the group talking and who,
 or why a call isn't heard. Digits type a frequency. The context key shows the cell. PTT does nothing there.
 
+**The cells.** On a tall display the cell and its neighbors are below the call, each with its frequency, a
+bar and its level in dBm, and how long ago the neighbors were measured:
+
+| Sign | Meaning |
+|---|---|
+| **C** | A control carrier. Every neighbor a network names is one |
+| **T** | A traffic carrier: the one a call is heard on, when it isn't the control one |
+| Green | What the radio listens to |
+| Orange | A neighbor stronger than this cell |
+
+The neighbors are measured about every 10 s while the screen is lit, the cell comes in well and nobody talks; each takes
+about 0.1 s of the reception. In a call, and 10 s after it, they stay at their last level (**Neighbors held**) and only
+the carrier heard moves. This only shows the levels: the radio changes cell when it did before. Direct mode has no cells:
+the line at the top names the repeater or gateway of a call.
+
 Switched off with TETRA open, the radio starts in TETRA again, on the last cell. Back leads to the channel or VFO.
 
 The green LED lights while a call plays.

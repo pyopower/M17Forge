@@ -2510,6 +2510,7 @@
  "flash.release.failed": "No se pudo obtener la imagen: {error}",
  "screen.tetra_idle": "TETRA: esperando una llamada",
  "screen.tetra_call": "Una llamada de grupo TETRA",
+ "screen.tetra_cells": "Los niveles de las células TETRA",
  "screen.tetra_info": "La célula TETRA",
  "screen.tetra_info_end": "La célula TETRA y su última llamada",
  "screen.tetra_lost": "TETRA: red perdida",

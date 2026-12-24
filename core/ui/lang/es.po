@@ -6313,6 +6313,16 @@ msgid "Gate. "
 msgstr "Pas. "
 
 #: core/ui/ui_tetra.c
+msgctxt "TETRA_LABEL_CELLS_HELD"
+msgid "Neighbors held"
+msgstr "Vecinas fijas"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_LABEL_CELLS"
+msgid "Cells"
+msgstr "Células"
+
+#: core/ui/ui_tetra.c
 msgctxt "TETRA_CHIP_CALL_CARRIER"
 msgid "call"
 msgstr "llamada"
