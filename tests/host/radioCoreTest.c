@@ -236,7 +236,8 @@ static const hal_vocoder_t fake_vocoder = { v_present, v_reset, v_encode, v_deco
 					    NULL, v_lend };
 static const char *codec_profile;
 static const char *v_profile(void) { return codec_profile; }
-static uint8_t p_mic(void) { return 0; }
+static uint8_t mic_now;
+static uint8_t p_mic(void) { return mic_now; }
 static hal_power_t fake_power = { .led = p_led };	// mic_level set by the VOX check, vibrate by the vibrate check
 static int vibrations;
 static void p_vibrate(uint16_t ms) { (void)ms; vibrations++; }
@@ -4645,6 +4646,7 @@ void radio_req_monitor(bool down) { req(RREQ_MONITOR, down); }
 void radio_req_reload(void) { req(RREQ_RELOAD, 0); }
 void radio_req_volume(uint8_t step) { req(RREQ_VOLUME, step); }
 void radio_req_volume_override(int8_t step) { req(RREQ_VOLUME_OVERRIDE, step); }
+void radio_req_vox_hold(bool hold) { req(RREQ_VOX_HOLD, hold); }
 void radio_req_volume_hold(bool hold) { req(RREQ_VOLUME_HOLD, hold); }
 void radio_req_clear_temporary(void) { req(RREQ_CLEAR_TEMP, 0); }
 void radio_req_retune(void) { req(RREQ_RETUNE, 0); }
@@ -4815,6 +4817,33 @@ bool codeplug_delete_zone(uint16_t i)
 }
 
 static int job_runs;
+// Settings > Key lock > Lock PTT with the keys locked: VOX doesn't key either, and a transmission it keyed ends
+static void test_vox_lock(void)
+{
+#if CONFIG_VOX
+	setup_codeplug();
+	start();
+	CHECK(sm.view.ch.mode == RADIO_MODE_FM);
+	fake_power.mic_level = p_mic;
+	radio_settings_t rs = sm.set;
+	rs.vox = RADIO_VOX_ALL;
+	radio_sm_set_settings(&sm, &rs, now);
+	mic_now = 100;
+	ui_svc_ptt_block(true);
+	poll_for(2000);
+	CHECK(ptt_blocked && !sm.view.vox_on && !sm.view.vox_keyed && sm.view.state != RS_TX);
+	ui_svc_ptt_block(false);
+	poll_for(1000);
+	CHECK(!ptt_blocked && sm.view.vox_on && sm.view.vox_keyed && sm.view.state == RS_TX);
+	ui_svc_ptt_block(true);		// still speaking
+	poll_for(3000);
+	CHECK(!sm.view.vox_keyed && sm.view.state != RS_TX);
+	mic_now = 0;
+	ui_svc_ptt_block(false);
+	fake_power.mic_level = NULL;
+#endif
+}
+
 static void test_job(void *ctx) { (void)ctx; job_runs++; }
 
 #if CONFIG_DUAL_WATCH
@@ -14306,6 +14335,7 @@ int main(void)
 	test_codeplug_tones();
 	test_tone_squelch();
 	test_temp_bw_tone();
+	test_vox_lock();
 	test_split();
 	test_tone_lists();
 	test_dmr_rx();

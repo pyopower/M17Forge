@@ -48,7 +48,7 @@ The side keys (**Monitor**, **Talk target** and **Power level** on most radios) 
 
 Each key press gives a short key beep unless **Settings > Sound > Key tones** is off.
 
-While the keys are locked (hold **\***), **PTT** still works. When **Settings > Key lock > PTT when locked** is off,
+While the keys are locked (hold **\***), **PTT** still works. When **Settings > Key lock > Lock PTT** is On,
 **PTT** gives an error beep and "PTT is off while locked: hold * to unlock".
 
 ## Moving around
@@ -125,7 +125,7 @@ write is in progress, it says "Save busy: try again"; wait a moment and hold **O
 ## Key lock
 
 On Home, hold **\*** to lock the keys. The screen shows "Keys locked: hold * to unlock" and an "L" in the status line.
-While locked, **PTT** and **Monitor** still work. Any other key, and the channel knob, shows the unlock hint. Hold
+While locked, **PTT** (unless **Settings > Key lock > Lock PTT** is On) and **Monitor** still work. Any other key, and the channel knob, shows the unlock hint. Hold
 **\*** again to unlock. The volume knob still works, unless **Settings > Key lock > Knob when locked** is Off.
 In menus holding **\*** doesn't lock, so a slow press can't lock the keys in the middle of a task.
 

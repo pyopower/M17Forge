@@ -193,6 +193,7 @@ typedef enum {
 	RREQ_VFO_TX,		// arg: the VFO's TX Hz, 0 = simplex (its RX frequency)
 	RREQ_WAKE,		// radio_task.c: tick now (a DMR transmission ended: dmr_call_set_wake); never radio_sm_request
 	RREQ_VOLUME_HOLD,	// arg: 1 hold the level and ignore the knob (keys locked), 0 follow it again
+	RREQ_VOX_HOLD,		// arg: 1 VOX doesn't key (keys and PTT locked), 0 it may again
 	RREQ_VFO_SFR,		// the VFO's SFR role (CONFIG_SFR): arg = byte A, as a channel's (sfr.h); VFO only
 	RREQ_SATELLITE_TRACK,	// satellite mode: arg = enabled, arg2 = installed TLE record index
 	RREQ_SATELLITE_SCAN,	// satellite pass picker: arg = start/cancel
@@ -341,6 +342,7 @@ typedef struct {
 	int16_t volume_sent;		// last level given to board.radio->volume, -1 = none yet
 	int16_t knob_seen;		// the knob's position last put in view.volume_knob, -1 = none yet
 	bool vol_hold;			// RREQ_VOLUME_HOLD: the level stays, the knob is ignored
+	bool vox_hold;			// RREQ_VOX_HOLD: VOX doesn't key
 
 	bool ptt;			// PTT held
 	bool host_audio;		// this PTT is a host audio session's (USRP): its audio, not the microphone

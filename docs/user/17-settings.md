@@ -148,7 +148,7 @@ and by APRS. None of them needs the others: a radio without APRS still reports i
 replaces the microphone temporarily; releasing PTT stops it. The usual transmit restrictions apply. It gives an
 error beep on DMR channels or hardware without transmit tones. Availability is in the
 [feature matrix](../feature-matrix.md).
-PTT when locked also controls the Tone burst key; power-off ends the burst immediately without a roger beep.
+Lock PTT also controls the Tone burst key; power-off ends the burst immediately without a roger beep.
 During VOX, the burst runs to completion before the full VOX quiet tail begins.
 Pressing and releasing the key during a debug-link burst leaves that burst running until its own limit or stop.
 For a repeater that always needs the tone, turn on **Tone burst** in the channel's settings instead
@@ -176,7 +176,7 @@ When the keys lock by themselves and what still works while they are locked ([Ke
 | Setting | Values | Default | What it does | Status |
 |---|---|---|---|---|
 | Auto lock | Off, 30 s, 1 min, 5 min | Off | Locks the keys after this time without a key press | Works |
-| PTT when locked | On, Off | On | Whether **PTT** works while the keys are locked. Off: **PTT** does nothing until you unlock | Works |
+| Lock PTT | On, Off | Off | On: while the keys are locked, **PTT** and VOX don't transmit until you unlock. Off: they still do | Works |
 | Knob when locked | On, Off | On | On radios whose volume follows a knob the firmware reads only (the row is not shown on the others; see the [feature matrix](../feature-matrix.md)). Whether the volume knob works while the keys are locked. Off: turning it does nothing and shows the unlock hint, and when you unlock, the volume goes straight to where the knob is | Works |
 
 ### My radio (key 0)

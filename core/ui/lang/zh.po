@@ -4150,9 +4150,9 @@ msgid "Auto lock"
 msgstr "自动锁键"
 
 #: core/ui/ui_menus.c
-msgctxt "SET_LABEL_PTT_WHEN_LOCKED"
-msgid "PTT when locked"
-msgstr "锁定时 PTT"
+msgctxt "SET_LABEL_LOCK_PTT"
+msgid "Lock PTT"
+msgstr "锁定 PTT"
 
 #: core/ui/ui_menus.c
 msgctxt "SET_LABEL_KNOB_WHEN_LOCKED"

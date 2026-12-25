@@ -131,7 +131,7 @@ static void entry_cancel(void)
 	dirty = true;
 }
 
-// Lock or unlock the keys; PTT goes with them when Settings > Key lock > PTT when locked is off
+// Lock or unlock the keys; PTT and VOX go with them when Settings > Key lock > Lock PTT is on
 static void set_locked(bool locked)
 {
 	ui_st.locked = locked;
@@ -2490,7 +2490,7 @@ void ui_app_key(const input_event_t *ev)
 	last_use_ms = now;
 	off_warned = false;
 	if (ev->action == ACT_PTT && ev->gesture == GESTURE_DOWN && ui_st.locked && !ui_st.ptt_locked) {
-		// The input layer kept this press from the radio (Settings > Key lock > PTT when locked)
+		// The input layer kept this press from the radio (Settings > Key lock > Lock PTT)
 		ui_svc_beep(UI_BEEP_ERROR);
 		ui_toast(has_quick_key ? TR(LOCK_TOAST_PTT_OFF_HOLD_STAR, "PTT is off while locked: hold * to unlock") :
 			TR(LOCK_TOAST_PTT_OFF_HOLD_BACK, "PTT is off while locked: hold Back to unlock"));

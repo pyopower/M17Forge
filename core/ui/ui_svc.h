@@ -214,8 +214,9 @@ void ui_svc_beep(uint8_t beep);
 // Vibrate is on. Weak no-op without CONFIG_VIBRATE ---
 typedef enum { UI_VIBE_MESSAGE, UI_VIBE_CALL, UI_VIBE_EMERGENCY } ui_vibe_t;
 void ui_svc_vibrate(uint8_t vibe);
-// PTT while the keys are locked (Settings > Key lock > PTT when locked): blocked = the input layer doesn't hand PTT
-// presses to the radio core (a PTT already held is still released). Weak no-op without the input layer
+// PTT while the keys are locked (Settings > Key lock > Lock PTT): blocked = the input layer doesn't hand PTT
+// presses to the radio core (a PTT already held is still released) and VOX doesn't key. Weak no-op without the input
+// layer
 void ui_svc_ptt_block(bool blocked);
 // Keys locked: DTMF keys send nothing during FM TX (radio-features.md 3.7). Weak no-op without the input layer
 void ui_svc_dtmf_block(bool blocked);

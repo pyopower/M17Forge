@@ -620,7 +620,7 @@ def test_privacy_key_entry(home):
 @pytest.mark.feature("key_lock")
 @pytest.mark.radio_tx
 def test_ptt_when_locked_off(home, pytestconfig):
-    """Settings > Key lock > PTT when locked Off: with the keys locked an injected PTT doesn't transmit and the UI
+    """Settings > Key lock > Lock PTT On: with the keys locked an injected PTT doesn't transmit and the UI
     says how to unlock. Marked radio_tx: if the block failed the radio would key up (lowest power), so it does that
     on the DMR test channel (--dmr-freq), not on whatever channel the radio was left on (a receive-only one is refused
     by the TX guard before the radio sees the PTT)."""
@@ -631,14 +631,14 @@ def test_ptt_when_locked_off(home, pytestconfig):
     if flags is None:
         skip("not_built", "firmware without settings.ui_flags")
     if not flags & 0x10:
-        skip("state", "PTT when locked is already off")
+        skip("state", "Lock PTT is already on")
     if r.unlock_key() != "quick":
         skip("no_hw", "the radio has no QUICK key to lock and unlock it with")
     r.lowest_power()
     settings_keys(r, "ok 7 9 down ok")
     try:
         r.wait_for(lambda x: not as_int(x.get("settings.ui_flags"), 0x10) & 0x10, sections=("storage",),
-                   what="PTT when locked off")
+                   what="Lock PTT on")
         r.press("quick", LONG)
         r.wait_for(lambda x: x.get("ui.locked") == "1", sections=("link",), what="keys locked")
         r.link.key("ptt", DOWN)
@@ -656,7 +656,7 @@ def test_ptt_when_locked_off(home, pytestconfig):
             r.press("quick", LONG)
         settings_keys(r, "ok 7 9 down ok")
     r.wait_for(lambda x: as_int(x.get("settings.ui_flags"), 0) & 0x10, sections=("storage",),
-               what="PTT when locked on again")
+               what="Lock PTT off again")
 
 
 @pytest.mark.feature("usb_network")

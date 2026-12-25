@@ -479,9 +479,10 @@ whatever the long press time (`input_long_threshold`, core/input). Which key car
 "EMERGENCY sent: hold again to cancel", "Emergency canceled" (`ui_svc_emergency_active` reads the radio core's state,
 so a cancel from elsewhere counts). A board whose key map has no EMERGENCY entry has no emergency key (for example a board whose third side key isn't located yet).
 
-PTT while the keys are locked works unless Settings > Key lock > PTT when locked is off: the UI then tells the input
+PTT while the keys are locked works unless Settings > Key lock > Lock PTT is on (it shows the stored flag, "PTT works while locked", inverted): the UI then tells the input
 layer (`ui_svc_ptt_block`, `input_set_ptt_block`), which keeps PTT DOWN from the radio core (UP always passes), and the
 UI gives an error beep and "PTT is off while locked: hold * to unlock".
+It also keeps VOX from keying (`radio_req_vox_hold`), and ends a transmission VOX keyed after its tail.
 The same setting blocks Tone burst DOWN; UP always passes so locking cannot prevent an existing burst from ending.
 
 The state pill follows `radio_view_t.state`. RX also shows while the monitor holds an FM squelch open (MON stays beside

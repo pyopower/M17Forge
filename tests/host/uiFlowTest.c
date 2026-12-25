@@ -1025,6 +1025,8 @@ static const flow_t flows[] = {
 	{ "T22 Home and undo", "quick 2 back ok 6", "long:back back", "screen=home temporary=0", 2, false },
 	// Settings that act now (uifix). set<N> = ui_setting_t N: 7 theme, 31 privacy key type, 32 privacy key
 	{ "S PTT on when locked (default)", "long:quick", "ptt", "tx=1 pttblock=0", 1, false },
+	{ "S Lock PTT reads Off by default", "ok 7 9", "down", "focus=Lock_PTT hides=On", 1, false },
+	{ "S Lock PTT turned on", "ok 7 9 down", "ok", "focus=Lock_PTT shows=On", 1, false },
 	{ "S PTT off when locked", "ok 7 9 down ok long:back long:quick", "ptt",
 	  "tx=0 pttblock=1 toast=PTT_is_off", 1, false },
 	{ "S PTT back with the unlock", "ok 7 4 down down down ok long:back long:quick", "long:quick ptt",

@@ -7067,6 +7067,8 @@ static const tr_id_t n_sigout_local[] = { TRN(VALUE_DEFAULT, "Default"), TRN(VAL
 #endif
 
 #define TOGGLE(nm, syn_, sid) { nm, syn_, ST_TOGGLE, sid, 0, { { 0, 1, 1, NULL } } }
+// A row named for the opposite of what is stored: On while the setting is 0
+#define TOGGLE_NOT(nm, syn_, sid) { nm, syn_, ST_TOGGLE, sid, 0, { { 1, 0, 1, NULL } } }
 #define NUMBER(nm, syn_, sid, lo, hi, st, u) { nm, syn_, ST_NUMBER, sid, 0, { { lo, hi, st, u } } }
 #define LIST(nm, syn_, sid, v, nms) { nm, syn_, ST_LIST, sid, sizeof v / sizeof v[0], { .values = v, .names = nms } }
 #define ACTION(nm, syn_, a) { nm, syn_, ST_ACTION, a, 0, { { 0, 0, 0, NULL } } }
@@ -7190,7 +7192,7 @@ static const set_item_t s_privacy[] = {
 // The key lock's rules: when it locks by itself and what still works while locked
 static const set_item_t s_lock[] = {
 	LIST(TRN(SET_LABEL_AUTO_LOCK, "Auto lock"), "keylock", UI_SET_AUTO_LOCK_S, v_lock, n_lock),
-	TOGGLE(TRN(SET_LABEL_PTT_WHEN_LOCKED, "PTT when locked"), NULL, UI_SET_PTT_LOCKED),
+	TOGGLE_NOT(TRN(SET_LABEL_LOCK_PTT, "Lock PTT"), "PTT when locked", UI_SET_PTT_LOCKED),
 	TOGGLE(TRN(SET_LABEL_KNOB_WHEN_LOCKED, "Knob when locked"), "volume knob key lock", UI_SET_KNOB_WHEN_LOCKED),
 };
 static const set_item_t s_location[] = {
@@ -7773,7 +7775,7 @@ static void set_value_text(const set_item_t *s, int32_t v, char *out, size_t len
 		// detected after start-up and the driver follows the setting once it is heard (position.md 2)
 		if (s->id == UI_SET_GPS && !board_has_gps())
 			v = 0;
-		sb_str(&b, v ? TR(VALUE_ON, "On") : TR(VALUE_OFF, "Off"));
+		sb_str(&b, (v != 0) == (s->max != 0) ? TR(VALUE_ON, "On") : TR(VALUE_OFF, "Off"));
 		break;
 	case ST_LIST:
 #if CONFIG_KEY_ASSIGN

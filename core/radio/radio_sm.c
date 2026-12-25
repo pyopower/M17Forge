@@ -9762,6 +9762,7 @@ void radio_sm_init(radio_sm_t *sm, uint32_t now_ms)
 	sm->vol_override = -1;
 	sm->knob_seen = -1;
 	sm->vol_hold = false;
+	sm->vox_hold = false;
 	sm->view.volume = -1;
 	sm->view.volume_knob = -1;
 	sm->view.volume_override = -1;
@@ -9971,6 +9972,7 @@ static const uint8_t req_flags[RREQ_COUNT] = {
 	[RREQ_VOLUME] = RQ_ALERT,
 	[RREQ_VOLUME_OVERRIDE] = RQ_ALERT,
 	[RREQ_VOLUME_HOLD] = RQ_ALERT,
+	[RREQ_VOX_HOLD] = RQ_ALERT,
 	[RREQ_TETRA] = RQ_ALERT,
 	[RREQ_PANO] = RQ_ALERT,
 #if CONFIG_HOTSPOT_YSF
@@ -10689,6 +10691,7 @@ void radio_sm_request(radio_sm_t *sm, const radio_req_t *req, uint32_t now_ms)
 		sm->vol_override = (int8_t)(req->arg < 0 ? -1 : req->arg > RADIO_VOLUME_MAX ? RADIO_VOLUME_MAX : req->arg);
 		break;
 	case RREQ_VOLUME_HOLD: sm->vol_hold = req->arg != 0; break;
+	case RREQ_VOX_HOLD: sm->vox_hold = req->arg != 0; break;
 	case RREQ_SQUELCH: squelch_request(sm, req); break;
 	case RREQ_CLEAR_TEMP: clear_temp_request(sm, busy, now_ms); break;
 	case RREQ_SPLIT: split_request(sm, req, busy, now_ms); break;
@@ -11127,7 +11130,7 @@ static uint8_t close_need(const radio_sm_t *sm, const radio_status_t *st, uint8_
 #if CONFIG_VOX
 static bool vox_enabled(const radio_sm_t *sm)
 {
-	if (sm->set.vox == RADIO_VOX_OFF || sm->set.vox_level == 0 || sm->view.ch.mode != RADIO_MODE_FM || sm->hotspot ||
+	if (sm->set.vox == RADIO_VOX_OFF || sm->vox_hold || sm->set.vox_level == 0 || sm->view.ch.mode != RADIO_MODE_FM || sm->hotspot ||
 			board.power == NULL || board.power->mic_level == NULL) {
 		return false;
 	}

@@ -4148,9 +4148,9 @@ msgid "Auto lock"
 msgstr "Blocco auto"
 
 #: core/ui/ui_menus.c
-msgctxt "SET_LABEL_PTT_WHEN_LOCKED"
-msgid "PTT when locked"
-msgstr "PTT da bloccata"
+msgctxt "SET_LABEL_LOCK_PTT"
+msgid "Lock PTT"
+msgstr "Blocca PTT"
 
 #: core/ui/ui_menus.c
 msgctxt "SET_LABEL_KNOB_WHEN_LOCKED"

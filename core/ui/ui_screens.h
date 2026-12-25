@@ -124,7 +124,7 @@ typedef struct {
 	bool label_first;	// Home's talk line: the talkgroup's name before its number (Settings > Display, a side key)
 	uint16_t auto_lock_s;	// lock the keys after this long without a key press, 0 = never (Settings > Keys)
 	bool alias_show;	// show received talker aliases (Settings > Talk & listen)
-	bool ptt_locked;	// PTT works while the keys are locked (Settings > Privacy)
+	bool ptt_locked;	// PTT works while the keys are locked (Settings > Key lock > Lock PTT is off)
 	bool hear_all_default;	// hear all on whenever a DMR channel is selected (Settings > Talk & listen)
 	bool message_tone;	// a tone when a message arrives (Settings > Sound)
 	bool vibrate;		// vibrate for messages, calls to us, emergencies (Settings > Sound, CONFIG_VIBRATE)

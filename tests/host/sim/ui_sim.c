@@ -55,7 +55,7 @@
 //   hscw:on|off, hscarrier:on|off   the hotspot's CW ID / bare carrier on the air
 //   usbnet:off|on|up    USB a serial port, a network adapter, or a network adapter the computer has brought up
 //   timeout             the TX timeout cuts the transmission off while PTT is still held (shows the timeout deny)
-//   pttlocked:on|off    turns Settings > Key lock > PTT when locked on or off
+//   pttlocked:on|off    Settings > Key lock > Lock PTT off (PTT works while locked) or on
 //   autolock:<s>        Settings > Keys > Auto lock: s seconds, 0 off
 //   battery:<pct>       the battery reads pct; offfailed: auto power off couldn't switch off
 //   foreign             the codeplug is another firmware's: a channel write asks first (codeplug-foreign)
@@ -3633,7 +3633,7 @@ static bool run_token(char *t, char *err, size_t len)
 		advance(200);
 		return true;
 	}
-	if (strcmp(t, "pttlocked") == 0 && arg != NULL) {	// Settings > Key lock > PTT when locked
+	if (strcmp(t, "pttlocked") == 0 && arg != NULL) {	// Settings > Key lock > Lock PTT is off
 		bool on = strcmp(arg, "on") == 0;
 		if (!on && strcmp(arg, "off") != 0) {
 			snprintf(err, len, "pttlocked: expected on or off, got %s", arg);

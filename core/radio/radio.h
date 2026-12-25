@@ -868,6 +868,8 @@ void radio_req_volume_override(int8_t step);
 // Hold the level in force and ignore the knob (the keys are locked), or follow the knob again: it takes the knob's
 // level at once. RAM only. Does nothing without a knob
 void radio_req_volume_hold(bool hold);
+// VOX doesn't key the radio (the keys are locked and PTT with them), or may again. RAM only
+void radio_req_vox_hold(bool hold);
 // Whether the level follows a volume knob the MCU reads: Settings > Key lock > Knob when locked is shown only then
 bool radio_volume_follows_knob(void);
 bool radio_volume_soft(void);

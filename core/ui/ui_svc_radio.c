@@ -419,6 +419,9 @@ void ui_svc_vibrate(uint8_t vibe)
 void ui_svc_ptt_block(bool blocked)
 {
 	input_set_ptt_block(blocked);
+#if CONFIG_VOX
+	radio_req_vox_hold(blocked);
+#endif
 }
 
 void ui_svc_dtmf_block(bool blocked)
