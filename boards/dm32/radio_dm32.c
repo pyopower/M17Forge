@@ -532,7 +532,7 @@ static void set_mode(radio_mode_t m)
 // transmission, dmr_tx_end): the burst switch already put the FD6818 in RX; on the same channel it stays as it is
 static bool rx_tune(uint32_t hz, radio_bw_t bw, const subtone_t *tone, bool am, bool keep)
 {
-	if (!board_in_band(hz, false) || (am && mode != RADIO_MODE_FM)) {
+	if (!board_tetra_in_band(hz) || (am && mode != RADIO_MODE_FM)) {	// the core keeps the other modes to the bands in force
 		return false;
 	}
 	dmr_disarm();	// a retune ends DMR TX (the hotspot's rx() disarms too)
