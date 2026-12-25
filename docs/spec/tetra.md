@@ -272,6 +272,10 @@ A filled image is for your own radio. Its hash on the About page is not the rele
 Frames with a wrong CRC carry the last good one on and fade. Work is a guess from a faster processor: a fifth of an
 84 MHz one at worst. On the HR_C7000's CK803S a frame takes about 3.3 ms, a tenth.
 
+The receiver's task runs above the user interface. When the idle task gets no turn for 1 s, the samples waiting are
+given up and the task rests 20 ms, until it does: the watchdog's hang check would restart the radio after 3 s
+([crash-log.md](crash-log.md) 1.1). The debug link counts it as `tetra.rests`; it should stay 0.
+
 A timeslot of the call that brings no speech (its burst not seen, both halves signaling, an access assignment with
 errors) is filled in: two bad frames, that keep the sound's timing, three timeslots in a row at most
 (`tetra_dl.c`, `fill`). The assignment's code corrects three errors; past them, one of

@@ -634,7 +634,8 @@ static void __attribute__((noinline)) tetra_section(dl_text_t *t)
 		"tetra.err_deg=%u\ntetra.crc_good=%u\ntetra.crc_bad=%u\n", (unsigned)s.work_us, (unsigned)s.span_us,
 		(unsigned)s.stack_free, (unsigned)sizeof(tetra_rx_t), s.locked, s.err_deg, (unsigned)s.crc_good,
 		(unsigned)s.crc_bad);
-	dl_text(t, "tetra.turn_us=%u\ntetra.wait_us=%u\ntetra.lock_us=%u\n", (unsigned)s.turn_us, (unsigned)s.wait_us, (unsigned)s.lock_us);
+	dl_text(t, "tetra.turn_us=%u\ntetra.wait_us=%u\ntetra.lock_us=%u\ntetra.rests=%u\n", (unsigned)s.turn_us, (unsigned)s.wait_us,
+		(unsigned)s.lock_us, (unsigned)s.rests);
 	dl_text(t, "tetra.voice_frames=%u\ntetra.voice_full=%u\ntetra.voice_dry=%u\ntetra.audio_blocks=%u\n", (unsigned)s.voice_frames,
 		(unsigned)s.voice_full, (unsigned)s.voice_dry, (unsigned)s.audio_blocks);
 	dl_text(t, "tetra.voice_bad=%u\ntetra.voice_fill=%u\ntetra.voice_cut=%u\n", (unsigned)s.voice_bad, (unsigned)s.voice_fill, (unsigned)s.voice_cut);

@@ -42,6 +42,7 @@ typedef struct {
 	uint32_t blocks, gaps, dropped;		// the tap's, and those that found the queue full
 	uint32_t tunes, work_us, span_us;	// the receiver's CPU time, over this long
 	uint32_t turn_us, wait_us, lock_us;	// the longest: work on one block, pause between two, wait for the lock
+	uint32_t rests;				// samples given up for the other tasks: the CPU had no time left
 	uint32_t stack_free;			// bytes of its task's stack never used
 	uint32_t crc_good, crc_bad;
 	uint32_t voice_frames, voice_full, voice_dry;	// decoded; found the audio queue full; the queue ran dry in a call

@@ -11,6 +11,9 @@
 #include "semphr.h"
 #include "board.h"
 #include "hal_time.h"
+#if CONFIG_WATCHDOG
+#include "app/watchdog.h"
+#endif
 #include "radio/radio_tetra.h"
 #include "codeplug/codeplug_modes.h"
 #include "radio/radio_bands.h"
@@ -395,6 +398,22 @@ static void longest(uint32_t *max, uint32_t us)
 		*max = us;
 }
 
+// More work than the CPU has time for would keep the idle task out until the watchdog restarts the radio: the samples
+// waiting are given up instead, and the other tasks get their turn. Speech has a hole, the radio stays on
+#define STARVED_MS	1000u		// the hang check fires after 3 s (docs/spec/crash-log.md 1.1)
+#define REST_MS		20u
+
+static bool overloaded(void)
+{
+#if CONFIG_WATCHDOG
+	const watchdog_state_t *w = watchdog_state();
+
+	return w->seen && hal_millis() - w->last_fed_ms >= STARVED_MS;
+#else
+	return false;
+#endif
+}
+
 static void run(void *arg)
 {
 	mem_t *m = arg;
@@ -405,6 +424,13 @@ static void run(void *arg)
 		while (!stop && head - tail >= BLOCK) {
 			uint32_t t = tail, t0 = hal_micros();
 
+			if (overloaded()) {
+				tail = t + (head - t) / BLOCK * BLOCK;
+				st.rests++;
+				vTaskDelay(pdMS_TO_TICKS(REST_MS));
+				done = hal_micros();
+				continue;
+			}
 			__atomic_thread_fence(__ATOMIC_ACQUIRE);
 			longest(&st.wait_us, t0 - done);
 			xSemaphoreTake(lock, portMAX_DELAY);

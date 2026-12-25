@@ -47,47 +47,33 @@ static uint32_t rm3014_word(uint16_t v)
 	return w;
 }
 
-// What an error in bit i does to the parity
-static uint16_t rm_col(unsigned i) { return i < 14 ? rm_parity[i] : (uint16_t)(1u << (i - 14)); }
-
-// The bit from i on whose error alone does t; 30 none
-static unsigned rm_find(uint16_t t, unsigned i)
-{
-	while (i < 30 && rm_col(i) != t)
-		i++;
-	return i;
-}
-
-// The distance is 8: up to three errors have one answer, found by what they do to the parity (EA1NK's decoder). With
-// more, the bits as they came
+// The distance is 8: up to three errors have one answer. The parity says it (EA1NK's decoder): with the right ones among
+// the 14 bits put back, what is left are the errors in the parity itself. With more than three, the bits as they came
 uint16_t tetra_dl_rm3014(uint32_t w)
 {
-	uint16_t v = 0, t;
-	uint32_t e = 0;
+	uint16_t v = 0;
+	uint32_t t;
 
 	for (unsigned i = 0; i < 14; i++)
 		v = (uint16_t)(v << 1 | ((w >> i) & 1u));
-	t = (uint16_t)((w ^ rm3014_word(v)) >> 14);
-	if (!t)
+	t = (w ^ rm3014_word(v)) >> 14;
+	if (tetra_pop32(t) <= 3u)
 		return v;
-	if (rm_find(t, 0) < 30)
-		e = 1u << rm_find(t, 0);
-	for (unsigned a = 0; !e && a < 30; a++) {
-		unsigned b = rm_find(t ^ rm_col(a), a + 1);
+	for (unsigned a = 0; a < 14; a++) {
+		uint32_t ta = t ^ rm_parity[a];
 
-		if (b < 30)
-			e = 1u << a | 1u << b;
-	}
-	for (unsigned a = 0; !e && a < 30; a++)
-		for (unsigned b = a + 1; !e && b < 30; b++) {
-			unsigned c = rm_find(t ^ rm_col(a) ^ rm_col(b), b + 1);
+		if (tetra_pop32(ta) <= 2u)
+			return v ^ (uint16_t)(0x2000u >> a);
+		for (unsigned b = a + 1; b < 14; b++) {
+			uint32_t tb = ta ^ rm_parity[b];
 
-			if (c < 30)
-				e = 1u << a | 1u << b | 1u << c;
+			if (tetra_pop32(tb) <= 1u)
+				return v ^ (uint16_t)(0x2000u >> a | 0x2000u >> b);
+			for (unsigned c = b + 1; c < 14; c++)
+				if (tb == rm_parity[c])
+					return v ^ (uint16_t)(0x2000u >> a | 0x2000u >> b | 0x2000u >> c);
 		}
-	for (unsigned i = 0; i < 14; i++)
-		if ((e >> i) & 1u)
-			v ^= (uint16_t)(1u << (13 - i));
+	}
 	return v;
 }
 
