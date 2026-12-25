@@ -6594,8 +6594,8 @@ msgstr "OK otra vez la borra"
 
 #: core/ui/ui_tetra.c
 msgctxt "TETRA_HINT_KEY"
-msgid "0-9  Up Down A-F  # cipher"
-msgstr "0-9  Subir Bajar A-F  # algor."
+msgid "Up Down A-F  # cipher"
+msgstr "Sub/Baj A-F  # algor."
 
 #: core/ui/ui_tetra.c
 msgctxt "TETRA_HINT_MEMS"

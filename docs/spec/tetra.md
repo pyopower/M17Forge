@@ -55,6 +55,7 @@ again, so the receiver has it without leaving the network. The screen never show
 | Signaling | MAC-RESOURCE from after its channel allocation flag, MAC-FRAG whole, MAC-END from after its flag, but the fill bits; the key stream starts again with each TM-SDU, at bit 216 in a second half slot (6.4.2.2) |
 | Addresses | An encrypted PDU's SSI is its ESI: TA61 with the same key gives it back, for the group filter and the screen |
 | Speech | Encrypted before the channel coding: the two frames take KSS 0 to 273, B1 of the first first; the second alone takes 216 to 352 when the first half slot is stolen. A call's traffic is encrypted when the PDU that gave its usage marker was |
+| A key put in | Judged first: until 6 TM-SDUs in a row make sense nothing it decrypts is acted on, neither calls, channel allocations nor speech. Believed once, it is in the network's next cells too |
 | The wrong key | Seen in what it decrypts: an MLE protocol discriminator or a CMCE PDU there isn't. After about 20 such PDUs the key is taken as not the cell's (the view's `key_bad`), and the receiver goes on as without one until what it decrypts makes sense again for a while |
 | Cost | 53 % of a 168 MHz CK803S, measured, `-O2`. Work every state shares is done once a sample, and the symbol instant is steered every 4th symbol once locked. The carrier's and the pulse's tables are in the borrowed RAM: from flash they push the code out of its cache (90 %), as `-O3` does (230 %) |
 

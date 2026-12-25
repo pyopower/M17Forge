@@ -252,6 +252,7 @@ void tetra_rx_key(tetra_rx_t *m, tetra_tea_t alg, const uint8_t *ck)
 	tetra_key_set(&m->key, alg, ck);
 	if (!m->direct) {
 		m->dl.key = &m->key;
+		m->dl.key_run = 0;
 		m->dl.key_bad = 0;		// judged again, as the first one was
 		m->dl.key_wrong = false;
 	}

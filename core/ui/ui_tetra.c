@@ -945,7 +945,7 @@ static bool key_key(const input_event_t *ev)
 
 const ui_scr_def_t ui_tetra_key_screen = {
 	.name = "tetra-key", .flags = SF_LIST | SF_FIELD, .prefix = TRN(TETRA_TITLE_KEY, "Encryption key"),
-	.hint = TRN(TETRA_HINT_KEY, "0-9  Up Down A-F  # cipher"), .empty = TRN(TETRA_WHY_NO_RECEIVER, "Not on this radio"),
+	.hint = TRN(TETRA_HINT_KEY, "Up Down A-F  # cipher"), .empty = TRN(TETRA_WHY_NO_RECEIVER, "Not on this radio"),
 	.count = key_count, .item = key_item, .select = key_select, .body = key_body, .key = key_key, .enter = key_enter,
 };
 

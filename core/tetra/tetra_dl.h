@@ -17,6 +17,7 @@
 #define TETRA_NB_MAX	12		// kept: a cell names a few at a time, more over several broadcasts
 #define TETRA_AACH_SEEN	8
 #define TETRA_KEY_BAD	12u
+#define TETRA_KEY_RUN	6u	// TM-SDUs in a row that make sense before a key is believed
 #define TETRA_HIST_BITS	1024u		// a power of two, more than a burst and the next one's training
 
 // CMCE PDUs (14.7.1) a resource may carry
@@ -82,6 +83,7 @@ typedef struct {
 	uint32_t filled;		// timeslots of only_um's call that didn't come
 	uint32_t decrypted;		// encrypted PDUs read with the key
 	uint8_t key_bad;		// how far what it decrypts is from TM-SDUs
+	uint8_t key_run;		// TETRA_KEY_RUN: the key is believed, and what it decrypts is acted on
 	bool key_wrong;			// it got to TETRA_KEY_BAD: not the cell's key, until it is back to 0
 
 	// Private from here on

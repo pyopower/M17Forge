@@ -245,7 +245,8 @@ static void sdu(tetra_dl_t *m, tetra_res_t *r, const uint8_t *b, unsigned q, uns
 
 // A decrypted TM-SDU with an MLE protocol discriminator there isn't (18.5.21) was decrypted with the wrong key, or the
 // wrong time; so is a CMCE PDU type there isn't (14.7.1): of those that come out at random, nearly one in two. Advanced
-// link PDUs say nothing
+// link PDUs say nothing. Until a few in a row make sense nothing decrypted is acted on: a wrong key's channel allocation
+// would take the receiver to a carrier there isn't
 static void judge(tetra_dl_t *m, const uint8_t *b, unsigned q, unsigned end)
 {
 	unsigned llc, pd;
@@ -259,15 +260,25 @@ static void judge(tetra_dl_t *m, const uint8_t *b, unsigned q, unsigned end)
 	if (q + 3 > end)
 		return;
 	pd = tetra_val(b, q, 3);
-	if (pd == 0 || pd == 3 || pd == 7 || (pd == 2 && q + 8 <= end && tetra_val(b, q + 3, 5) - 17u < 14u))
+	if (pd == 0 || pd == 3 || pd == 7 || (pd == 2 && q + 8 <= end && tetra_val(b, q + 3, 5) - 17u < 14u)) {
 		m->key_bad = (uint8_t)(m->key_bad + 4u > 16u ? 16u : m->key_bad + 4u);	// or a CMCE PDU there isn't
-	else if (m->key_bad)
-		m->key_bad--;
-	if (m->key_bad >= TETRA_KEY_BAD)
+		if (m->key_run < TETRA_KEY_RUN)
+			m->key_run = 0;
+	} else {
+		if (m->key_bad)
+			m->key_bad--;
+		if (m->key_run < TETRA_KEY_RUN)
+			m->key_run++;
+	}
+	if (m->key_bad >= TETRA_KEY_BAD) {
 		m->key_wrong = true;
-	else if (!m->key_bad)
+		m->key_run = 0;
+	} else if (!m->key_bad) {
 		m->key_wrong = false;
+	}
 }
+
+static bool key_good(const tetra_dl_t *m) { return m->key_run >= TETRA_KEY_RUN && !m->key_wrong; }
 
 static void frag_add(tetra_dl_t *m, unsigned from, unsigned to)
 {
@@ -408,7 +419,7 @@ static unsigned resource(tetra_dl_t *m, unsigned p, unsigned nbits)
 	}
 	if (r.dec) {
 		judge(m, b, q, tetra_no_fill(b, q, end, fill));
-		if (m->key_wrong) {
+		if (!key_good(m)) {
 			r.dec = r.alloc = false;	// as without the key
 			clear = false;
 		} else {
@@ -580,7 +591,7 @@ static void traffic(tetra_dl_t *m, uint32_t s, uint8_t um, bool stolen)
 	m->talk_um = um;
 	m->talk_tn = m->pend_tn;
 	m->fills = 0;
-	m->slot_ks = (m->um_enc[um >> 5] >> (um & 31u)) & 1u && !m->key_wrong && keystream(m, stolen ? 353u : 274u) ? m->ks : NULL;
+	m->slot_ks = (m->um_enc[um >> 5] >> (um & 31u)) & 1u && key_good(m) && keystream(m, stolen ? 353u : 274u) ? m->ks : NULL;
 	m->on_slot(m->res_ctx, um, slot, m->sure, stolen);
 	m->slot_ks = NULL;
 }
@@ -788,10 +799,12 @@ void tetra_dl_retune(tetra_dl_t *m, bool same_cell)
 	if (!same_cell) {
 		tetra_slot_fn on_slot = m->on_slot;
 		const tetra_key_t *key = m->key;
+		uint8_t key_run = m->key_run;		// believed in the network's next cell too
 
 		tetra_dl_init(m, m->on_res, m->res_ctx);
 		m->on_slot = on_slot;
 		m->key = key;
+		m->key_run = key_run;
 		return;
 	}
 	m->synced = m->have_pend = m->time_ok = m->frag_on = false;

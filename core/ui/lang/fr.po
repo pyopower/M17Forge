@@ -6594,8 +6594,8 @@ msgstr "OK encore la supprime"
 
 #: core/ui/ui_tetra.c
 msgctxt "TETRA_HINT_KEY"
-msgid "0-9  Up Down A-F  # cipher"
-msgstr "0-9  Haut Bas A-F  # algo."
+msgid "Up Down A-F  # cipher"
+msgstr "Haut/Bas A-F  # algo."
 
 #: core/ui/ui_tetra.c
 msgctxt "TETRA_HINT_MEMS"

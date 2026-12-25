@@ -582,10 +582,10 @@ static void testEncrypted(void)
 		receive_encrypted(&key);
 		CHECK(crypt_dl.hyper_ok && crypt_dl.hn == HN && crypt_dl.main_cn == 3621, "TEA%u: hyperframe %d %04X", a + 1,
 		      crypt_dl.hyper_ok, crypt_dl.hn);
-		// Before the first SYSINFO the hyperframe is not known: those stay encrypted
-		CHECK(crypt.dec > 100 && crypt.enc <= 2 && !crypt.clear && !crypt.wrong && crypt_dl.decrypted == crypt.dec,
+		// Before the first SYSINFO the hyperframe is not known, and then the key is judged first: those stay encrypted
+		CHECK(crypt.dec > 100 && crypt.enc < 2 + TETRA_KEY_RUN && !crypt.clear && !crypt.wrong && crypt_dl.decrypted == crypt.dec,
 		      "TEA%u: %u decrypted, %u not, %u wrong", a + 1, crypt.dec, crypt.enc, crypt.wrong);
-		CHECK(crypt.slots > 50 && !crypt.ks_bad && crypt.ks_none <= 1, "TEA%u: %u traffic slots, %u key streams wrong, %u none",
+		CHECK(crypt.slots > 50 && !crypt.ks_bad && crypt.ks_none <= 1 + TETRA_KEY_RUN, "TEA%u: %u traffic slots, %u key streams wrong, %u none",
 		      a + 1, crypt.slots, crypt.ks_bad, crypt.ks_none);
 		receive_encrypted(NULL);
 		CHECK(!crypt.dec && crypt.enc > 100 && !crypt.wrong && crypt.ks_none == crypt.slots && !crypt_dl.decrypted,
@@ -593,7 +593,7 @@ static void testEncrypted(void)
 		CHECK(!crypt_dl.key_bad && !crypt_dl.key_wrong, "TEA%u: the key is right", a + 1);
 		tetra_key_set(&wrong, algs[(a + 1) % 3], KEY);	// another cipher: soon seen to read nothing right
 		receive_encrypted(&wrong);
-		CHECK(crypt_dl.key_wrong && crypt.dec < 40 && crypt.enc > 80 && crypt.slots - crypt.ks_none < 25,
+		CHECK(crypt_dl.key_wrong && !crypt.dec && crypt.enc > 100 && crypt.slots == crypt.ks_none,
 		      "TEA%u, the wrong cipher: %u decrypted, %u not, %u slots with a key stream", a + 1, crypt.dec, crypt.enc,
 		      crypt.slots - crypt.ks_none);
 	}
@@ -601,7 +601,7 @@ static void testEncrypted(void)
 	other[9] ^= 1;
 	tetra_key_set(&key, crypt_alg, other);
 	receive_encrypted(&key);
-	CHECK(crypt_dl.key_wrong && crypt.dec < 40 && crypt.ks_bad + crypt.ks_none == crypt.slots,
+	CHECK(crypt_dl.key_wrong && !crypt.dec && crypt.ks_none == crypt.slots,
 	      "a key a bit off: %u decrypted, %u not", crypt.dec, crypt.enc);
 	tetra_key_set(&key, TETRA_TEA_NONE, KEY);
 	receive_encrypted(&key);
@@ -664,6 +664,7 @@ static void testFragments(void)
 	memset(&crypt, 0, sizeof crypt);
 	tetra_dl_init(&crypt_dl, crypt_res, NULL);
 	crypt_dl.key = &key;
+	crypt_dl.key_run = TETRA_KEY_RUN;	// believed
 	for (unsigned i = 0; i < ntx / 2; i++)
 		tetra_dl_rx(&crypt_dl, (uint8_t)(tx[2 * i] * 2 + tx[2 * i + 1]));
 	bool same = crypt_dl.frag_len == len;

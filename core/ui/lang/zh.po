@@ -6596,8 +6596,8 @@ msgstr "再按 OK 删除"
 
 #: core/ui/ui_tetra.c
 msgctxt "TETRA_HINT_KEY"
-msgid "0-9  Up Down A-F  # cipher"
-msgstr "0-9  上下 A-F  # 算法"
+msgid "Up Down A-F  # cipher"
+msgstr "上下 A-F  # 算法"
 
 #: core/ui/ui_tetra.c
 msgctxt "TETRA_HINT_MEMS"
