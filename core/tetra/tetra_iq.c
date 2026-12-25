@@ -45,8 +45,11 @@ static void try_start(tetra_iq_t *m)
 	if (h == ALL(m)) {
 		h = m->best_err < LOCK_ERR ? m->likely : 0;
 		m->hyp = m->best_err < LOCK_ERR ? TAKE : 0;
-		if (m->hyp == 0)
+		if (m->hyp == 0) {
+			if (!m->known)
+				m->off = 0;	// nor near it: another carrier's
 			m->known = false;	// not there any more: every offset the next time
+		}
 		m->best_err = 0xFFFFu;
 	}
 	turn = (h / INSTANTS) % TURNS;
@@ -405,6 +408,8 @@ static void judge(tetra_iq_t *m)
 			m->known = true;
 		}
 		if (e > LOST_ERR) {
+			if (m->n < LOST_SYMS)
+				m->known = false;	// a wrong guess, taken as the best near the last offset
 			m->locked = false;
 			m->best_err = 0xFFFFu;
 			m->hyp = 0;

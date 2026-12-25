@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (c) 2026 EA1NK (the idea of the Reed-Muller (30,14) test)
 // TETRA downlink (core/tetra): a made-up cell is coded, modulated (pi/4-DQPSK, root raised cosine 0.35), turned into
 // an FM discriminator's 32 kHz samples and received back; then the parser gets blocks of noise with a right CRC
 #include <math.h>
@@ -726,6 +727,72 @@ static void neighbors_kept(void)
 	CHECK(d.nb_n == 0, "another cell starts again");
 }
 
+// The access assignment's code: any three errors corrected
+static void testRm3014(void)
+{
+	unsigned bad = 0;
+
+	for (unsigned v = 0; v < 16384; v += 97) {
+		uint8_t b[30];
+		uint32_t w = 0;
+
+		aach(v, b);
+		scramble(b, 30, cell_code());		// off again
+		for (unsigned i = 0; i < 30; i++)
+			w |= (uint32_t)b[i] << i;
+		bad += tetra_dl_rm3014(w) != v;
+		for (unsigned i = 0; i < 30; i++)
+			for (unsigned j = i; j < 30; j++)
+				for (unsigned k = j; k < 30; k++)
+					bad += tetra_dl_rm3014(w ^ (1u << i | 1u << j | 1u << k)) != v;
+	}
+	CHECK(bad == 0, "Reed-Muller (30,14): %u wrong with up to three errors", bad);
+}
+
+// From one carrier to another with other offsets, and from noise to a carrier: always found. The first receiver could
+// settle a quarter turn off, the raw one near the last carrier's offset, and neither came back
+static void testCarriers(void)
+{
+	enum { A = 6000, B = 26000, NOISE = 640, LAST = 400 };
+	static int16_t pulse[HAL_RAW_PULSE_N][2], pcm[(A + B) * 2 + NOISE];
+	static const hal_baseband_raw_t desc = { .off_hz = 3370, .pulse = pulse };
+	static uint8_t bits[2 * B], got[2 * (A + B)];
+
+	raw_pulse(pulse, HAL_RAW_PULSE_N);
+	for (unsigned t = 0; t < 100; t++) {
+		bool raw = t % 5 == 0, fresh = t % 5 > 1;
+		int32_t from = (int32_t)(rnd() % 1001) - 500, to = (int32_t)(rnd() % 1001) - 500;
+		unsigned n = 0, no = 0, best = LAST, at;
+		tetra_fm_t fm;
+		static tetra_iq_t iq;
+
+		if (raw) {			// the farthest apart
+			from = 350 + from % 150;
+			to = to % 150 - 350;
+		}
+		for (unsigned i = 0; i < 2 * B; i++)
+			bits[i] = rnd() & 1u;
+		if (!fresh)
+			n = raw ? modulate_raw(bits, 2 * A, pcm, 3370 + from, 20, 0) : modulate(bits, 2 * A, NULL, NULL, 0, pcm, 500, from, 0.2);
+		for (unsigned i = 0; i < NOISE; i++)
+			pcm[n++] = (int16_t)(2500 * gauss());
+		n += raw ? modulate_raw(bits, 2 * B, pcm + n, 3370 + to, 20, 0) : modulate(bits, 2 * B, NULL, NULL, 0, pcm + n, 500, to, 0.2);
+		CHECK(tetra_fm_open(&fm, 32000, 500, NULL, 0) && tetra_iq_open(&iq, 32000, &desc), "open");
+		for (unsigned i = 0; i + 64 <= n; i += 64)
+			no += raw ? tetra_iq_rx(&iq, pcm + i, 64, got + no) : tetra_fm_rx(&fm, pcm + i, 64, got + no);
+		at = no > LAST + 100 ? no - LAST - 100 : 0;	// the end, against the end of what was sent
+		for (unsigned s = B - LAST - 200; at && s < B - LAST; s++) {
+			unsigned e = 0;
+
+			for (unsigned i = 0; i < LAST; i++)
+				e += (got[at + i] & 3u) != (unsigned)(bits[2 * (s + i)] << 1 | bits[2 * (s + i) + 1]);
+			best = e < best ? e : best;
+		}
+		CHECK(best < LAST / 20, "%s from %d to %d Hz: %u of %u symbols wrong", raw ? "raw" : fresh ? "noise" : "carrier", (int)from, (int)to,
+		      best, LAST);
+	}
+}
+
 int main(void)
 {
 	static tetra_fm_t fm;
@@ -756,6 +823,8 @@ int main(void)
 	testFill();
 	testEncrypted();
 	testFragments();
+	testRm3014();
+	testCarriers();
 	printf("tetraTest: %d checks, %d failed\n", checks, failures);
 	return failures ? 1 : 0;
 }

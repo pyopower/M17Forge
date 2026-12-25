@@ -129,4 +129,8 @@ void tetra_dl_rx(tetra_dl_t *m, uint8_t dibit);
 // A carrier number as a frequency, with the band and offset given (band 0: the serving cell's); 0 not known
 uint32_t tetra_dl_hz(const tetra_dl_t *m, uint16_t carrier, uint8_t band, uint8_t offset);
 
+// The access assignment's Reed-Muller (30,14) code (8.2.3.2): bit i of w is the i-th received; the 14 bits, first on top,
+// up to three errors corrected
+uint16_t tetra_dl_rm3014(uint32_t w);
+
 #endif

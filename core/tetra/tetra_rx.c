@@ -277,6 +277,8 @@ void tetra_rx_start(tetra_rx_t *m, uint32_t hz, uint32_t now_ms)
 		m->dl.key = &m->key;
 		if (m->on_pcm)
 			m->dl.on_slot = on_slot;
+	} else if (m->raw) {
+		(void)sym_open(m);		// looking near the last carrier's offset takes longer than afresh
 	}
 	tetra_follow_start(&m->follow, hz, now_ms);
 }

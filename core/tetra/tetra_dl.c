@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (c) 2026 EA1NK (the Reed-Muller (30,14) decoder by syndrome)
 // TETRA trunked downlink (tetra_dl.h). Bits are kept packed, most significant first. Clauses are EN 300 392-2's
 #include <stddef.h>
 #include <string.h>
@@ -30,48 +31,71 @@ static uint8_t hist_sure(const tetra_dl_t *m, uint32_t i)
 	return (m->hist_sure[(i & (TETRA_HIST_BITS - 1u)) >> 1] >> (i & 1u ? 4 : 0)) & 15u;
 }
 
-// Reed-Muller (30,14) (8.2.3.2) by majority: each bit as received and from four sums of parity bits
-static uint16_t rm3014(uint32_t w)
-{
-	static const uint16_t sum[14][4] = {
-		{ 0x0474, 0x01B3, 0x031E, 0x06D9 }, { 0x0519, 0x0273, 0x00DE, 0x07B4 }, { 0x0692, 0x0355, 0x01F8, 0x043F },
-		{ 0x39C0, 0x3C07, 0x3EAA, 0x3B6D }, { 0x5C19, 0x5EB4, 0x5B73, 0x59DE }, { 0x6B40, 0x6C2A, 0x6E87, 0x69ED },
-		{ 0x7434, 0x7699, 0x71F3, 0x735E }, { 0xF952, 0xFC95, 0xFE38, 0xFBFF }, { 0x9906, 0x9CC1, 0x9E6C, 0x9BAB },
-		{ 0xA885, 0xAA28, 0xAD42, 0xAFEF }, { 0xB043, 0xB584, 0xB729, 0xB2EE }, { 0xC922, 0xCE48, 0xCCE5, 0xCB8F },
-		{ 0xD690, 0xD43D, 0xD357, 0xD1FA }, { 0xE04A, 0xE720, 0xE58D, 0xE2E7 },
-	};
-	uint16_t out = 0;
+// Reed-Muller (30,14) (8.2.3.2): each information bit's parity, first parity bit lowest
+static const uint16_t rm_parity[14] = {
+	0x06D9, 0x07B4, 0x043F, 0x3C07, 0x5C19, 0x6C2A, 0x7434, 0xFBFF,
+	0x9CC1, 0xAD42, 0xB584, 0xCE48, 0xD690, 0xE720 };
 
-	// w: bit i is the i-th received
-	for (unsigned i = 0; i < 14; i++) {
-		unsigned votes = (w >> i) & 1u;
-
-		for (unsigned j = 0; j < 4; j++)
-			votes += tetra_pop32((w >> 14) & sum[i][j]) & 1u;
-		out = (uint16_t)((out << 1) | (votes >= 3));
-	}
-	return out;
-}
-
-// Its code word, as received
+// The code word of 14 bits, as received: bit i is the i-th
 static uint32_t rm3014_word(uint16_t v)
 {
-	static const uint16_t parity[14] = {
-		0x06D9, 0x07B4, 0x043F, 0x3C07, 0x5C19, 0x6C2A, 0x7434, 0xFBFF,
-		0x9CC1, 0xAD42, 0xB584, 0xCE48, 0xD690, 0xE720 };
 	uint32_t w = 0;
 
 	for (unsigned i = 0; i < 14; i++)
 		if ((v >> (13 - i)) & 1u)
-			w ^= 1u << i | (uint32_t)parity[i] << 14;
+			w ^= 1u << i | (uint32_t)rm_parity[i] << 14;
 	return w;
 }
 
-// What a slot is for: no CRC tells a wrong one, and the majority above gives in to a few errors. A cell says the same few
+// What an error in bit i does to the parity
+static uint16_t rm_col(unsigned i) { return i < 14 ? rm_parity[i] : (uint16_t)(1u << (i - 14)); }
+
+// The bit from i on whose error alone does t; 30 none
+static unsigned rm_find(uint16_t t, unsigned i)
+{
+	while (i < 30 && rm_col(i) != t)
+		i++;
+	return i;
+}
+
+// The distance is 8: up to three errors have one answer, found by what they do to the parity (EA1NK's decoder). With
+// more, the bits as they came
+uint16_t tetra_dl_rm3014(uint32_t w)
+{
+	uint16_t v = 0, t;
+	uint32_t e = 0;
+
+	for (unsigned i = 0; i < 14; i++)
+		v = (uint16_t)(v << 1 | ((w >> i) & 1u));
+	t = (uint16_t)((w ^ rm3014_word(v)) >> 14);
+	if (!t)
+		return v;
+	if (rm_find(t, 0) < 30)
+		e = 1u << rm_find(t, 0);
+	for (unsigned a = 0; !e && a < 30; a++) {
+		unsigned b = rm_find(t ^ rm_col(a), a + 1);
+
+		if (b < 30)
+			e = 1u << a | 1u << b;
+	}
+	for (unsigned a = 0; !e && a < 30; a++)
+		for (unsigned b = a + 1; !e && b < 30; b++) {
+			unsigned c = rm_find(t ^ rm_col(a) ^ rm_col(b), b + 1);
+
+			if (c < 30)
+				e = 1u << a | 1u << b | 1u << c;
+		}
+	for (unsigned i = 0; i < 14; i++)
+		if ((e >> i) & 1u)
+			v ^= (uint16_t)(1u << (13 - i));
+	return v;
+}
+
+// What a slot is for: no CRC tells a wrong one, and the code above gives in to four errors. A cell says the same few
 // things over and over, so one of the last seen whole may be nearer to what came, by how sure each bit is
 static uint16_t access(tetra_dl_t *m, uint32_t w, const uint8_t sure[30])
 {
-	uint16_t best = rm3014(w);
+	uint16_t best = tetra_dl_rm3014(w);
 	uint32_t word = rm3014_word(best);
 	unsigned least = 0;
 
@@ -97,7 +121,7 @@ static uint16_t access(tetra_dl_t *m, uint32_t w, const uint8_t sure[30])
 			continue;
 		least = cost;
 		if (k)
-			best = rm3014(c);
+			best = tetra_dl_rm3014(c);
 	}
 	return best;
 }

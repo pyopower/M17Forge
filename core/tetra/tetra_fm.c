@@ -8,6 +8,7 @@
 #define SEARCH_SYMS	128		// symbols an instant is judged over
 #define LOST_DEG	21		// average distance that means no signal (it gives 22) or the wrong instant
 #define LOST_SYMS	512
+#define OFF_MAX		(DEG45 + DEG45 / 8)	// 2.5 kHz: the search gives up to 2.25
 #define EL_Q16(m)	((int32_t)((m)->step / 8))	// early and late: an eighth of a symbol
 
 // sin(2 pi i / 64), Q12
@@ -187,6 +188,12 @@ uint16_t tetra_fm_rx(tetra_fm_t *m, const int16_t *x, uint16_t n, uint8_t *out)
 			d = p[1] - m->last[1] - (uint32_t)m->off;
 			memcpy(m->last, p, sizeof p);
 			m->off += e[1] / 64;
+			// A lock on noise can start far off and settle a quarter turn (4.5 kHz) from the carrier, where the
+			// eye is as open and every symbol wrong: no carrier is that far
+			if (m->off > OFF_MAX)
+				m->off -= 0x40000000;
+			else if (m->off < -OFF_MAX)
+				m->off += 0x40000000;
 			m->err += (mag(e[1]) >> 8) - (m->err >> 8);
 			// The eye is as open a little early as a little late at the right instant
 			m->tim += ((int32_t)(mag(e[0]) >> 8) - (int32_t)(mag(e[2]) >> 8) - m->tim) / 32;

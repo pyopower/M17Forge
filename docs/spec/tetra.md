@@ -73,7 +73,7 @@ the order of the speech bits under the key stream is the standard's as read here
 | Band | Flat to about 9 kHz, or to about 6 kHz with the board's inverse as `eq` (16 taps, noise 45 dB down) |
 | Low end | A high-pass at 20 Hz costs little, 50 Hz some blocks, 100 Hz most |
 | Scale | Counts per kHz known to within 10 % |
-| Carrier offset | Up to 2 kHz |
+| Carrier offset | Up to 2 kHz. A lock that starts on noise can settle 4.5 kHz (a quarter turn a symbol) off, with the eye as open and every symbol wrong: an offset tracked past 2.5 kHz is brought back by that much |
 
 Direct mode takes 24 to 36 kHz (its ring of samples holds no more).
 
@@ -92,7 +92,7 @@ gives the zero-IF signal before the discriminator on the same output, one mixer 
 | Tuning | `off_hz` below the carrier, at 32 kHz about 3400 Hz. The branch alone can't tell above the carrier from below, so what is within 12 kHz less that offset of it folds onto itself: 2250 Hz is worse, 1125 Hz doesn't work |
 | The path | `pulse`: one symbol as the chip gives it, fitted on a real carrier, complex (its filter isn't the same on both sides) |
 | Detector | Viterbi with 8 states, the last symbol's phase and half of the one before; the pulse's next symbol from each state's path, its two oldest from the best path. The best path steers the carrier's phase and offset and the symbol instant, on the samples of two symbols ago |
-| Search | 8 instants and 8 phases, first at the offset known, then at 7 offsets 150 Hz apart; a likely one is tried twice as long before it is taken |
+| Search | 8 instants and 8 phases, first at the offset known, then at 7 offsets 150 Hz apart; a likely one is tried twice as long before it is taken. A lock lost within 400 symbols was a wrong guess near the offset known: the 7 offsets are tried next, and if none fits, the ones around 0. A start on another carrier forgets the offset |
 | `TETRA_SURE` | Along the best path, two symbols late: how far apart it and the next best path into the same state were, for the steps they differ in |
 | Cost | `make` builds it `-O3`. Work every state shares is done once a sample, and the symbol instant is steered every 4th symbol once locked |
 
@@ -274,7 +274,8 @@ Frames with a wrong CRC carry the last good one on and fade. Work is a guess fro
 
 A timeslot of the call that brings no speech (its burst not seen, both halves signaling, an access assignment with
 errors) is filled in: two bad frames, that keep the sound's timing, three timeslots in a row at most
-(`tetra_dl.c`, `fill`). An access assignment with errors on the call's own timeslot is taken as the call's; the speech's
+(`tetra_dl.c`, `fill`). The assignment's code corrects three errors; past them, one of
+the last eight seen whole is taken when it is nearer to what came. An access assignment with errors on the call's own timeslot is taken as the call's; the speech's
 CRC decides. Without this the 60 ms are missing in the queue to the speaker, which runs dry later in the call. The queue
 starts two audio blocks after it has two timeslots, since frame 18 brings none. The debug link's `tetra` section counts
 frames made up (`voice_bad`), timeslots filled (`voice_fill`) and holes heard within a call (`voice_cut`), and
