@@ -557,6 +557,8 @@ static void build_encrypted(void)
 	}
 }
 
+static unsigned looks;		// > 0: away to the neighbors and back this many times
+
 static void receive_encrypted(const tetra_key_t *key)
 {
 	tetra_dl_t *dl = &crypt_dl;
@@ -565,8 +567,11 @@ static void receive_encrypted(const tetra_key_t *key)
 	tetra_dl_init(dl, crypt_res, NULL);
 	dl->on_slot = crypt_slot;
 	dl->key = key;
-	for (unsigned i = 0; i < ntx / 2; i++)
+	for (unsigned i = 0; i < ntx / 2; i++) {
+		if (looks && i % (ntx / 2 / (looks + 1)) == 0)
+			tetra_dl_retune(dl, false);
 		tetra_dl_rx(dl, (uint8_t)(tx[2 * i] * 2 + tx[2 * i + 1]));
+	}
 }
 
 static void testEncrypted(void)
@@ -583,9 +588,9 @@ static void testEncrypted(void)
 		CHECK(crypt_dl.hyper_ok && crypt_dl.hn == HN && crypt_dl.main_cn == 3621, "TEA%u: hyperframe %d %04X", a + 1,
 		      crypt_dl.hyper_ok, crypt_dl.hn);
 		// Before the first SYSINFO the hyperframe is not known, and then the key is judged first: those stay encrypted
-		CHECK(crypt.dec > 100 && crypt.enc < 2 + TETRA_KEY_RUN && !crypt.clear && !crypt.wrong && crypt_dl.decrypted == crypt.dec,
+		CHECK(crypt.dec > 100 && crypt.enc < 8 && !crypt.clear && !crypt.wrong && crypt_dl.decrypted == crypt.dec,
 		      "TEA%u: %u decrypted, %u not, %u wrong", a + 1, crypt.dec, crypt.enc, crypt.wrong);
-		CHECK(crypt.slots > 50 && !crypt.ks_bad && crypt.ks_none <= 1 + TETRA_KEY_RUN, "TEA%u: %u traffic slots, %u key streams wrong, %u none",
+		CHECK(crypt.slots > 50 && !crypt.ks_bad && crypt.ks_none <= 8, "TEA%u: %u traffic slots, %u key streams wrong, %u none",
 		      a + 1, crypt.slots, crypt.ks_bad, crypt.ks_none);
 		receive_encrypted(NULL);
 		CHECK(!crypt.dec && crypt.enc > 100 && !crypt.wrong && crypt.ks_none == crypt.slots && !crypt_dl.decrypted,
@@ -603,6 +608,23 @@ static void testEncrypted(void)
 	receive_encrypted(&key);
 	CHECK(crypt_dl.key_wrong && !crypt.dec && crypt.ks_none == crypt.slots,
 	      "a key a bit off: %u decrypted, %u not", crypt.dec, crypt.enc);
+	looks = 12;
+	receive_encrypted(&key);
+	CHECK(crypt_dl.key_wrong && !crypt.dec && crypt.enc > 30, "a wrong key gets no new chance after a look away: %u, %u",
+	      crypt.dec, crypt.enc);
+	tetra_key_set(&key, crypt_alg, KEY);
+	receive_encrypted(&key);
+	CHECK(!crypt_dl.key_wrong && crypt.dec > 30 && !crypt.ks_bad, "the right one stays believed: %u, %u", crypt.dec, crypt.enc);
+	looks = 0;
+	for (unsigned k = 0, dec = 0; k < 60; k++) {	// many wrong keys: none is ever believed
+		for (unsigned j = 0; j < sizeof other; j++)
+			other[j] = (uint8_t)rnd();
+		tetra_key_set(&key, algs[k % 3], other);
+		receive_encrypted(&key);
+		dec += crypt.dec;
+		if (k == 59)
+			CHECK(dec == 0, "%u PDUs believed of 60 wrong keys", dec);
+	}
 	tetra_key_set(&key, TETRA_TEA_NONE, KEY);
 	receive_encrypted(&key);
 	CHECK(!crypt.dec && crypt.enc > 100, "no cipher: as without a key");
@@ -664,7 +686,7 @@ static void testFragments(void)
 	memset(&crypt, 0, sizeof crypt);
 	tetra_dl_init(&crypt_dl, crypt_res, NULL);
 	crypt_dl.key = &key;
-	crypt_dl.key_run = TETRA_KEY_RUN;	// believed
+	crypt_dl.key_sure = TETRA_KEY_SURE;	// believed
 	for (unsigned i = 0; i < ntx / 2; i++)
 		tetra_dl_rx(&crypt_dl, (uint8_t)(tx[2 * i] * 2 + tx[2 * i + 1]));
 	bool same = crypt_dl.frag_len == len;

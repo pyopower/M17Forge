@@ -1023,6 +1023,18 @@
     "TETRA"
    ]
   },
+  "tetra_key": {
+   "group": "tools",
+   "needs": [
+    "TETRA"
+   ]
+  },
+  "tetra_key_there": {
+   "group": "tools",
+   "needs": [
+    "TETRA"
+   ]
+  },
   "tetra_info": {
    "group": "tools",
    "needs": [

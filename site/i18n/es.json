@@ -2510,6 +2510,8 @@
  "screen.tetra_idle": "TETRA: esperando una llamada",
  "screen.tetra_call": "Una llamada de grupo TETRA",
  "screen.tetra_cells": "Los niveles de las células TETRA",
+ "screen.tetra_key": "La clave de una red TETRA, al escribirla",
+ "screen.tetra_key_there": "La clave guardada: lo que dice de ella la red",
  "screen.tetra_info": "La célula TETRA",
  "screen.tetra_info_end": "La célula TETRA y su última llamada",
  "screen.tetra_lost": "TETRA: red perdida",

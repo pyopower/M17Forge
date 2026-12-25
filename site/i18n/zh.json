@@ -2510,6 +2510,8 @@
  "screen.tetra_idle": "TETRA：等待呼叫",
  "screen.tetra_call": "TETRA 组呼",
  "screen.tetra_cells": "TETRA 小区信号电平",
+ "screen.tetra_key": "正在输入 TETRA 网络的密钥",
+ "screen.tetra_key_there": "密钥已保存：网络上的状态",
  "screen.tetra_info": "TETRA 小区",
  "screen.tetra_info_end": "TETRA 小区及最近一次呼叫",
  "screen.tetra_lost": "TETRA：网络丢失",
