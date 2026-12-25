@@ -2511,6 +2511,7 @@
  "screen.tetra_call": "A TETRA group call",
  "screen.tetra_cells": "The TETRA cells' levels",
  "screen.fmradio": "FM radio: a station, its signal and its RDS name and text",
+ "screen.fmradio_mem": "A memory of the FM radio: its name, or another station in it",
  "screen.fmradio_mems": "The FM radio's memories",
  "screen.tetra_key": "A TETRA network's key, being typed",
  "screen.tetra_key_there": "The key saved: what the network says of it",

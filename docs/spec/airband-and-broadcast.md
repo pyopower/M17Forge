@@ -113,7 +113,7 @@ From the public datasheet (RDA Microelectronics, rev 1.1; register summary check
 | Bus | I2C, random access at 0x11: write reg, hi, lo; read reg, repeated START, hi, lo. Chip ID 0x58 in 0x00 bits 15:8 |
 | 0x02 | DHIZ b15, DMUTE b14 (1 = audio), MONO, BASS, RCLK non-calibrate b11, RCLK direct b10, SEEKUP b9, SEEK b8, SKMODE b7 (0 = wrap), CLK_MODE b6:4, RDS_EN b3, NEW_METHOD b2, SOFT_RESET b1, ENABLE b0 |
 | 0x03 | CHAN b15:6, TUNE b4, BAND b3:2 (2 = 76-108, 3 = 65-76 with 0x07 b9), SPACE b1:0 (2 = 50 kHz) |
-| 0x04 / 0x05 / 0x07 | de-emphasis 50 us b11 / INT_MODE, SEEKTH b11:8, LNA port b7:6, VOLUME b3:0 / soft blend threshold, 65M mode b9, soft blend b1 |
+| 0x04 / 0x05 / 0x07 | de-emphasis 50 us b11 / INT_MODE, SEEKTH b11:8, LNA port b7:6, LNA current b5:4 (2 = 2.5 mA), VOLUME b3:0 / soft blend threshold, 65M mode b9, soft blend b1 |
 | 0x0A / 0x0B | STC b14, SF b13, ST b10, READCHAN b9:0 / RSSI b15:9, FM_TRUE b8, FM_READY b7 |
 
 The driver tunes 65-76 and 76-108 MHz on a 50 kHz grid, keeps shadows so TUNE and SEEK are never written twice, and
@@ -126,13 +126,13 @@ push-pull SCL, no clock stretching).
 |---|---|
 | When | `CONFIG_BCAST_FM`, the board has `CAP_BCAST_FM` and `board.bcast`, and the channel's or the VFO's RX frequency is in the receiver's range, whatever its stored mode (3.1). `view.bcast` says the broadcast receiver plays |
 | Tuning | the receiver is powered and tuned to the nearest point of its grid (`radio_bcast_khz`). Leaving the range powers it off. If the chip doesn't answer, `view.bcast_fault` is set and the radio stays idle |
-| Transmit | refused with `TXDENY_BCAST` whenever `view.bcast`, and for any TX frequency in the range on a radio with the receiver (split channels, DMR channels, the VFO, the hotspot's frequencies). While PTT is refused the station is silent, as an open squelch closes on a receive-only FM channel; the station plays again on release, and Monitor keeps the station playing through the refusal |
+| Transmit | refused with `TXDENY_BCAST` whenever `view.bcast`, and for any TX frequency in the range on a radio with the receiver (split channels, DMR channels, the VFO, the hotspot's frequencies). The station plays on through the refusal |
 | Squelch | on the receiver's RSSI (about dBuV): noise = 97 - RSSI on the FM noise scale, so level 5 opens above 45 dBuV, 1 above 33, 9 above 57. Set from a receiver without an antenna (2026-10-22): empty frequencies read 22 to 37, stations 50 and up. The signal meter shows RSSI - 107 dBm. Only a scan uses it (to stop on stations): otherwise the state stays RX, the LED stays off (a station isn't a call), the screen shows the level and the audio plays whatever the signal (`bcast_listening()`) |
 | Sub-audio | ignored (`tone_needed()` is false) |
 | Volume | the radio's own volume where it has one (`radio_volume_soft`), mapped onto the receiver's 0-15; a fixed 12 where a knob after the amplifier sets the level |
-| Steps | the VFO's step is always the broadcast step setting (4.4), whatever Settings › Talk › VFO step says: a fixed step for the other bands doesn't apply here |
+| Steps | the VFO's step is always the broadcast step setting (4.4), whatever Settings › Talk › VFO step says: a fixed step for the other bands doesn't apply here. Up or Down held opens the FM radio (4.6) at the station and searches the next one |
 | Power | battery save is off while the receiver plays; hotspot mode powers it off |
-| Saving, mode tile | as the air band (3.2): the board lists the range as an RX-only band; the mode tile says "FM only in the broadcast band" |
+| Saving, mode tile | as the air band (3.2): the board lists the range as an RX-only band; the mode tile offers TETRA where the radio has it (on TETRA's own last frequency), else says "FM only in the broadcast band" |
 | Screen | Home's chips are "Broadcast FM" alone (no tone, width, power or squelch level). The mode word stays "FM". PTT shows "Broadcast: receive only" |
 | APRS | a beacon's carrier sense reads the channel receiver on the APRS frequency, as on any channel |
 
@@ -143,8 +143,8 @@ Settings › Talk & listen › FM broadcast step, `radio_settings_t.bcast_step`,
 
 | Setting | VFO knob and Up / Down |
 |---|---|
-| 200 kHz (default) | to the next odd tenth of a MHz: 88.1, 88.3 ... 107.9, the broadcast channels of the Americas. From an even tenth or a point between, the first step lands on the next odd tenth in that direction (90.2 up is 90.3, down is 90.1) |
-| 100 kHz | every 100 kHz, from wherever the VFO is |
+| 200 kHz | to the next odd tenth of a MHz: 88.1, 88.3 ... 107.9, the broadcast channels of the Americas. From an even tenth or a point between, the first step lands on the next odd tenth in that direction (90.2 up is 90.3, down is 90.1) |
+| 100 kHz (default) | every 100 kHz, from wherever the VFO is |
 
 Either way any frequency can be typed in: 90.2 is tuned and heard as entered.
 
@@ -170,12 +170,12 @@ screen (`core/ui/ui_fmradio.c`), after the FM radio of RadioWorks (W2WFP, MIT).
 |---|---|
 | Station | `RREQ_FMR` (Hz, 0 = end): `view.fmr` is set and `view.ch` is the station, an FM, receive only channel. The channel or VFO it replaced comes back when the screen closes, on PTT, and before any request that retunes the radio (channel, zone, VFO, scan, dual watch, hotspot, panorama, TETRA). `persist()` saves nothing of it |
 | While it plays | the channel isn't received. A scan or dual watch ends when it starts. VOX is off in the whole broadcast band |
-| PTT | talks on the channel. The station comes back once the channel has been quiet for 5 s |
-| Search | `RREQ_FMR_SEEK` (1 up, -1 down), `core/radio/radio_fmr.c`: tunes 87.5-108 MHz in 100 kHz steps, silent, and stops where the receiver reports a station (FM_TRUE) of at least 32 dBuV that is stronger than the point after it. A strong station's neighbors aren't stations of their own. Once round with nothing found ends where it began. The chip's own seek isn't used: it stops on its 50 kHz grid beside a station |
-| RDS | `hal_bcast.h` `rds`: a group when the chip has a new one (0x02 RDS_EN b3; 0x0A RDSR b15; blocks A-D in 0x0C-0x0F; error levels of A and B in 0x0B b3:2 and b1:0, block E b4), read at the status poll. `core/radio/rds.c` makes the name (PS), text (RT, 2A and 2B), programme type and PI code of them, from the decoder of WaveX with EA7JRS's character set (GPL-3.0-or-later). C and D have no error level, so a piece counts once it came twice alike |
+| PTT | talks on the channel; refused, with the station on, where that is receive only. The station comes back once the channel has been quiet for 5 s |
+| Search | `RREQ_FMR_SEEK` (1 up, -1 down), `core/radio/radio_fmr.c`: tunes 87.5-108 MHz in 100 kHz steps, silent, and stops at a point stronger than the one after it, of at least 24 dBuV and over the empty points around it: by 3 dB where the receiver reports a station (FM_TRUE, SEEKTH 4), by 8 dB where it does not. The empty level is the lowest of late, let up 1 dB a step. A strong station's neighbors aren't stations of their own. Once round with nothing found ends where it began. The chip's own seek isn't used: it stops on its 50 kHz grid beside a station |
+| RDS | `hal_bcast.h` `rds`: a group when the chip has a new one (0x02 RDS_EN b3; 0x0A RDSR b15, RDSS b12 in step with a station; blocks A-D in 0x0C-0x0F; error levels of A and B in 0x0B b3:2 and b1:0, block E b4), read at the status poll. `core/radio/rds.c` makes the name (PS), text (RT, 2A and 2B), programme type and PI code of them, from the decoder of WaveX with EA7JRS's character set (GPL-3.0-or-later). C and D have no error level, so a piece counts once it came twice alike |
 | Meter | broadcast scale, here and on Home: -82 dBm (a quiet frequency) to -42 dBm; the status strip's bars at -76, -68, -60 and -52 dBm |
-| Memories | 20, in the settings area ([codeplug-settings.md](codeplug-settings.md)): key 0x1E20 + slot, the frequency in 10 kHz units (u16 LE) and up to 8 bytes of name (Latin-1). 0x1E3F: the station played last |
-| Debug link | `fmr`, `fmr.seeking`, `fmr.stereo`, `rds.pi`, `rds.pty`, `rds.name`, `rds.text` while `bcast` is 1 |
+| Memories | 20, in the settings area ([codeplug-settings.md](codeplug-settings.md)): key 0x1E20 + slot, the frequency in 10 kHz units (u16 LE) and up to 12 bytes of name (Latin-1). 0x1E3F: the station played last |
+| Debug link | `fmr`, `fmr.seeking`, `fmr.stereo`, `rds.sync`, `rds.pi`, `rds.pty`, `rds.name`, `rds.text` while `bcast` is 1 |
 
 Tests: `rdsTest`, `radioListenBandsTest` (test_fmr), `rda5807mTest`, `uiFlowTest` (FM radio flows).
 

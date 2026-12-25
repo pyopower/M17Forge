@@ -14,10 +14,16 @@
 #define FMR_LO_KHZ	87500u		// where the steps and the search wrap (a typed 65-87.5 MHz still plays)
 #define FMR_HI_KHZ	108000u
 #define FMR_STEP_KHZ	100u
-#define FMR_SEEK_RSSI	32u		// the weakest station the search stops on; empty frequencies read 22 to 30
+// A station for the search: FMR_SEEK_RSSI at least, and over the empty frequencies around it by FMR_SEEK_RISE where the
+// receiver itself says a station, by FMR_SEEK_CLEAR where it doesn't. The empty level moves with the place and what is
+// near (22 to 37 read), so no fixed level tells a weak station from it
+#define FMR_SEEK_RSSI	24u
+#define FMR_SEEK_RISE	3u
+#define FMR_SEEK_CLEAR	8u
 
 typedef struct {
 	bool stereo;
+	bool rds;			// RDS comes in, though perhaps no name yet
 	bool seeking;
 	uint16_t pi;			// 0: not known
 	uint8_t pty;			// RDS_PTY_NONE: not known

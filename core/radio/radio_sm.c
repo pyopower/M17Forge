@@ -270,6 +270,7 @@ void radio_settings_default(radio_settings_t *s)
 	s->scan_delay_ms = RADIO_SCAN_DELAY_MS;
 	s->scan_dwell_ms = RADIO_SCAN_DWELL_MS;
 	s->dual_delay_ms = RADIO_DUAL_DELAY_MS;
+	s->bcast_step = RADIO_BCAST_STEP_100;	// every station can be reached, in any region
 	s->beep_level = 50;
 	s->key_beep = true;
 	s->talk_permit = true;
@@ -995,10 +996,8 @@ static void outputs(radio_sm_t *sm)
 	bool bcast = false;
 #if CONFIG_BCAST_FM
 	bcast = sm->view.bcast;
-	// A refused PTT silences the station as it closes an FM channel's open squelch (open above), unless a call goes on
-	// playing through it (deny_rx); Monitor still plays it (#1130)
-	bool bcast_play = bcast && !tx && bcast_listening(sm) && (sm->view.state != RS_TX_DENIED || sm->deny_rx);
-	bcast_play = bcast && (open || bcast_play);
+	// A refused PTT doesn't silence the station: nothing is transmitted that it could disturb
+	bool bcast_play = bcast && (open || (!tx && bcast_listening(sm)));
 #if CONFIG_FM_RADIO
 	bcast_play = bcast_play && !radio_fmr_seeking();	// quiet between stations
 #endif
@@ -7868,7 +7867,12 @@ static void ptt_down(radio_sm_t *sm, uint32_t now_ms)
 	if (sm->ptt) {
 		return;
 	}
-	fmr_off(sm, true, now_ms);	// PTT talks on the channel or VFO the FM radio's station replaced
+#if CONFIG_FM_RADIO
+	// PTT talks on the channel or VFO the FM radio's station replaced; one that can't is refused with the station on
+	if (sm->view.fmr && !sm->fmr_ch.rx_only && !radio_bcast_tx_refused(sm->fmr_ch.tx_hz)) {
+		fmr_off(sm, true, now_ms);
+	}
+#endif
 #if CONFIG_DMR_TRUNK
 	if (sm->t3_fb == 2) {
 		t3_to_fallback(sm, now_ms);	// looking for the TSCC from the fallback channel: PTT talks on the fallback
@@ -9171,7 +9175,7 @@ static void clamp_settings(radio_settings_t *s)
 		s->dual_delay_ms = RADIO_DUAL_DELAY_MAX_MS;
 	}
 	if (s->bcast_step > RADIO_BCAST_STEP_100) {
-		s->bcast_step = RADIO_BCAST_STEP_200_ODD;
+		s->bcast_step = RADIO_BCAST_STEP_100;
 	}
 	if (s->roam_rssi_dbm < -125) {
 		s->roam_rssi_dbm = -125;

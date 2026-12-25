@@ -15,6 +15,7 @@ static struct {
 	uint32_t from, at;
 	uint32_t best;		// a station: the next step is looked at too, a strong one is heard beside itself
 	uint8_t best_rssi;
+	uint8_t floor;		// the empty frequencies: the lowest level of late, up 1 a step
 	uint8_t last;		// the level one step before if a station was heard there: weaker is still that one
 } seek;
 
@@ -61,12 +62,15 @@ static uint32_t end(uint32_t khz)
 
 static uint32_t seek_poll(const bcast_status_t *st)
 {
-	bool here = st->station && st->rssi >= FMR_SEEK_RSSI;
+	uint8_t floor = seek.steps == 0 || st->rssi <= seek.floor ? st->rssi : (uint8_t)(seek.floor + 1u);
+	uint8_t rise = (uint8_t)(st->rssi - (st->rssi < seek.floor ? st->rssi : seek.floor));
+	bool here = st->rssi >= FMR_SEEK_RSSI && rise >= (st->station ? FMR_SEEK_RISE : FMR_SEEK_CLEAR);
 	uint32_t next = radio_fmr_next(seek.at, seek.dir);
 
 	if (seek.steps == 0) {			// the start isn't the next station
 		seek.steps = 1;
-		seek.last = here ? st->rssi : 0;
+		seek.floor = floor;
+		seek.last = st->rssi;		// on a station its other side is still that one
 		return go(next);
 	}
 	if (st->tuning || st->khz != seek.at)
@@ -75,6 +79,7 @@ static uint32_t seek_poll(const bcast_status_t *st)
 		seek.settled = true;		// the level and the station flag settle after the tune is done
 		return 0;
 	}
+	seek.floor = floor;
 	if (here && st->rssi > (seek.best ? seek.best_rssi : seek.last)) {
 		seek.best = seek.at;
 		seek.best_rssi = st->rssi;
@@ -92,6 +97,7 @@ uint32_t radio_fmr_poll(const bcast_status_t *st)
 	rds_group_t g;
 
 	pub.stereo = st->stereo && st->station;
+	pub.rds = st->rds;
 	if (seek.dir != 0)
 		return seek_poll(st);
 	if (board.bcast->rds != NULL && !st->tuning && board.bcast->rds(g.block, &g.err_a, &g.err_b) && rds_feed(&g)) {

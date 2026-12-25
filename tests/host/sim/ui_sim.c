@@ -1593,6 +1593,7 @@ void radio_req_channel_step(int8_t dir)
 }
 void radio_req_zone_pos(uint16_t pos) { retune(); view.vfo = false; view.zone_pos = pos; load_channel(); }
 void radio_req_zone(uint16_t index) { retune(); view.zone_index = index; view.zone_pos = 0; load_channel(); }
+static bool bcast_rx;	// the "bcast" token
 static void sim_vfo(bool on);
 void radio_req_vfo(bool on)
 {
@@ -1654,6 +1655,7 @@ void radio_req_vfo_step(int8_t dir)
 	retune();
 	sim_vfo_rx(view.ch.rx_hz + dir * view.vfo_step_hz);
 	view.ch.rx_hz = vfo_rx_hz;
+	view.bcast = bcast_rx && vfo_rx_hz >= 87500000u && vfo_rx_hz <= 108000000u;
 	view.ch.tx_hz = vfo_tx_hz;
 	changed();
 }
@@ -1696,7 +1698,7 @@ void ui_svc_fmr_view(radio_fmr_view_t *v)
 	v->pty = RDS_PTY_NONE;
 	if (!view.fmr || view.ch.rx_hz != 98000000u)
 		return;
-	v->stereo = true;
+	v->stereo = v->rds = true;
 	v->pty = 10;
 	strcpy(v->name, "RADIO \xD1 ");
 	strcpy(v->text, "Now playing: a song with a long name by an artist, 98.0 FM");
@@ -1710,6 +1712,7 @@ void radio_req_vfo_set(uint32_t hz)
 	if (!view.vfo)
 		sim_vfo(true);
 	view.ch.rx_hz = vfo_rx_hz;
+	view.bcast = bcast_rx && vfo_rx_hz >= 87500000u && vfo_rx_hz <= 108000000u;
 	view.ch.tx_hz = vfo_tx_hz;
 	changed();
 }
@@ -1943,7 +1946,6 @@ static uint16_t n_inbox;
 // the other screens look as on the radios with a knob
 static bool soft_volume;
 // The broadcast receiver (Settings > Talk & listen > FM broadcast step) only with the "bcast" token, the same way
-static bool bcast_rx;
 // P25 on this radio (UI_FEAT_P25: the VFO's mode tile offers it) only with the "p25" token; NXDN with "nxdn"
 static bool p25_radio;
 static bool nxdn_radio;

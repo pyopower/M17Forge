@@ -1445,19 +1445,19 @@ msgid "PTT talk  OK open  # more"
 msgstr "PTT 通话  OK 打开  # 更多"
 
 #: core/ui/ui_fmradio.c
-msgctxt "FMR_TOAST_FULL"
-msgid "Memories full"
-msgstr "存储已满"
-
-#: core/ui/ui_fmradio.c
 msgctxt "FMR_TOAST_NOT_SAVED"
 msgid "Not saved"
 msgstr "未保存"
 
 #: core/ui/ui_fmradio.c
+msgctxt "FMR_TOAST_FULL"
+msgid "Memories full"
+msgstr "存储已满"
+
+#: core/ui/ui_fmradio.c
 msgctxt "FMR_TOAST_SAVED"
-msgid "Station saved"
-msgstr "电台已保存"
+msgid "Saved in memory "
+msgstr "已保存到存储 "
 
 #: core/ui/ui_fmradio.c
 msgctxt "FMR_PTY_NEWS"
@@ -1635,29 +1635,39 @@ msgid "Mono"
 msgstr "单声道"
 
 #: core/ui/ui_fmradio.c
+msgctxt "FMR_BODY_RDS_WAIT"
+msgid "RDS: reading..."
+msgstr "RDS: 读取中..."
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_BODY_RDS_NONE"
+msgid "No RDS"
+msgstr "无 RDS"
+
+#: core/ui/ui_fmradio.c
 msgctxt "FMR_HINT_TYPING"
 msgid "OK tune  Back clear"
 msgstr "OK 调谐  返回 清除"
 
 #: core/ui/ui_fmradio.c
 msgctxt "FMR_HINT"
-msgid "Up Dn search  OK mem"
-msgstr "上下 搜台  OK 存储"
+msgid "OK memories  # save"
+msgstr "OK 存储  # 保存"
 
 #: core/ui/ui_fmradio.c
 msgctxt "FMR_TOAST_NOT_BCAST"
 msgid "Not an FM broadcast frequency"
 msgstr "不是调频广播频率"
 
-#: core/ui/ui_fmradio.c
-msgctxt "FMR_ROW_SAVE"
-msgid "Save this station"
-msgstr "保存此电台"
+#: core/ui/ui_fmradio.c core/ui/ui_menus.c core/ui/ui_ook.c core/ui/ui_tetra.c
+msgctxt "TOAST_SAVED"
+msgid "Saved"
+msgstr "已保存"
 
-#: core/ui/ui_fmradio.c
-msgctxt "FMR_TOAST_REMOVED"
-msgid "Memory removed"
-msgstr "存储已删除"
+#: core/ui/ui_fmradio.c core/ui/ui_ook.c core/ui/ui_tetra.c
+msgctxt "OOK_ROW_EMPTY"
+msgid "(empty)"
+msgstr "（空）"
 
 #: core/ui/ui_fmradio.c
 msgctxt "FMR_TITLE_MEMS"
@@ -1666,8 +1676,38 @@ msgstr "调频存储"
 
 #: core/ui/ui_fmradio.c
 msgctxt "FMR_HINT_MEMS"
-msgid "OK play  Hold OK remove"
-msgstr "OK 播放  长按OK 删除"
+msgid "OK play or save  # edit"
+msgstr "OK 播放或保存  # 编辑"
+
+#: core/ui/ui_fmradio.c core/ui/ui_menus.c core/ui/ui_ook.c core/ui/ui_tetra.c
+msgctxt "LABEL_NAME"
+msgid "Name"
+msgstr "名称"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_ROW_SAVE"
+msgid "Save this station"
+msgstr "保存此电台"
+
+#: core/ui/ui_fmradio.c core/ui/ui_ook.c core/ui/ui_tetra.c
+msgctxt "OOK_ROW_DELETE"
+msgid "Delete"
+msgstr "删除"
+
+#: core/ui/ui_fmradio.c core/ui/ui_ook.c core/ui/ui_tetra.c
+msgctxt "OOK_TOAST_DELETED"
+msgid "Deleted"
+msgstr "已删除"
+
+#: core/ui/ui_fmradio.c core/ui/ui_tetra.c
+msgctxt "TETRA_TITLE_MEM"
+msgid "Memory"
+msgstr "存储"
+
+#: core/ui/ui_fmradio.c core/ui/ui_ook.c core/ui/ui_tetra.c
+msgctxt "OOK_HINT_EDIT"
+msgid "OK change  Back"
+msgstr "OK修改  返回"
 
 #: core/ui/ui_gps.c
 msgctxt "GPS_TITLE_STATUS"
@@ -2388,11 +2428,6 @@ msgstr "空区域"
 msgctxt "TEXT_TOAST_FULL"
 msgid "That's the most it can hold"
 msgstr "已达上限"
-
-#: core/ui/ui_menus.c core/ui/ui_ook.c core/ui/ui_tetra.c
-msgctxt "LABEL_NAME"
-msgid "Name"
-msgstr "名称"
 
 #: core/ui/ui_menus.c core/ui/ui_satellite.c
 msgctxt "SATELLITE_2"
@@ -3348,11 +3383,6 @@ msgstr "保存在电台频率中"
 msgctxt "BODY_RADIO"
 msgid "Radio: "
 msgstr "电台： "
-
-#: core/ui/ui_menus.c core/ui/ui_ook.c core/ui/ui_tetra.c
-msgctxt "TOAST_SAVED"
-msgid "Saved"
-msgstr "已保存"
 
 #: core/ui/ui_menus.c
 msgctxt "MYID_TOAST_IDS_START_AT_1"
@@ -5104,11 +5134,6 @@ msgctxt "OOK_WHY_BUSY"
 msgid "Busy saving: try again"
 msgstr "正在保存：请重试"
 
-#: core/ui/ui_ook.c core/ui/ui_tetra.c
-msgctxt "OOK_ROW_EMPTY"
-msgid "(empty)"
-msgstr "（空）"
-
 #: core/ui/ui_ook.c
 msgctxt "OOK_WHY_NO_BOARD"
 msgid "This radio can't send OOK"
@@ -5179,11 +5204,6 @@ msgctxt "OOK_ROW_SAVE"
 msgid "Save"
 msgstr "保存"
 
-#: core/ui/ui_ook.c core/ui/ui_tetra.c
-msgctxt "OOK_ROW_DELETE"
-msgid "Delete"
-msgstr "删除"
-
 #: core/ui/ui_ook.c
 msgctxt "OOK_WHY_FREQ"
 msgid "Pick a remote frequency"
@@ -5193,16 +5213,6 @@ msgstr "请选择列表中的频率"
 msgctxt "OOK_WHY_NO_FREQ"
 msgid "No frequency"
 msgstr "无频率"
-
-#: core/ui/ui_ook.c core/ui/ui_tetra.c
-msgctxt "OOK_TOAST_DELETED"
-msgid "Deleted"
-msgstr "已删除"
-
-#: core/ui/ui_ook.c core/ui/ui_tetra.c
-msgctxt "OOK_HINT_EDIT"
-msgid "OK change  Back"
-msgstr "OK修改  返回"
 
 #: core/ui/ui_ook.c
 msgctxt "OOK_HINT_TRITS"
@@ -6833,11 +6843,6 @@ msgstr "OK 使用/保存  # 编辑"
 msgctxt "TETRA_ROW_REPLACE"
 msgid "Save what is on now"
 msgstr "保存当前"
-
-#: core/ui/ui_tetra.c
-msgctxt "TETRA_TITLE_MEM"
-msgid "Memory"
-msgstr "存储"
 
 #: core/ui/ui_tetra.c
 msgctxt "TETRA_ROW_SEARCH"

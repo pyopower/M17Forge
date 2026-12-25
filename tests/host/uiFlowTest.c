@@ -140,12 +140,23 @@ static const flow_t flows[] = {
 	  "screen=fmradio toast=Not_an_FM_broadcast_frequency", 4, false },
 	{ "FM radio: Back clears the digits, then leaves", "bcast " FMR_OPEN, "9 back back", "screen=tools", 3, false },
 	{ "FM radio: Home shows the channel again", "bcast " FMR_OPEN, "long:back", "screen=home hides=100.0", 1, false },
-	{ "FM radio: a station saved with its name", "bcast " FMR_OPEN " up wait:1000", "long:ok ok",
-	  "screen=fmradio-mems shows=98.0 shows=RADIO", 2, true },
-	{ "FM radio: a memory plays", "bcast " FMR_OPEN " up wait:1000 long:ok 9 0 ok wait:1000 ok", "down ok",
-	  "screen=fmradio shows=98.0 shows=RADIO", 2, true },
-	{ "FM radio: a memory removed", "bcast " FMR_OPEN " up wait:1000 long:ok ok", "down long:ok",
-	  "screen=fmradio-mems toast=Memory_removed hides=RADIO", 2, true },
+	{ "FM radio: Up held on a VFO station searches the next", "bcast dlvfo:97500000", "long:up wait:1000",
+	  "screen=fmradio shows=98.0 shows=RADIO", 1, false },
+#if CONFIG_TETRA
+	{ "Mode tile on a VFO station: TETRA", "bcast dlvfo:97500000", "quick 4", "screen=quick toast=VFO:_TETRA", 2, false },
+#endif
+	{ "FM radio: # saves the station with its name", "bcast " FMR_OPEN " up wait:1000", "ctx",
+	  "screen=fmradio toast=Saved_in_memory_1", 1, true },
+	{ "FM radio: the memories show it", "bcast " FMR_OPEN " up wait:1000 ctx", "ok",
+	  "screen=fmradio-mems shows=98.0 shows=RADIO shows=(empty)", 1, false },
+	{ "FM radio: a memory plays", "bcast " FMR_OPEN " up wait:1000 ctx 9 0 ok wait:1000 ok", "1",
+	  "screen=fmradio shows=98.0 shows=RADIO", 1, false },
+	{ "FM radio: a memory renamed", "bcast " FMR_OPEN " up wait:1000 ctx ok", "ctx 1 2 ok",
+	  "screen=fmradio-mem toast=Saved shows=\xD1" "A", 4, true },
+	{ "FM radio: a memory deleted", "bcast " FMR_OPEN " up wait:1000 ctx ok", "ctx 3",
+	  "screen=fmradio-mems toast=Deleted hides=RADIO", 2, true },
+	{ "FM radio: an empty memory asks for the name", "bcast " FMR_OPEN " up wait:1000 ok down", "ok ok",
+	  "screen=fmradio-mems toast=Saved shows=RADIO", 2, true },
 #endif
 #if CONFIG_PANORAMA
 	// Tools > Panorama: the last tool where there is no TETRA, the one before it where there is

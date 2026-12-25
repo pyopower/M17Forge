@@ -55,6 +55,7 @@
 #define RDA5807M_INT_MODE	0x8000u
 #define RDA5807M_SEEKTH_SHIFT	8	// bits 11:8
 #define RDA5807M_LNA_PORT2	0x0080u	// bits 7:6 = 10, the datasheet default input
+#define RDA5807M_LNA_2MA5	0x0020u	// bits 5:4 = 10, the input amplifier at 2.5 mA (0 = 1.8 mA, the reset value)
 #define RDA5807M_VOLUME_MASK	0x000Fu
 // 0x07
 #define RDA5807M_BLEND_TH_SHIFT	10	// bits 14:10
@@ -64,6 +65,7 @@
 #define RDA5807M_RDSR		0x8000u	// a new RDS group is ready
 #define RDA5807M_STC		0x4000u	// seek / tune complete
 #define RDA5807M_SF		0x2000u	// seek failed
+#define RDA5807M_RDSS		0x1000u	// the RDS decoder is in step with a station
 #define RDA5807M_ST		0x0400u	// stereo
 #define RDA5807M_READCHAN_MASK	0x03FFu
 // 0x0B
@@ -110,6 +112,7 @@ typedef struct {
 	bool done;		// STC
 	bool seek_failed;	// SF
 	bool stereo;
+	bool rds;		// RDSS
 	bool station;		// FM_TRUE
 	uint8_t rssi;		// 0..127
 } rda5807m_status_t;

@@ -980,6 +980,8 @@ bool ui_svc_tetra_direct(bool on)
 
 void ui_svc_tetra_tune(uint32_t hz)
 {
+	if (!board_tetra_in_band(hz))
+		return;			// the VFO on a broadcast station: the last frequency stays
 	tetra_rx_t *rx = take();
 
 	keep.hz[keep.direct] = hz;

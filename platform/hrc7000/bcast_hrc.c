@@ -55,7 +55,7 @@ static const rda5807m_hal_cfg_t hal_cfg = {
 	.enable = enable,
 	.audio_path = audio_path,
 	// 32.768 kHz crystal clocking, 75 us de-emphasis (the Americas), the datasheet's seek threshold
-	.cfg = { .clk_mode = 0, .rclk_direct = false, .de_50us = false, .seek_th = 8 },
+	.cfg = { .clk_mode = 0, .rclk_direct = false, .de_50us = false, .seek_th = 4 },
 	.start_khz = 100000,
 };
 

@@ -1029,6 +1029,12 @@
     "FM_RADIO"
    ]
   },
+  "fmradio_mem": {
+   "group": "tools",
+   "needs": [
+    "FM_RADIO"
+   ]
+  },
   "fmradio_mems": {
    "group": "tools",
    "needs": [

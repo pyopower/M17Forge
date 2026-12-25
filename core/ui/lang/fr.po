@@ -1443,19 +1443,19 @@ msgid "PTT talk  OK open  # more"
 msgstr "PTT Parler OK #+"
 
 #: core/ui/ui_fmradio.c
-msgctxt "FMR_TOAST_FULL"
-msgid "Memories full"
-msgstr "Mémoires pleines"
-
-#: core/ui/ui_fmradio.c
 msgctxt "FMR_TOAST_NOT_SAVED"
 msgid "Not saved"
 msgstr "Non enregistré"
 
 #: core/ui/ui_fmradio.c
+msgctxt "FMR_TOAST_FULL"
+msgid "Memories full"
+msgstr "Mémoires pleines"
+
+#: core/ui/ui_fmradio.c
 msgctxt "FMR_TOAST_SAVED"
-msgid "Station saved"
-msgstr "Station enregistrée"
+msgid "Saved in memory "
+msgstr "Gardée en mémoire "
 
 #: core/ui/ui_fmradio.c
 msgctxt "FMR_PTY_NEWS"
@@ -1633,29 +1633,39 @@ msgid "Mono"
 msgstr "Mono"
 
 #: core/ui/ui_fmradio.c
+msgctxt "FMR_BODY_RDS_WAIT"
+msgid "RDS: reading..."
+msgstr "RDS : lecture..."
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_BODY_RDS_NONE"
+msgid "No RDS"
+msgstr "Pas de RDS"
+
+#: core/ui/ui_fmradio.c
 msgctxt "FMR_HINT_TYPING"
 msgid "OK tune  Back clear"
 msgstr "OK règle  Retour efface"
 
 #: core/ui/ui_fmradio.c
 msgctxt "FMR_HINT"
-msgid "Up Dn search  OK mem"
-msgstr "Ht Bs cherche  OK mém"
+msgid "OK memories  # save"
+msgstr "OK mémoires  # garder"
 
 #: core/ui/ui_fmradio.c
 msgctxt "FMR_TOAST_NOT_BCAST"
 msgid "Not an FM broadcast frequency"
 msgstr "Pas une fréquence de radio FM"
 
-#: core/ui/ui_fmradio.c
-msgctxt "FMR_ROW_SAVE"
-msgid "Save this station"
-msgstr "Garder cette station"
+#: core/ui/ui_fmradio.c core/ui/ui_menus.c core/ui/ui_ook.c core/ui/ui_tetra.c
+msgctxt "TOAST_SAVED"
+msgid "Saved"
+msgstr "Enregistré"
 
-#: core/ui/ui_fmradio.c
-msgctxt "FMR_TOAST_REMOVED"
-msgid "Memory removed"
-msgstr "Mémoire supprimée"
+#: core/ui/ui_fmradio.c core/ui/ui_ook.c core/ui/ui_tetra.c
+msgctxt "OOK_ROW_EMPTY"
+msgid "(empty)"
+msgstr "(vide)"
 
 #: core/ui/ui_fmradio.c
 msgctxt "FMR_TITLE_MEMS"
@@ -1664,8 +1674,38 @@ msgstr "Mémoires FM"
 
 #: core/ui/ui_fmradio.c
 msgctxt "FMR_HINT_MEMS"
-msgid "OK play  Hold OK remove"
-msgstr "OK écoute  OK long suppr."
+msgid "OK play or save  # edit"
+msgstr "OK écouter/garder  # édit."
+
+#: core/ui/ui_fmradio.c core/ui/ui_menus.c core/ui/ui_ook.c core/ui/ui_tetra.c
+msgctxt "LABEL_NAME"
+msgid "Name"
+msgstr "Nom"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_ROW_SAVE"
+msgid "Save this station"
+msgstr "Garder cette station"
+
+#: core/ui/ui_fmradio.c core/ui/ui_ook.c core/ui/ui_tetra.c
+msgctxt "OOK_ROW_DELETE"
+msgid "Delete"
+msgstr "Supprimer"
+
+#: core/ui/ui_fmradio.c core/ui/ui_ook.c core/ui/ui_tetra.c
+msgctxt "OOK_TOAST_DELETED"
+msgid "Deleted"
+msgstr "Supprimée"
+
+#: core/ui/ui_fmradio.c core/ui/ui_tetra.c
+msgctxt "TETRA_TITLE_MEM"
+msgid "Memory"
+msgstr "Mémoire"
+
+#: core/ui/ui_fmradio.c core/ui/ui_ook.c core/ui/ui_tetra.c
+msgctxt "OOK_HINT_EDIT"
+msgid "OK change  Back"
+msgstr "OK changer  Retour"
 
 #: core/ui/ui_gps.c
 msgctxt "GPS_TITLE_STATUS"
@@ -2386,11 +2426,6 @@ msgstr "Zone vide"
 msgctxt "TEXT_TOAST_FULL"
 msgid "That's the most it can hold"
 msgstr "Capacité maximale"
-
-#: core/ui/ui_menus.c core/ui/ui_ook.c core/ui/ui_tetra.c
-msgctxt "LABEL_NAME"
-msgid "Name"
-msgstr "Nom"
 
 #: core/ui/ui_menus.c core/ui/ui_satellite.c
 msgctxt "SATELLITE_2"
@@ -3346,11 +3381,6 @@ msgstr "Sauvé dans codeplug"
 msgctxt "BODY_RADIO"
 msgid "Radio: "
 msgstr "Radio : "
-
-#: core/ui/ui_menus.c core/ui/ui_ook.c core/ui/ui_tetra.c
-msgctxt "TOAST_SAVED"
-msgid "Saved"
-msgstr "Enregistré"
 
 #: core/ui/ui_menus.c
 msgctxt "MYID_TOAST_IDS_START_AT_1"
@@ -5102,11 +5132,6 @@ msgctxt "OOK_WHY_BUSY"
 msgid "Busy saving: try again"
 msgstr "Enregistrement en cours : réessayez"
 
-#: core/ui/ui_ook.c core/ui/ui_tetra.c
-msgctxt "OOK_ROW_EMPTY"
-msgid "(empty)"
-msgstr "(vide)"
-
 #: core/ui/ui_ook.c
 msgctxt "OOK_WHY_NO_BOARD"
 msgid "This radio can't send OOK"
@@ -5177,11 +5202,6 @@ msgctxt "OOK_ROW_SAVE"
 msgid "Save"
 msgstr "Enregistrer"
 
-#: core/ui/ui_ook.c core/ui/ui_tetra.c
-msgctxt "OOK_ROW_DELETE"
-msgid "Delete"
-msgstr "Supprimer"
-
 #: core/ui/ui_ook.c
 msgctxt "OOK_WHY_FREQ"
 msgid "Pick a remote frequency"
@@ -5191,16 +5211,6 @@ msgstr "Choisissez une fréquence de télécommande"
 msgctxt "OOK_WHY_NO_FREQ"
 msgid "No frequency"
 msgstr "Pas de fréquence"
-
-#: core/ui/ui_ook.c core/ui/ui_tetra.c
-msgctxt "OOK_TOAST_DELETED"
-msgid "Deleted"
-msgstr "Supprimée"
-
-#: core/ui/ui_ook.c core/ui/ui_tetra.c
-msgctxt "OOK_HINT_EDIT"
-msgid "OK change  Back"
-msgstr "OK changer  Retour"
 
 #: core/ui/ui_ook.c
 msgctxt "OOK_HINT_TRITS"
@@ -6831,11 +6841,6 @@ msgstr "OK utiliser/garder  # modifier"
 msgctxt "TETRA_ROW_REPLACE"
 msgid "Save what is on now"
 msgstr "Garder l'actuel"
-
-#: core/ui/ui_tetra.c
-msgctxt "TETRA_TITLE_MEM"
-msgid "Memory"
-msgstr "Mémoire"
 
 #: core/ui/ui_tetra.c
 msgctxt "TETRA_ROW_SEARCH"

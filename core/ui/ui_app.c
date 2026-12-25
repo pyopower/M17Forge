@@ -36,6 +36,8 @@
 
 #if CONFIG_TETRA
 #define UI_STACK_MAX		8	// Home, Menu, Tools, TETRA, its options, its memories, one of them, its name
+#elif CONFIG_FM_RADIO
+#define UI_STACK_MAX		7	// Home, Menu, Tools, FM radio, its memories, one of them, its name
 #else
 #define UI_STACK_MAX		6
 #endif
@@ -1394,6 +1396,12 @@ bool ui_home_key(const input_event_t *ev)
 		// Settings > Keys > Up/Down on Home: the channel (default), the zone, or the talk target (DMR channels). The
 		// arrow keys only: the channel knob always steps the channel, so the two can do different jobs (#25)
 		bool arrows = ev->action != ACT_ENC_STEP;
+#if CONFIG_FM_RADIO
+		if (arrows && view->vfo && view->bcast && ev->gesture != GESTURE_PRESS) {	// held on a station: search the next
+			ui_fmr_search(view->ch.rx_hz / 1000u, nav_dir(ev));
+			return true;
+		}
+#endif
 		if (arrows && !view->vfo && ui_st.updown == 1) {
 			zone_step(nav_dir(ev));
 			return true;
@@ -1771,6 +1779,14 @@ static void quick_activate(int tile)
 		if (ui_st.vfo_tetra) {		// the VFO is in FM
 			ui_st.vfo_tetra = false;
 			ui_toast("VFO: FM");
+			break;
+		}
+#endif
+#if CONFIG_TETRA
+		tetra_view_t tb;
+		if (view->bcast && ui_svc_tetra_view(&tb)) {	// a station has no other mode: TETRA is next, on its own frequency
+			ui_st.vfo_tetra = true;
+			ui_toast("VFO: TETRA");
 			break;
 		}
 #endif
@@ -3042,7 +3058,7 @@ bool ui_app_tick(const radio_view_t *v, uint32_t now_ms)
 	}
 #endif
 #if CONFIG_FM_RADIO
-	if ((stack[sp].scr == SCR_FMR || stack[sp].scr == SCR_FMR_MEMS) && ui_fmr_tick(v, now_ms))
+	if (stack[sp].scr >= SCR_FMR && stack[sp].scr <= SCR_FMR_MEM && ui_fmr_tick(v, now_ms))
 		dirty = true;
 #endif
 #if CONFIG_SSTV

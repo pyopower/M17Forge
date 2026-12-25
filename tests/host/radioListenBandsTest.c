@@ -42,6 +42,8 @@ static struct {
 	int power_calls, tune_calls;
 	uint32_t st_khz[3];	// stations for the search, heard 100 kHz to each side too, 10 weaker
 	uint8_t st_rssi[3];
+	uint8_t empty;		// what an empty frequency reads, 0 to 2 more by the frequency
+	bool shy;		// the receiver never says a station itself
 	bool us50;
 	int rds;		// groups read: one name over and over
 } bc;
@@ -73,12 +75,15 @@ static bool b_status(bcast_status_t *st)
 	}
 	memset(st, 0, sizeof(*st));
 	st->khz = bc.khz;
-	st->rssi = bc.sig_khz != 0 && bc.sig_khz == bc.khz ? bc.rssi : 5;
+	st->rssi = bc.sig_khz != 0 && bc.sig_khz == bc.khz ? bc.rssi : bc.empty ? (uint8_t)(bc.empty + bc.khz / 100u % 3u) : 5;
 	for (int i = 0; i < 3; i++) {
 		uint32_t off = bc.khz > bc.st_khz[i] ? bc.khz - bc.st_khz[i] : bc.st_khz[i] - bc.khz;
 		if (bc.st_khz[i] != 0 && off <= 100) {
-			st->station = st->stereo = true;
-			st->rssi = (uint8_t)(bc.st_rssi[i] - off / 10u);
+			st->station = st->stereo = !bc.shy;
+			uint8_t level = (uint8_t)(bc.st_rssi[i] - off / 10u);
+			if (level > st->rssi) {		// never below the noise
+				st->rssi = level;
+			}
 		}
 	}
 	return true;
@@ -562,15 +567,14 @@ static void test_bcast_channel(void)
 	run(100);
 	CHECK(sm.view.state == RS_RX && bc.audio && !hw.audio && sm.view.rssi_dbm == 35 + RADIO_BCAST_DBUV_DBM);
 
-	// Receive only, whatever the codeplug says. The refusal silences the station while PTT is held, as it silences an
-	// open squelch on a receive-only FM channel (#1130), and the station plays again after
+	// Receive only, whatever the codeplug says. The refusal doesn't silence the station
 	ptt(true);
 	CHECK(sm.view.state == RS_TX_DENIED && sm.view.tx_deny == TXDENY_BCAST && hw.tx_calls == 0);
-	CHECK(!bc.audio && !hw.audio);
+	CHECK(bc.audio && !hw.audio);		// refused: the station plays on
 	ptt(false);
 	run(100);
 	CHECK(sm.view.state == RS_RX && bc.audio && !hw.audio);
-	// ... but Monitor keeps it playing through the refusal, as it keeps an FM channel's squelch open
+	// ... with Monitor on too
 	req(RREQ_MONITOR, 1);
 	run(50);
 	ptt(true);
@@ -631,7 +635,11 @@ static void test_bcast_vfo(void)
 	req(RREQ_VFO_SET, 99900000);
 	run(50);
 	CHECK(sm.view.vfo && sm.view.bcast && bc.khz == 99900);
-	CHECK(sm.view.vfo_step_hz == 200000);	// auto: the default 200 kHz in the broadcast band
+	CHECK(sm.view.vfo_step_hz == RADIO_BCAST_STEP_HZ);	// auto: the default 100 kHz in the broadcast band
+	radio_settings_t s = sm.set;
+	s.bcast_step = RADIO_BCAST_STEP_200_ODD;
+	radio_sm_set_settings(&sm, &s, now);
+	CHECK(sm.view.vfo_step_hz == 200000);
 	req(RREQ_VFO_STEP, 1);
 	run(30);
 	CHECK(sm.view.ch.rx_hz == 100100000 && bc.khz == 100100);
@@ -650,7 +658,6 @@ static void test_bcast_vfo(void)
 	run(30);
 	CHECK(sm.view.ch.rx_hz == 89900000);
 	// The 100 kHz setting, saved with the radio core's settings
-	radio_settings_t s = sm.set;
 	s.bcast_step = RADIO_BCAST_STEP_100;
 	radio_sm_set_settings(&sm, &s, now);
 	CHECK(sm.view.vfo_step_hz == RADIO_BCAST_STEP_HZ);
@@ -713,7 +720,7 @@ static void test_fmr(void)
 	start();
 	bc.st_khz[0] = 98000; bc.st_rssi[0] = 55;
 	bc.st_khz[1] = 101300; bc.st_rssi[1] = 48;
-	bc.st_khz[2] = 104000; bc.st_rssi[2] = 25;	// too weak to stop on
+	bc.st_khz[2] = 104000; bc.st_rssi[2] = 20;	// too weak to stop on
 	bc.rds = 0;
 	req(RREQ_VFO_SET, 146520000);
 	run(50);
@@ -723,7 +730,7 @@ static void test_fmr(void)
 	settings_read(&s0);
 	req(RREQ_FMR, 90000000);
 	run(100);
-	CHECK(sm.view.fmr && sm.view.bcast && bc.on && bc.audio && bc.khz == 90000 && sm.view.ch.rx_only && !bc.us50);
+	CHECK(sm.view.fmr && sm.view.bcast && bc.on && bc.audio && bc.khz == 90000 && sm.view.ch.rx_only && bc.us50);
 	settings_read(&s1);
 	CHECK(memcmp(&s0, &s1, sizeof s0) == 0);	// nothing saved
 	// Up: the strongest point of the next station, not its neighbor, quiet on the way
@@ -752,6 +759,28 @@ static void test_fmr(void)
 	run(60000);
 	ui_svc_fmr_view(&f);
 	CHECK(!f.seeking && bc.khz == 101300);
+	// Weak stations in a noisy place: 28 over an empty band of 22 to 24, and one the receiver doesn't call a station
+	bc.empty = 22;
+	bc.st_khz[0] = 98000; bc.st_rssi[0] = 28;
+	req(RREQ_FMR_SEEK, 1);
+	run(60000);
+	CHECK(bc.khz == 98000);
+	bc.shy = true;
+	req(RREQ_FMR_SEEK, 1);
+	run(60000);
+	CHECK(bc.khz == 98000);				// none: once round
+	bc.st_khz[0] = 95000; bc.st_rssi[0] = 34;
+	req(RREQ_FMR_SEEK, 1);
+	run(60000);
+	CHECK(bc.khz == 95000);
+	bc.st_khz[0] = 0;				// the noise alone never stops it
+	req(RREQ_FMR, 101300000);
+	req(RREQ_FMR_SEEK, 1);
+	run(60000);
+	ui_svc_fmr_view(&f);
+	CHECK(!f.seeking && bc.khz == 101300);
+	bc.empty = 0;
+	bc.shy = false;
 	req(RREQ_FMR, 90250000);			// from between two points as well
 	req(RREQ_FMR_SEEK, 1);
 	run(60000);
@@ -771,19 +800,31 @@ static void test_fmr(void)
 	CHECK(!sm.view.fmr && !bc.on && sm.view.state == RS_TX && hw.tx_calls == tx + 1);
 	ptt(false);
 	run(50);
+	// ... which can't transmit: refused, and the station plays on
+	req(RREQ_VFO_SET, 99900000);
+	run(50);
+	req(RREQ_FMR, 98000000);
+	run(50);
+	ptt(true);
+	run(50);
+	CHECK(sm.view.fmr && sm.view.tx_deny == TXDENY_BCAST && bc.audio && bc.khz == 98000 && hw.tx_calls == tx + 1);
+	ptt(false);
+	req(RREQ_FMR, 0);
+	req(RREQ_VFO_SET, 146520000);
+	run(50);
 	// A retune ends it first, from the channel it replaced
 	req(RREQ_FMR, 98000000);
 	run(50);
 	req(RREQ_VFO_STEP, 1);
 	run(50);
 	CHECK(!sm.view.fmr && !bc.on && sm.view.ch.rx_hz == 146520000 + sm.view.vfo_step_hz);
-	// The 100 kHz step's region: 50 us
+	// The 200 kHz step's region: 75 us
 	radio_settings_t s = sm.set;
-	s.bcast_step = RADIO_BCAST_STEP_100;
+	s.bcast_step = RADIO_BCAST_STEP_200_ODD;
 	radio_sm_set_settings(&sm, &s, now);
 	req(RREQ_FMR, 98000000);
 	run(50);
-	CHECK(bc.us50);
+	CHECK(!bc.us50);
 	req(RREQ_FMR, 0);
 }
 #endif

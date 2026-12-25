@@ -2511,6 +2511,7 @@
  "screen.tetra_call": "TETRA 组呼",
  "screen.tetra_cells": "TETRA 小区信号电平",
  "screen.fmradio": "调频广播：电台、信号以及 RDS 名称和文本",
+ "screen.fmradio_mem": "调频广播的一个存储：名称或换成其他电台",
  "screen.fmradio_mems": "调频广播的存储",
  "screen.tetra_key": "正在输入 TETRA 网络的密钥",
  "screen.tetra_key_there": "密钥已保存：网络上的状态",

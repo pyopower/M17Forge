@@ -116,6 +116,7 @@ static bool hal_status(bcast_status_t *st)
 	st->tuning = !s.done;
 	st->seek_failed = s.seek_failed;
 	st->stereo = s.stereo;
+	st->rds = s.rds;
 	st->station = s.station;
 	st->rssi = s.rssi;
 	if (s.done) {

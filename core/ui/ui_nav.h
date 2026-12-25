@@ -53,7 +53,7 @@ typedef enum {
 	SCR_YSF_WX,			// WIRES-X: the node's rooms (Quick tile 3 in YSF, CONFIG_YSF)
 	SCR_YSF_WX_ROOMS,		// WIRES-X > Rooms: a page of the node's rooms, OK links one (CONFIG_YSF)
 	SCR_PANO,			// Tools > Panorama: the receiver swept around the channel (CONFIG_PANORAMA)
-	SCR_FMR, SCR_FMR_MEMS,		// Tools > FM radio and its memories (CONFIG_FM_RADIO)
+	SCR_FMR, SCR_FMR_MEMS, SCR_FMR_MEM,	// Tools > FM radio and its memories (CONFIG_FM_RADIO)
 	SCR_SSTV,			// Tools > SSTV: pictures on the FM channel (CONFIG_SSTV)
 #if CONFIG_BACKLIGHT_TEST
 	SCR_BL_TEST,			// Settings > Advanced > Backlight tests
@@ -85,6 +85,7 @@ typedef struct {
 	char name[CODEPLUG_NAME_LEN + 1];
 } ui_target_t;
 
+void ui_fmr_search(uint32_t khz, int dir);	// opens the FM radio at a station, searching the next one
 bool ui_fmr_tick(const radio_view_t *v, uint32_t now_ms);	// while the FM radio is open: true, draw it again
 #if CONFIG_TETRA
 void ui_tetra_open(void);
@@ -96,8 +97,8 @@ bool ui_tetra_from_vfo(uint32_t hz);
 bool ui_tetra_on(void);		// a TETRA screen is open: the receiver has the radio
 #endif
 
-#if CONFIG_OOK || CONFIG_TETRA
-// The text editor on an OOK memory's name; done once it is kept
+#if CONFIG_OOK || CONFIG_TETRA || CONFIG_FM_RADIO
+// The text editor on a memory's name; done once it is kept
 void ui_menus_name_text(char *target, uint8_t max, void (*done)(void));
 #endif
 #if CONFIG_SATELLITE_TLE

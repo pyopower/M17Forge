@@ -73,7 +73,7 @@ bool rda5807m_power(rda5807m_t *dev, bool on, uint32_t khz)
 	dev->r04 = dev->cfg.de_50us ? RDA5807M_DE_50US : 0;
 	ok = wr(dev, RDA5807M_REG_R4, dev->r04) && ok;
 	uint8_t th = dev->cfg.seek_th <= 15 ? dev->cfg.seek_th : 8;
-	dev->r05 = (uint16_t)(RDA5807M_INT_MODE | ((uint16_t)th << RDA5807M_SEEKTH_SHIFT) | RDA5807M_LNA_PORT2 |
+	dev->r05 = (uint16_t)(RDA5807M_INT_MODE | ((uint16_t)th << RDA5807M_SEEKTH_SHIFT) | RDA5807M_LNA_PORT2 | RDA5807M_LNA_2MA5 |
 		(dev->r05 & RDA5807M_VOLUME_MASK));
 	ok = wr(dev, RDA5807M_REG_VOL, dev->r05) && ok;
 	dev->r07 = (uint16_t)((BLEND_TH_DEFAULT << RDA5807M_BLEND_TH_SHIFT) | RDA5807M_65M_MODE | RDA5807M_SOFTBLEND);
@@ -148,6 +148,7 @@ bool rda5807m_status(rda5807m_t *dev, rda5807m_status_t *st)
 	st->done = (a & RDA5807M_STC) != 0;
 	st->seek_failed = (a & RDA5807M_SF) != 0;
 	st->stereo = (a & RDA5807M_ST) != 0;
+	st->rds = (a & RDA5807M_RDSS) != 0;
 	st->station = (b & RDA5807M_FM_TRUE) != 0;
 	st->rssi = (uint8_t)(b >> RDA5807M_RSSI_SHIFT);
 	if (st->done && (dev->r02 & RDA5807M_SEEK)) {

@@ -607,8 +607,9 @@ In the air band the squelch works as on any FM channel. A broadcast station play
 fading station isn't cut, and the screen shows it is receiving. The LED stays off: a station isn't a call. The squelch only stops a scan on a station:
 while a scan runs, the broadcast band is quiet between stations.
 
-In the broadcast band the knob and **Up** / **Down** step 200 kHz, landing on the odd tenths (88.1, 88.3 ... 107.9)
-where stations are in the Americas. For 100 kHz steps set **Settings > Talk & listen > FM broadcast step** to 100 kHz.
+In the broadcast band the knob and **Up** / **Down** step 100 kHz. In the Americas you can set **Settings > Talk &
+listen > FM broadcast step** to 200 kHz: it lands on the odd tenths (88.1, 88.3 ... 107.9), where the stations are.
+Hold **Up** or **Down** to open the [FM radio](#fm-radio) and search the next station.
 Either way you can type any frequency, 90.2 for example. In the air band **Auto** steps 25 kHz; set the VFO step to
 8.33 kHz for the narrow channels.
 
@@ -622,18 +623,22 @@ VFO you were on comes back when you leave.
 | Up / Down | search the next station |
 | Knob | 100 kHz up or down |
 | Digits, then **OK** | a frequency: 981 is 98.1 MHz, 1013 is 101.3 MHz |
-| **OK** | the memories (20): OK plays one, a long OK removes it |
-| Long **OK** | save the station, with its name if it was heard |
+| **#** (or a long **OK**) | save the station in the first free memory, with its name if it was heard |
+| **OK** | the 20 memories |
 | Back | clear the digits, else leave |
 
+In the memories, **OK** or the number (the first ten) plays a station, or saves the one playing in an empty memory after asking for its name. **#**
+edits a memory: change the name, put the station playing in it, or delete it.
+
 The screen shows the signal, Stereo or Mono and, with RDS, the station's name and its text. A station sends them a piece
-at a time: the name takes a few seconds, and needs a good signal.
+at a time: the name takes a few seconds, and needs a good signal. "No RDS" means that none arrives: the signal is too weak for
+it, though the sound may be fine, or the station sends none. "RDS: reading..." means that it is on its way.
 
 While you listen, the radio doesn't hear the channel. **PTT** still talks on it; the station comes back once the channel
 has been quiet for five seconds. VOX is off while a station plays.
 
-**Settings > Talk & listen > FM broadcast step** also tells the radio your region. In Europe set it to 100 kHz: the
-sound gets the European tone correction, and the screen shows the type of programme. Where
+**Settings > Talk & listen > FM broadcast step** also tells the radio your region. 100 kHz (the default) gives
+the European tone correction and shows the type of programme. In the Americas set it to 200 kHz. Where
 stations are weak, try nearer a window.
 
 The signal meter has its own scale for broadcast stations, which need far more signal than a call to sound clean.

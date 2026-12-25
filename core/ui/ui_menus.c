@@ -66,7 +66,7 @@ extern const ui_scr_def_t ui_ook_screen, ui_ook_edit_screen, ui_ook_code_screen;
 extern const ui_scr_def_t ui_pano_screen;	// ui_pano.c
 #endif
 #if CONFIG_SSTV
-extern const ui_scr_def_t ui_fmr_screen, ui_fmr_mems_screen;	// ui_fmradio.c
+extern const ui_scr_def_t ui_fmr_screen, ui_fmr_mems_screen, ui_fmr_mem_screen;	// ui_fmradio.c
 extern const ui_scr_def_t ui_sstv_screen;	// ui_sstv.c
 #endif
 #if CONFIG_TETRA
@@ -2242,7 +2242,7 @@ static void ui_text_open_message(bool aprs)
 #if CONFIG_CHANNEL_EDIT || UI_CALLSIGN_MENU	// the channel editor's names, the digital modes' callsigns
 __attribute__((unused)) static void ui_text_open(char *target, uint8_t max) { text_open(target, max, SCR_TEXT); }	// no caller with every editor off
 #endif
-#if CONFIG_OOK || CONFIG_TETRA
+#if CONFIG_OOK || CONFIG_TETRA || CONFIG_FM_RADIO
 void ui_menus_name_text(char *target, uint8_t max, void (*done)(void))
 {
 	text_open(target, max, SCR_TEXT);
@@ -8905,6 +8905,7 @@ const ui_scr_def_t *const ui_scr[SCR_COUNT] = {
 #endif
 #if CONFIG_FM_RADIO
 	[SCR_FMR] = &ui_fmr_screen, [SCR_FMR_MEMS] = &ui_fmr_mems_screen,
+	[SCR_FMR_MEM] = &ui_fmr_mem_screen,
 #endif
 #if CONFIG_SSTV
 	[SCR_SSTV] = &ui_sstv_screen,
