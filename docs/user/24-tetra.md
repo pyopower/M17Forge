@@ -94,6 +94,8 @@ A frequency you type or recall is kept: it doesn't search by itself until a cell
 
 ## Direct mode
 
+Not every radio has it: some RF chips can receive networks only, and there **OK > Mode** says "Not on this radio".
+
 **OK > Mode** changes between network and direct. **Scan** goes round the direct mode memories or the band and stays on a
 call until 4 seconds after it. Up or Down goes on.
 

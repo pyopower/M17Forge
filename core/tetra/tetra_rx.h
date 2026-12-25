@@ -5,6 +5,7 @@
 #define TETRA_RX_H
 
 #include "tetra_fm.h"
+#include "tetra_iq.h"
 #include "tetra_dl.h"
 #include "tetra_dmo.h"
 #include "tetra_follow.h"
@@ -92,7 +93,10 @@ typedef struct {
 	bool direct;
 	union {				// one mode at a time
 		struct {
-			tetra_fm_t fm;
+			union {		// the discriminator's, or with raw the branch's
+				tetra_fm_t fm;
+				tetra_iq_t iq;
+			};
 			tetra_dl_t dl;
 		};
 		struct {
@@ -106,6 +110,7 @@ typedef struct {
 	};
 	uint32_t rate_hz;		// the tap, to change the mode
 	const int16_t *eq;
+	const hal_baseband_raw_t *raw;
 	uint16_t counts_per_khz;
 	uint16_t skip;			// samples still to drop after a retune
 	uint8_t eq_n;
@@ -141,6 +146,10 @@ typedef struct {
 // The tap (tetra_fm_open) and the board's tuning; then tetra_rx_start on a frequency
 bool tetra_rx_open(tetra_rx_t *m, uint32_t rate_hz, uint16_t counts_per_khz, const int16_t *eq, uint8_t eq_n,
 		   void (*tune)(void *ctx, uint32_t hz), void *ctx);
+// After tetra_rx_open: the samples are one branch of the signal, not the discriminator. No direct mode then
+bool tetra_rx_raw(tetra_rx_t *m, const hal_baseband_raw_t *raw);
+bool tetra_rx_locked(const tetra_rx_t *m);	// a network's symbols; never in direct mode
+uint8_t tetra_rx_err_deg(const tetra_rx_t *m);
 // The voice, after tetra_rx_open: false without good codebooks, then calls are only shown. on_pcm is called from
 // tetra_rx_samples
 bool tetra_rx_voice(tetra_rx_t *m, const tetra_tables_t *t, tetra_pcm_fn on_pcm, void *ctx);

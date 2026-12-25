@@ -366,12 +366,50 @@ static void dmr_tx_end(void);
 
 // burst_off() puts the FD6818 back on the RX frequency: the slots between our bursts hear a repeater's outbound
 #if CONFIG_AIR
+static volatile bool raw_want, raw_rx;	// the wide tap takes set-up B's raw output (wide_raw); it has it
 #if CONFIG_TETRA
 // The wide copy (modem-hrc7000.md 10.5): its inverse to 9 kHz, fitted on two TETRA carriers' own symbols. Upside down
 static const int16_t wide_eq[16] = {
 	691, -2510, 4512, -4832, 2921, 3821, -13069, 17,
 	3362, -3634, 3119, -1440, 297, 285, -305, 128 };
-#define WIDE	.rx_wide_counts_per_khz = 1200, .rx_wide_eq = wide_eq, .rx_wide_eq_n = 16,
+// Set-up B's discriminator folds TETRA's largest phase steps; its raw output (hardware-dm32.md 8.10) gives one mixer
+// branch, tuned RAW_B_OFF_HZ below the carrier. The pulse: fitted on one carrier's symbols, from one radio
+#define RAW_B_OFF_HZ	3370
+static const int16_t raw_pulse_b[HAL_RAW_PULSE_N][2] = {
+	{ 40, 15 }, { 31, 20 }, { 22, 25 }, { 13, 30 }, { 3, 35 }, { -6, 40 }, { -15, 45 }, { -24, 50 },
+	{ -33, 55 }, { -28, 59 }, { -23, 63 }, { -19, 67 }, { -14, 71 }, { -9, 74 }, { -4, 78 }, { 0, 82 },
+	{ 5, 86 }, { 6, 74 }, { 6, 61 }, { 7, 49 }, { 7, 37 }, { 8, 25 }, { 9, 12 }, { 9, 0 },
+	{ 10, -12 }, { 6, -25 }, { 3, -39 }, { -1, -52 }, { -5, -66 }, { -8, -79 }, { -12, -92 }, { -15, -106 },
+	{ -19, -119 }, { -57, -141 }, { -95, -163 }, { -133, -186 }, { -171, -208 }, { -209, -230 }, { -247, -252 }, { -284, -274 },
+	{ -322, -296 }, { -322, -292 }, { -322, -288 }, { -322, -283 }, { -322, -279 }, { -322, -275 }, { -322, -270 }, { -321, -266 },
+	{ -321, -262 }, { -320, -226 }, { -320, -191 }, { -319, -156 }, { -318, -120 }, { -317, -85 }, { -316, -49 }, { -316, -14 },
+	{ -315, 21 }, { -248, 77 }, { -181, 133 }, { -114, 189 }, { -47, 244 }, { 19, 300 }, { 86, 356 }, { 153, 411 },
+	{ 220, 467 }, { 347, 510 }, { 475, 554 }, { 603, 597 }, { 730, 640 }, { 858, 683 }, { 985, 727 }, { 1113, 770 },
+	{ 1240, 813 }, { 1402, 832 }, { 1563, 851 }, { 1724, 869 }, { 1885, 888 }, { 2046, 907 }, { 2207, 926 }, { 2368, 945 },
+	{ 2529, 963 }, { 2639, 921 }, { 2750, 878 }, { 2860, 835 }, { 2970, 792 }, { 3080, 749 }, { 3190, 706 }, { 3300, 663 },
+	{ 3411, 620 }, { 3479, 545 }, { 3547, 469 }, { 3615, 394 }, { 3683, 318 }, { 3751, 242 }, { 3819, 167 }, { 3888, 91 },
+	{ 3956, 16 }, { 3892, -53 }, { 3828, -121 }, { 3765, -189 }, { 3701, -257 }, { 3637, -325 }, { 3573, -393 }, { 3510, -461 },
+	{ 3446, -529 }, { 3331, -587 }, { 3216, -646 }, { 3101, -704 }, { 2986, -762 }, { 2871, -821 }, { 2756, -879 }, { 2641, -937 },
+	{ 2526, -995 }, { 2371, -980 }, { 2216, -964 }, { 2061, -948 }, { 1907, -933 }, { 1752, -917 }, { 1597, -901 }, { 1442, -885 },
+	{ 1287, -870 }, { 1154, -831 }, { 1022, -792 }, { 889, -753 }, { 757, -715 }, { 624, -676 }, { 492, -637 }, { 359, -598 },
+	{ 226, -560 }, { 153, -504 }, { 79, -449 }, { 6, -394 }, { -68, -338 }, { -142, -283 }, { -215, -228 }, { -289, -172 },
+	{ -363, -117 }, { -367, -88 }, { -372, -60 }, { -376, -31 }, { -381, -3 }, { -385, 26 }, { -390, 54 }, { -394, 83 },
+	{ -399, 111 }, { -386, 128 }, { -373, 146 }, { -360, 163 }, { -347, 180 }, { -334, 198 }, { -321, 215 }, { -308, 233 },
+	{ -295, 250 }, { -259, 228 }, { -223, 207 }, { -187, 185 }, { -150, 163 }, { -114, 142 }, { -78, 120 }, { -42, 99 },
+	{ -5, 77 }, { -5, 66 }, { -4, 54 }, { -3, 43 }, { -3, 32 }, { -2, 20 }, { -1, 9 }, { -1, -2 },
+	{ 0, -14 }, { 5, -34 }, { 10, -54 }, { 15, -74 }, { 20, -93 }, { 25, -113 }, { 30, -133 }, { 35, -153 },
+	{ 40, -173 }, { 33, -161 }, { 25, -149 }, { 17, -137 }, { 10, -124 }, { 2, -112 }, { -6, -100 }, { -13, -88 },
+	{ -21, -75 }, { -27, -71 }, { -34, -66 }, { -40, -62 }, { -47, -57 }, { -53, -53 }, { -60, -48 }, { -66, -44 },
+	{ -73, -39 },
+};
+static const hal_baseband_raw_t raw_b = { .off_hz = RAW_B_OFF_HZ, .pulse = raw_pulse_b };
+
+static const hal_baseband_raw_t *wide_raw(bool on)
+{
+	raw_want = on && rf_b;
+	return raw_want ? &raw_b : NULL;
+}
+#define WIDE	.rx_wide_counts_per_khz = 1200, .rx_wide_eq = wide_eq, .rx_wide_eq_n = 16, .rx_wide_raw = wide_raw,
 #else
 #define WIDE
 #endif
@@ -390,15 +428,44 @@ static uint16_t dmr_bw(void)
 	return wide_rx ? (uint16_t)(fd.variant->bw_dmr | FD6818_BW_WIDEST) : fd.variant->bw_dmr;
 }
 
+// Where the synthesizer goes to receive hz in DMR: below it for set-up B's raw output, which AFC would pull onto it
+static uint32_t dmr_rx_hz(uint32_t hz)
+{
+#if CONFIG_TETRA
+	return synth_hz(raw_rx ? hz - RAW_B_OFF_HZ : hz);
+#else
+	return synth_hz(hz);
+#endif
+}
+
+#if CONFIG_TETRA
+// Set-up B's raw output, and its DMR words back after it (fd6818_setup_b.c dmr_table_6943)
+static void air_raw(bool on)
+{
+	uint16_t afc = (uint16_t)(fd6818_read(&fd, FD6818_REG_AFC) & ~FD6818_AFC_OFF);
+
+	raw_rx = on;
+	fd6818_write(&fd, FD6818_REG_AFC, on ? afc | FD6818_AFC_OFF : afc);
+	fd6818_write(&fd, FD6818_REG_VOLUME, on ? FD6818_48_RAW_B : FD6818_48_DMR_B);
+	fd6818_set_freq(&fd, dmr_rx_hz(rx_hz));
+	fd6818_set_state(&fd, FD6818_STATE_RX);
+}
+#endif
+
 static void air_wide(bool on)
 {
 	wide_rx = on;
 	fd6818_set_bandwidth(&fd, dmr_bw());
 	// Back to the DMR table's word, which set-up B has another of (hardware-dm32.md 8.10)
-	fd6818_write(&fd, FD6818_REG_AF, on ? FD6818_AF_WIDE : rf_b ? FD6818_AF_DMR_B : FD6818_AF_FM);
+	fd6818_write(&fd, FD6818_REG_AF, on ? (raw_want ? FD6818_AF_RAW_B : FD6818_AF_WIDE) : rf_b ? FD6818_AF_DMR_B : FD6818_AF_FM);
+#if CONFIG_TETRA
+	if (raw_want || raw_rx)
+		air_raw(on);
+#endif
 }
 #else
 static uint16_t dmr_bw(void) { return fd.variant->bw_dmr; }
+static uint32_t dmr_rx_hz(uint32_t hz) { return synth_hz(hz); }
 #endif
 
 static const hrc_dmr_board_t dmr_board = { .burst = &rf_board, .tx_end = dmr_tx_end, .listen_split = true,
@@ -544,7 +611,7 @@ static bool rx_tune(uint32_t hz, radio_bw_t bw, const subtone_t *tone, bool am, 
 	if (back) {
 		// receiving already
 	} else if (mode == RADIO_MODE_DMR) {
-		fd6818_set_freq(&fd, synth_hz(hz));
+		fd6818_set_freq(&fd, dmr_rx_hz(hz));
 		fd6818_set_bandwidth(&fd, dmr_bw());
 		fd6818_set_state(&fd, FD6818_STATE_RX);
 	} else {

@@ -628,7 +628,8 @@ static void groups_select(uint16_t i, bool hold)
 	if (!ui_svc_tetra_view(&v))
 		return;
 	if (i == G_MODE) {
-		ui_svc_tetra_direct(!v.direct);
+		if (!ui_svc_tetra_direct(!v.direct))
+			ui_toast(TR(TETRA_WHY_NO_RECEIVER, "Not on this radio"));
 	} else if (i == G_SEARCH) {
 		ui_push(SCR_TETRA_SEARCH, 0);
 		return;

@@ -12,6 +12,30 @@
 #define STALE_MS	40u		// from a retune to the first samples of the new carrier
 #define SHOWN_MS	2000u		// a network, or signaling encrypted whole, shows this long after it was last heard
 
+// --- The symbols: from the discriminator, or from one branch of the signal ---
+
+static bool sym_open(tetra_rx_t *m)
+{
+	if (m->raw)
+		return tetra_iq_open(&m->iq, m->rate_hz, m->raw);
+	return tetra_fm_open(&m->fm, m->rate_hz, m->counts_per_khz, m->eq, m->eq_n);
+}
+
+static int16_t sym_off_hz(const tetra_rx_t *m)
+{
+	return m->raw ? tetra_iq_off_hz(&m->iq) : tetra_fm_off_hz(&m->fm);
+}
+
+bool tetra_rx_locked(const tetra_rx_t *m)
+{
+	return !m->direct && (m->raw ? m->iq.locked : m->fm.locked);
+}
+
+uint8_t tetra_rx_err_deg(const tetra_rx_t *m)
+{
+	return m->raw ? tetra_iq_err_deg(&m->iq) : tetra_fm_err_deg(&m->fm);
+}
+
 static tetra_heard_t *entry(tetra_rx_t *m, uint32_t ssi)
 {
 	tetra_heard_t *old = NULL;
@@ -77,8 +101,8 @@ static void note(tetra_rx_t *m, char c, const uint8_t *slot, const uint8_t *sure
 		return;
 	e = &m->ev[m->ev_n++ % TETRA_EV];
 	*e = (tetra_ev_t){ .ms = m->now, .c = c, .weak = (uint8_t)(weak > 255u ? 255u : weak), .slip = m->dl.slip,
-			   .train = (uint8_t)(m->dl.train_err | (m->dl.guess ? 0x80u : 0u)), .deg = tetra_fm_err_deg(&m->fm),
-			   .quality = m->quality, .cost = sure ? m->cost : 0xFFFFu, .off_hz = tetra_fm_off_hz(&m->fm), .rssi = m->rssi };
+			   .train = (uint8_t)(m->dl.train_err | (m->dl.guess ? 0x80u : 0u)), .deg = tetra_rx_err_deg(m),
+			   .quality = m->quality, .cost = sure ? m->cost : 0xFFFFu, .off_hz = sym_off_hz(m), .rssi = m->rssi };
 	if (slot)
 		tetra_speech_errors(slot, sure, e->seg, &e->sure_wrong);
 }
@@ -209,12 +233,18 @@ bool tetra_rx_open(tetra_rx_t *m, uint32_t rate_hz, uint16_t counts_per_khz, con
 	m->counts_per_khz = counts_per_khz;
 	m->eq = eq;
 	m->eq_n = eq_n;
-	if (!tetra_fm_open(&m->fm, rate_hz, counts_per_khz, eq, eq_n))
+	if (!sym_open(m))
 		return false;
 	tetra_dl_init(&m->dl, on_res, m);
 	m->dl.key = &m->key;
 	tetra_follow_init(&m->follow, &m->dl, tune, ctx);
 	return true;
+}
+
+bool tetra_rx_raw(tetra_rx_t *m, const hal_baseband_raw_t *raw)
+{
+	m->raw = raw;
+	return !m->direct && sym_open(m);
 }
 
 void tetra_rx_key(tetra_rx_t *m, tetra_tea_t alg, const uint8_t *ck)
@@ -241,7 +271,7 @@ void tetra_rx_start(tetra_rx_t *m, uint32_t hz, uint32_t now_ms)
 	start(m, now_ms);
 	if (m->direct) {
 		m->direct = false;
-		tetra_fm_open(&m->fm, m->rate_hz, m->counts_per_khz, m->eq, m->eq_n);	// it took them before
+		(void)sym_open(m);		// it took them before
 		tetra_dl_init(&m->dl, on_res, m);
 		m->dl.key = &m->key;
 		if (m->on_pcm)
@@ -252,7 +282,7 @@ void tetra_rx_start(tetra_rx_t *m, uint32_t hz, uint32_t now_ms)
 
 bool tetra_rx_start_direct(tetra_rx_t *m, uint32_t hz, uint32_t now_ms)
 {
-	if (m->rate_hz > TETRA_BURST_RATE_MAX)
+	if (m->rate_hz > TETRA_BURST_RATE_MAX || m->raw)
 		return false;
 	start(m, now_ms);
 	tetra_follow_stop(&m->follow);
@@ -294,7 +324,7 @@ void tetra_rx_samples(tetra_rx_t *m, const int16_t *x, uint16_t n)
 	while (n) {
 		uint16_t k = n < 64 ? n : 64, s;
 
-		s = tetra_fm_rx(&m->fm, x, k, d);	// at 24 kHz and up, fewer symbols than samples
+		s = m->raw ? tetra_iq_rx(&m->iq, x, k, d) : tetra_fm_rx(&m->fm, x, k, d);	// at 24 kHz and up, fewer symbols than samples
 		for (uint16_t i = 0; i < s; i++)
 			tetra_dl_rx(&m->dl, d[i]);
 		x += k;
@@ -455,7 +485,7 @@ static void view_network(const tetra_rx_t *m, tetra_view_t *v)
 		v->hz = f->cell_hz;
 	}
 	v->main_hz = d->main_hz;
-	v->off_hz = tetra_fm_off_hz(&m->fm);
+	v->off_hz = sym_off_hz(m);
 	for (unsigned i = 0; i < TETRA_CALLS_MAX; i++) {
 		const tetra_call_t *c = &f->call[i];
 

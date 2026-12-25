@@ -130,6 +130,10 @@ typedef struct {
 #define FD6818_AF_FM		0x0140u
 #define FD6818_AF_WIDE		0x6140u	// FM with bits 14:13 set, for the wide tap (modem-hrc7000.md 10.5)
 #define FD6818_AF_DMR_B		0x6943u	// DMR on fd6818_variant_b_dmr6943
+// fd6818_variant_b_dmr6943 in DMR: the zero-IF signal before the discriminator, one mixer branch (hardware-dm32.md 8.10)
+#define FD6818_AF_RAW_B		0x6440u
+#define FD6818_48_RAW_B		0xB0FFu	// 0x48 with it, and in DMR
+#define FD6818_48_DMR_B		0xB2FFu
 #define FD6818_AF_AM		0x6740u
 // The rest of the radio's own AM set-up (hardware-dm32.md 8.7): 0x13 at full gain (the top of the gain loop's table)
 // and 0x4A

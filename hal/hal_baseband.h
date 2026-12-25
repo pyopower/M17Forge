@@ -12,6 +12,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include "hal_traits.h"
+#include "hal_raw.h"
 
 typedef void (*hal_baseband_wide_fn_t)(const int16_t *s, uint16_t n, bool gap, void *ctx);
 
@@ -52,6 +53,9 @@ typedef struct {
 	// discriminator upside down. NULL: flat
 	const int16_t *rx_wide_eq;
 	uint8_t rx_wide_eq_n;
+	// Optional, for a radio whose discriminator can't carry pi/4-DQPSK: true asks for one branch of the signal (above)
+	// from the next rx_wide_start on, false for the discriminator again. NULL, or returning NULL: always the discriminator
+	const hal_baseband_raw_t *(*rx_wide_raw)(bool on);
 	// Transmit: samples to the modulator, signed 16 bit, positive = above the carrier. The soft modem runs them
 	// through tx_eq first, so the band and scale below are what the path gives with it
 	uint32_t tx_rate_hz;

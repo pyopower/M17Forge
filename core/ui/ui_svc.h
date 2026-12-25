@@ -274,7 +274,7 @@ bool ui_svc_tetra_mark(uint32_t ssi, bool on);
 void ui_svc_tetra_forget(uint32_t ssi);	// out of the list
 void ui_svc_tetra_filter(bool on);
 void ui_svc_tetra_private(bool on);	// private calls too
-void ui_svc_tetra_direct(bool on);	// direct mode, or the network
+bool ui_svc_tetra_direct(bool on);	// direct mode, or the network; false: this radio has no direct mode
 void ui_svc_tetra_tune(uint32_t hz);	// in the mode it is in
 // Searches (tetra_scan.h). Network: until a cell answers. Direct mode: the n channels, or the band with n 0; false when
 // it can't. Stop leaves the receiver where it is

@@ -1211,6 +1211,18 @@ and 0x0C read back by hand, and air band AM.
 | 0x0C bit 9 on set-up B | set | set |
 | 0x3D | reads 0x2AAB | reads 0 (user) |
 
+**TETRA on set-up B.** Measured on one user's radio, on a network's control carrier at -62 dBm, through the wide tap
+([modem-hrc7000.md](modem-hrc7000.md) 10.5):
+
+| 0x47 | What the tap gives |
+|---|---|
+| 0x6943, 0x6140 | The discriminator. 0x6140 is 34 dB down from 4 kHz up; 0x2B = 0xFF00 takes that filter out. With either, steps of three eighths of a turn fold: 30 % of TETRA's symbols wrong, no block right |
+| 0x6440, 0x6540 | The zero-IF signal before the discriminator, one mixer branch, to 12 kHz, about 26 dB over its noise |
+
+TETRA takes 0x6440 with 0x48 = 0xB0FF and the AFC off (0x73 bit 4, or it pulls the tuning onto the carrier), tuned 3370 Hz
+below the carrier ([tetra.md](tetra.md#one-branch-of-the-signal)). The words of DMR go back after it. That radio's carrier
+came out 50 Hz low. The recordings of it decode on a computer; the firmware's receiver is untested on such a radio.
+
 The data flash can't tell the sections apart: a Puya part (JEDEC 852018) is fitted with both. One radio has a Boya part
 (JEDEC 684018; section 10), which works like the others.
 

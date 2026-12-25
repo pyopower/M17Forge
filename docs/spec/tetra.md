@@ -12,6 +12,7 @@ positions are not read.
 | File | Does | State (Arm) |
 |---|---|---|
 | `core/tetra/tetra_fm.c` | Symbols from an FM discriminator | 212 B |
+| `core/tetra/tetra_iq.c` | Symbols from one mixer branch, where the discriminator can't give them ([One branch](#one-branch-of-the-signal)) | about 2.4 KB, 1.8 KB of it tables |
 | `core/tetra/tetra_dl.c` | Trunked downlink: bursts, cell, time, clear signaling | 1104 B |
 | `core/tetra/tetra_burst.c` | Direct mode: single bursts from the discriminator | 1148 B |
 | `core/tetra/tetra_dmo.c` | Direct mode: channel, calls, clear signaling | 1208 B |
@@ -49,7 +50,7 @@ secrets as every traffic key is (channel-modes.md 8).
 | Addresses | An encrypted PDU's SSI is its ESI: TA61 with the same key gives it back, for the group filter and the screen |
 | Speech | Encrypted before the channel coding: the two frames take KSS 0 to 273, B1 of the first first; the second alone takes 216 to 352 when the first half slot is stolen. A call's traffic is encrypted when the PDU that gave its usage marker was |
 | The wrong key | Seen in what it decrypts: an MLE protocol discriminator or a CMCE PDU there isn't. After about 20 such PDUs the key is taken as not the cell's (the view's `key_bad`), and the receiver goes on as without one until what it decrypts makes sense again for a while |
-| Cost | About 1000 rounds of the cipher for a whole timeslot, 650 for speech |
+| Cost | 53 % of a 168 MHz CK803S, measured, `-O2`. Work every state shares is done once a sample, and the symbol instant is steered every 4th symbol once locked. The carrier's and the pulse's tables are in the borrowed RAM: from flash they push the code out of its cache (90 %), as `-O3` does (230 %) |
 
 Checked on a computer (tetraTest, tetraVoiceTest, tetraTeaTest): the ciphers and TA61 as TETRA_crypto's on 20 000
 keys and its vectors; a made-up encrypted cell with each of the three ciphers, its signaling, fragments, addresses
@@ -72,6 +73,29 @@ Direct mode takes 24 to 36 kHz (its ring of samples holds no more).
 Measured on a recorded cell turned into discriminator samples on a computer. The scale has to be known because the
 phase is kept modulo one turn: where the envelope passes next to zero, a discriminator counts a whole turn too many
 (7 % of the symbols in the recording), and only a known scale makes that vanish.
+
+## One branch of the signal
+
+An RF chip's discriminator can fold the largest phase steps, and then no equalizer brings the symbols back. If the chip
+gives the zero-IF signal before the discriminator on the same output, one mixer branch (I or Q) of it is enough
+(`hal_baseband_t.rx_wide_raw`).
+
+| | |
+|---|---|
+| Tuning | `off_hz` below the carrier, at 32 kHz about 3400 Hz. The branch alone can't tell above the carrier from below, so what is within 12 kHz less that offset of it folds onto itself: 2250 Hz is worse, 1125 Hz doesn't work |
+| The path | `pulse`: one symbol as the chip gives it, fitted on a real carrier, complex (its filter isn't the same on both sides) |
+| Detector | Viterbi with 8 states, the last symbol's phase and half of the one before; the pulse's next symbol from each state's path, its two oldest from the best path. The best path steers the carrier's phase and offset and the symbol instant, on the samples of two symbols ago |
+| Search | 8 instants and 8 phases, first at the offset known, then at 7 offsets 150 Hz apart; a likely one is tried twice as long before it is taken |
+| `TETRA_SURE` | Along the best path, two symbols late: how far apart it and the next best path into the same state were, for the steps they differ in |
+| Cost | `make` builds it `-O3`. Work every state shares is done once a sample, and the symbol instant is steered every 4th symbol once locked |
+
+Symbols wrong, on a computer with a measured pulse, the signal's noise in 16 kHz:
+
+| Signal to noise | 26 dB | 20 dB | 16 dB | 13 dB |
+|---|---|---|---|---|
+| Wrong | 0.3 % | 1.3 % | 4 % | 10 % |
+
+Nearly all of them come out as unsure ones. Direct mode is not there yet with it: the mode row says "Not on this radio".
 
 ## On the wide tap
 

@@ -7,6 +7,7 @@
 #include "tetra/tetra_code.h"
 #include "tetra/tetra_dl.h"
 #include "tetra/tetra_fm.h"
+#include "tetra/tetra_iq.h"
 #include "tetra/tetra_tea.h"
 #include "tetraSignal.h"
 
@@ -175,19 +176,26 @@ static void on_res(void *ctx, const tetra_res_t *r)
 	}
 }
 
-static void receive(double counts, double off_hz, double noise, bool good)
+// raw: one mixer branch 3370 Hz beside the carrier, noise its signal to noise ratio in dB and counts the clock's ppm
+static void receive_from(bool raw, double counts, double off_hz, double noise, bool good)
 {
+	static int16_t pulse[HAL_RAW_PULSE_N][2];
+	static const hal_baseband_raw_t desc = { .off_hz = 3370, .pulse = pulse };
+	static tetra_iq_t iq;
 	static int16_t pcm[BURSTS * 510];
 	static tetra_fm_t fm;
 	static tetra_dl_t dl;
 	uint8_t d[64];
-	unsigned n = modulate(tx, ntx, NULL, NULL, 0, pcm, counts, off_hz, noise);
+	unsigned n = raw ? modulate_raw(tx, ntx, pcm, 3370 + off_hz, noise, counts) :
+			   modulate(tx, ntx, NULL, NULL, 0, pcm, counts, off_hz, noise);
 
 	memset(&seen, 0, sizeof seen);
 	CHECK(tetra_fm_open(&fm, 32000, 500, NULL, 0), "open");
+	raw_pulse(pulse, HAL_RAW_PULSE_N);
+	CHECK(tetra_iq_open(&iq, 32000, &desc), "open raw");
 	tetra_dl_init(&dl, on_res, NULL);
 	for (unsigned i = 0; i + 64 <= n; i += 64) {
-		unsigned k = tetra_fm_rx(&fm, pcm + i, 64, d);
+		unsigned k = raw ? tetra_iq_rx(&iq, pcm + i, 64, d) : tetra_fm_rx(&fm, pcm + i, 64, d);
 
 		for (unsigned j = 0; j < k; j++)
 			tetra_dl_rx(&dl, d[j]);
@@ -198,14 +206,21 @@ static void receive(double counts, double off_hz, double noise, bool good)
 	}
 	CHECK(dl.valid && dl.mcc == MCC && dl.mnc == MNC && dl.cc == CC, "cell %u/%u/%u", dl.mcc, dl.mnc, dl.cc);
 	CHECK(dl.sysinfo && dl.main_hz == 490537500u && dl.la == 4242, "sysinfo %u Hz LA %u", dl.main_hz, dl.la);
-	CHECK(dl.bursts > BURSTS - 12 && dl.crc_bad == 0 && dl.crc_good > 250, "%u bursts, crc %u good %u bad", dl.bursts,
+	CHECK(dl.bursts > BURSTS - (raw ? 40 : 12) && dl.crc_bad == 0 && dl.crc_good > (raw ? 220 : 250), "%u bursts, crc %u good %u bad", dl.bursts,
 	      dl.crc_good, dl.crc_bad);
 	CHECK(dl.time_ok && dl.slot[0] == 2 && dl.slot[1] == MARKER && dl.slot[2] == 2 && dl.slot[3] == 1,
 	      "timeslots %u %u %u %u", dl.slot[0], dl.slot[1], dl.slot[2], dl.slot[3]);
 	CHECK(dl.traffic > 50, "%u traffic slots", dl.traffic);
 	CHECK(seen.clear > 70 && seen.encr > 10 && seen.bad == 0, "resources: %u clear, %u encrypted, %u wrong", seen.clear,
 	      seen.encr, seen.bad);
-	CHECK(abs(tetra_fm_off_hz(&fm) - (int)off_hz) < 150, "offset %d for %.0f Hz", tetra_fm_off_hz(&fm), off_hz);
+	int got = raw ? tetra_iq_off_hz(&iq) : tetra_fm_off_hz(&fm);
+
+	CHECK(abs(got - (int)off_hz) < 150, "offset %d for %.0f Hz", got, off_hz);
+}
+
+static void receive(double counts, double off_hz, double noise, bool good)
+{
+	receive_from(false, counts, off_hz, noise, good);
 }
 
 static void testNoiseBlocks(void)
@@ -705,6 +720,11 @@ int main(void)
 	receive(460, 0, 0, true);	// the scale 8 % low, and high
 	receive(540, 0, 0, true);
 	receive(500, 0, 60, false);	// mostly noise: nothing made up
+	receive_from(true, 0, -50, 40, true);	// one branch of the signal
+	receive_from(true, 5, 150, 26, true);
+	receive_from(true, -5, -250, 26, true);
+	receive_from(true, 2, 0, 20, true);
+	receive_from(true, 0, 0, -20, false);
 	testNoiseBlocks();
 	testLookalikes();
 	testSure();

@@ -491,6 +491,7 @@ static void own_back(void)
 bool radio_tetra_begin(void)
 {
 	const hal_baseband_t *bb = board.baseband;
+	const hal_baseband_raw_t *raw;
 	size_t len = 0;
 	mem_t *m;
 
@@ -513,6 +514,12 @@ bool radio_tetra_begin(void)
 	if (!tetra_rx_open(&m->rx, bb->rx_wide_rate_hz, bb->rx_wide_counts_per_khz, bb->rx_wide_eq, bb->rx_wide_eq_n,
 			   on_tune, NULL))
 		goto fail;
+	raw = bb->rx_wide_raw != NULL ? bb->rx_wide_raw(true) : NULL;
+	if (raw != NULL) {
+		keep.direct = false;		// no direct mode with it
+		if (!tetra_rx_raw(&m->rx, raw))
+			goto fail;
+	}
 	for (unsigned i = 0; i < keep.n; i++)
 		(void)tetra_rx_mark(&m->rx, keep.mark[i], true);
 	for (unsigned i = 0; i < keep.heard_n && keep.n + i < TETRA_HEARD_MAX; i++)
@@ -546,6 +553,8 @@ bool radio_tetra_begin(void)
 	}
 	return true;
 fail:
+	if (bb != NULL && bb->rx_wide_raw != NULL)
+		(void)bb->rx_wide_raw(false);
 	st.begin_fails++;
 	return false;
 }
@@ -561,6 +570,8 @@ void radio_tetra_end(void)
 		streaming = false;
 	}
 	board.baseband->rx_stop();
+	if (board.baseband->rx_wide_raw != NULL)
+		(void)board.baseband->rx_wide_raw(false);
 	stop = true;
 	xTaskNotifyGive(task);
 	while (!stopped)			// its stack and state are in the borrowed memory: never given back under it
@@ -647,8 +658,8 @@ void radio_tetra_stats(radio_tetra_stats_t *out)
 	if (mem != NULL && !mem->rx.direct) {
 		out->crc_good = mem->rx.dl.crc_good;
 		out->crc_bad = mem->rx.dl.crc_bad;
-		out->err_deg = tetra_fm_err_deg(&mem->rx.fm);
-		out->locked = mem->rx.fm.locked;
+		out->err_deg = tetra_rx_err_deg(&mem->rx);
+		out->locked = tetra_rx_locked(&mem->rx);
 	}
 }
 
@@ -907,16 +918,30 @@ void ui_svc_tetra_private(bool on)
 	}
 }
 
-void ui_svc_tetra_direct(bool on)
+// Direct mode's bursts are only read from a discriminator
+static bool direct_ok(void)
+{
+	const hal_baseband_t *bb = board.baseband;
+
+	return bb == NULL || bb->rx_wide_raw == NULL || mem == NULL || mem->rx.raw == NULL;
+}
+
+bool ui_svc_tetra_direct(bool on)
 {
 	tetra_rx_t *rx = take();
 
+	if (on && !direct_ok()) {
+		if (rx != NULL)
+			xSemaphoreGive(lock);
+		return false;
+	}
 	keep.direct = on;
 	unsaved = true;
 	if (rx != NULL) {
 		start_mode(rx);
 		xSemaphoreGive(lock);
 	}
+	return true;
 }
 
 void ui_svc_tetra_tune(uint32_t hz)
@@ -1070,7 +1095,7 @@ void ui_svc_tetra_recall(const tetra_mem_t *m)
 {
 	tetra_rx_t *rx = take();
 
-	keep.direct = m->direct;
+	keep.direct = m->direct && direct_ok();
 	keep.hz[m->direct] = m->hz;
 	keep.individual = m->private_calls;
 	keep.n = m->n;

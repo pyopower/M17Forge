@@ -142,4 +142,33 @@ static unsigned modulate(const uint8_t *tx, unsigned nbits, const float *amp, co
 	return no;
 }
 
+// One mixer branch (I) of the same signal at 32 kHz, the carrier at off_hz, noise snr_db below it in 16 kHz, a clock ppm off
+static inline unsigned modulate_raw(const uint8_t *tx, unsigned nbits, int16_t *out, double off_hz, double snr_db, double ppm)
+{
+	static const double step[4] = { M_PI / 4, 3 * M_PI / 4, -M_PI / 4, -3 * M_PI / 4 };
+	unsigned nsym = nbits / 2, no = 0;
+	double *ph = calloc(nsym, sizeof *ph), noise = sqrt(0.5) * pow(10, -snr_db / 20), t;
+
+	for (unsigned i = 0; i < nsym; i++)
+		ph[i] = (i ? ph[i - 1] : 1) + step[tx[2 * i] * 2 + tx[2 * i + 1]];
+	while ((t = 0.3 + no * 18000.0 / 32000.0 * (1 + ppm * 1e-6)) < nsym) {
+		double y = noise * gauss();
+
+		for (int k = (int)t - SPAN; k <= (int)t + SPAN; k++)
+			if (k >= 0 && k < (int)nsym)
+				y += rrc(t - k) * cos(ph[k] + 2 * M_PI * off_hz * t / 18000);
+		out[no++] = (int16_t)lrint(y * 3000 + 40);	// not quite centered
+	}
+	free(ph);
+	return no;
+}
+
+static inline void raw_pulse(int16_t p[][2], unsigned n)	// the ideal pulse, 1 high, 3 symbols each side
+{
+	for (unsigned i = 0; i < n; i++) {
+		p[i][0] = (int16_t)lrint(4096 * rrc(((int)i - (int)(n / 2)) * 6.0 / (n - 1)) / rrc(0));
+		p[i][1] = 0;
+	}
+}
+
 #endif
