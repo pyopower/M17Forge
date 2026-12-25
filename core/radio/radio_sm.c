@@ -8759,7 +8759,7 @@ static void tetra_request(radio_sm_t *sm, int32_t arg, uint32_t now_ms)
 		}
 	}
 	hz = radio_tetra_hz();
-	if (radio_tetra_running() && board_in_band(hz, false))
+	if (radio_tetra_running() && board_tetra_in_band(hz))
 		board.radio->rx(hz, RADIO_BW_12K5, &none);
 }
 #endif

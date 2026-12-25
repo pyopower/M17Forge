@@ -218,6 +218,26 @@ static inline bool board_in_band(uint32_t hz, bool need_tx)
 	return false;
 }
 
+// TETRA's networks and direct mode at 380-400 MHz are heard with the receive-only extension off too, where the board's
+// table has it: a radio rated from 400 MHz would hide the band most networks are in, and say nothing
+#define BOARD_TETRA_LO_HZ	380000000u
+#define BOARD_TETRA_HI_HZ	400000000u
+
+static inline bool board_tetra_ext(void)
+{
+	for (uint8_t i = 0; i < board.band_count; i++) {
+		if (board.bands[i].lo_hz <= BOARD_TETRA_LO_HZ && board.bands[i].hi_hz >= BOARD_TETRA_HI_HZ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+static inline bool board_tetra_in_band(uint32_t hz)
+{
+	return board_in_band(hz, false) || (hz >= BOARD_TETRA_LO_HZ && hz <= BOARD_TETRA_HI_HZ && board_tetra_ext());
+}
+
 // The board's hardware options: how many (0 on a board without, a constant 0 in a build without: the code that walks
 // them folds away), and option i < board_hwopt_count()
 static inline uint8_t board_hwopt_count(void)

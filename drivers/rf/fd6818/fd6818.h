@@ -129,6 +129,7 @@ typedef struct {
 // write (checked on the radio). FD6818_AF_AM is the radio's own air band word (hardware-dm32.md 8.7)
 #define FD6818_AF_FM		0x0140u
 #define FD6818_AF_WIDE		0x6140u	// FM with bits 14:13 set, for the wide tap (modem-hrc7000.md 10.5)
+#define FD6818_AF_DMR_B		0x6943u	// DMR on fd6818_variant_b_dmr6943
 #define FD6818_AF_AM		0x6740u
 // The rest of the radio's own AM set-up (hardware-dm32.md 8.7): 0x13 at full gain (the top of the gain loop's table)
 // and 0x4A

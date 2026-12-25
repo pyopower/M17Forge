@@ -1057,19 +1057,21 @@ static void entry_range(const char *digits, int len, uint32_t *lo, uint32_t *hi)
 	*hi = *lo + span - unit;
 }
 
-bool ui_freq_entry_digit(char *digits, uint8_t *len, char d)
+// tetra: 380-400 MHz counts where the radio receives it, whatever RX past bands says (board_tetra_ext)
+static bool entry_digit_in(char *digits, uint8_t *len, char d, bool tetra)
 {
-	static char hint[40];
+	static char hint[48];
 	if (*len >= UI_ENTRY_MAX)
 		return false;
 	digits[*len] = d;
 	uint32_t lo, hi;
 	entry_range(digits, *len + 1, &lo, &hi);
-	for (int i = 0; i < board_band_count(); i++) {
-		if (lo <= board.bands[i].hi_hz && hi >= board.bands[i].lo_hz) {
-			digits[++*len] = 0;
-			return true;
-		}
+	bool ok = tetra && lo <= BOARD_TETRA_HI_HZ && hi >= BOARD_TETRA_LO_HZ;
+	for (int i = 0; i < board_band_count() && !ok; i++)
+		ok = lo <= board.bands[i].hi_hz && hi >= board.bands[i].lo_hz;
+	if (ok) {
+		digits[++*len] = 0;
+		return true;
 	}
 	digits[*len] = 0;
 	char bands[32];
@@ -1077,31 +1079,44 @@ bool ui_freq_entry_digit(char *digits, uint8_t *len, char d)
 	sbuf_t b;
 	sb_init(&b, hint, sizeof hint);
 	sb_str(&b, TR(FREQ_TOAST_BANDS, "Bands: "));
+	if (tetra)
+		sb_str(&b, "380-400 ");
 	sb_str(&b, bands);
 	ui_toast(hint);
 	return false;
 }
 
-uint32_t ui_freq_parse(const char *digits, uint8_t len)
+bool ui_freq_entry_digit(char *digits, uint8_t *len, char d) { return entry_digit_in(digits, len, d, false); }
+
+static uint32_t entry_parse(const char *digits, uint8_t len, bool tetra)
 {
 	if (len < UI_ENTRY_MHZ || len > UI_ENTRY_MAX)
 		return 0;
 	uint32_t lo, hi;
 	entry_range(digits, len, &lo, &hi);
-	return board_in_band(lo, false) ? lo : 0;
+	return (tetra ? board_tetra_in_band(lo) : board_in_band(lo, false)) ? lo : 0;
 }
 
-uint32_t ui_freq_entry_hz(const char *digits, uint8_t len)
+uint32_t ui_freq_parse(const char *digits, uint8_t len) { return entry_parse(digits, len, false); }
+
+static uint32_t entry_hz(const char *digits, uint8_t len, bool tetra)
 {
 	if (len < UI_ENTRY_MHZ) {
 		ui_toast(TR(FREQ_TOAST_TYPE_MHZ_DIGITS, "Type at least the MHz digits"));
 		return 0;
 	}
-	uint32_t hz = ui_freq_parse(digits, len);
+	uint32_t hz = entry_parse(digits, len, tetra);
 	if (hz == 0)
 		ui_toast(TR(FREQ_TOAST_NOT_IN_BAND, "Not in a band: type more digits"));
 	return hz;
 }
+
+uint32_t ui_freq_entry_hz(const char *digits, uint8_t len) { return entry_hz(digits, len, false); }
+
+#if CONFIG_TETRA
+bool ui_tetra_entry_digit(char *digits, uint8_t *len, char d) { return entry_digit_in(digits, len, d, board_tetra_ext()); }
+uint32_t ui_tetra_entry_hz(const char *digits, uint8_t len) { return entry_hz(digits, len, true); }
+#endif
 
 static void entry_digit(char d)
 {

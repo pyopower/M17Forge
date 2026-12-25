@@ -3513,9 +3513,9 @@ static const char *ced_problem(void)
 	const channel_t *c = &ced_ch;
 	if (c->name[0] == 0)
 		return TR(TOAST_NAME_FIRST, "Give it a name first");
-	if (!board_in_band(c->rx_hz, false))
+	if (!(CONFIG_TETRA && codeplug_kind_tetra(c->kind) ? board_tetra_in_band(c->rx_hz) : board_in_band(c->rx_hz, false)))
 		return TR(CHAN_WHY_RX_OUTSIDE_BANDS, "RX is outside the radio's bands");
-	if (!c->rx_only && !board_in_band(c->tx_hz, true))
+	if (!c->rx_only && !codeplug_kind_tetra(c->kind) && !board_in_band(c->tx_hz, true))	// TETRA: Save makes it RX only
 		return TR(CHAN_WHY_TX_NOT_ALLOWED, "TX can't transmit there: set RX only");
 	if (CONFIG_DMR && c->mode == RADIO_MODE_DMR && radio_listen_band(c->rx_hz))
 		return TR(CHAN_WHY_RX_ONLY_BAND_SET_FM, "Receive only band: set FM");
@@ -3672,6 +3672,12 @@ static void ced_digit(char d)
 	switch (ced_edit) {
 	case CE_RX:
 	case CE_TX:
+#if CONFIG_TETRA
+		if (codeplug_kind_tetra(ced_ch.kind)) {
+			(void)ui_tetra_entry_digit(ced_digits, &ced_len, d);
+			break;
+		}
+#endif
 		ui_freq_entry_digit(ced_digits, &ced_len, d);
 		break;
 	case CE_ID:
@@ -3769,7 +3775,11 @@ static void ced_commit(void)
 	case CE_TX: {
 		if (ced_len == 0)
 			break;		// nothing typed: unchanged
+#if CONFIG_TETRA
+		uint32_t hz = codeplug_kind_tetra(c->kind) ? ui_tetra_entry_hz(ced_digits, ced_len) : ui_freq_entry_hz(ced_digits, ced_len);
+#else
 		uint32_t hz = ui_freq_entry_hz(ced_digits, ced_len);
+#endif
 		if (hz == 0)
 			return;
 		if (ced_edit == CE_RX) {
