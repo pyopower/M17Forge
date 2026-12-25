@@ -963,7 +963,7 @@ static const uint8_t direct_rows[] = { I_VOICE, I_RELAY, I_NET, I_CARRIER, I_LEV
 __attribute__((weak)) char board_diag_rf(void) { return '?'; }
 #define DIAG_ROWS	(2u + 2u * TETRA_DIAG_AF)
 
-static void diag_item(uint16_t i, ui_item_t *it)
+static __attribute__((noinline)) void diag_item(uint16_t i, ui_item_t *it)
 {
 	static const char hex[] = "0123456789ABCDEF";
 	tetra_diag_t d;
