@@ -99,6 +99,7 @@ static void cw_cancel(radio_sm_t *sm);
 #endif
 #if CONFIG_BCAST_FM
 #include "radio/radio_bcast.h"	// broadcast FM receive (docs/spec/airband-and-broadcast.md 4)
+#include "radio/radio_fmr.h"	// the FM radio (4.6)
 #endif
 #if CONFIG_TETRA
 #include "radio/radio_tetra.h"
@@ -218,6 +219,7 @@ enum { AIR_HEARD_NONE, AIR_HEARD_PENDING, AIR_HEARD_PLAYED, AIR_HEARD_OTHER };
 static const uint32_t vfo_start_hz[] = { 146520000, 145500000, 446000000, 433500000 };
 
 // Used ahead of their definitions by the emergency and trunking code
+static void fmr_off(radio_sm_t *sm, bool retune, uint32_t now_ms);
 static void ptt_down(radio_sm_t *sm, uint32_t now_ms);
 static void ptt_release(radio_sm_t *sm, bool roger, uint32_t now_ms);
 
@@ -996,9 +998,13 @@ static void outputs(radio_sm_t *sm)
 	// A refused PTT silences the station as it closes an FM channel's open squelch (open above), unless a call goes on
 	// playing through it (deny_rx); Monitor still plays it (#1130)
 	bool bcast_play = bcast && !tx && bcast_listening(sm) && (sm->view.state != RS_TX_DENIED || sm->deny_rx);
-	if (sm->bcast_on && sm->bcast_audio_out != (int8_t)((open || bcast_play) && bcast)) {
-		sm->bcast_audio_out = (int8_t)((open || bcast_play) && bcast);
-		board.bcast->audio((open || bcast_play) && bcast);
+	bcast_play = bcast && (open || bcast_play);
+#if CONFIG_FM_RADIO
+	bcast_play = bcast_play && !radio_fmr_seeking();	// quiet between stations
+#endif
+	if (sm->bcast_on && sm->bcast_audio_out != (int8_t)bcast_play) {
+		sm->bcast_audio_out = (int8_t)bcast_play;
+		board.bcast->audio(bcast_play);
 	}
 #endif
 	bool spk = open && !bcast;
@@ -1085,6 +1091,10 @@ static void bcast_power(radio_sm_t *sm, bool on)
 		return;
 	}
 	if (on) {
+		// The step setting tells the region: 200 kHz on the odd tenths is the Americas'
+		if (board.bcast->deemph != NULL) {
+			board.bcast->deemph(sm->set.bcast_step == RADIO_BCAST_STEP_100);
+		}
 		sm->bcast_on = board.bcast->power(true);
 		sm->bcast_audio_out = -1;
 		sm->bcast_volume_out = -1;
@@ -1120,6 +1130,15 @@ static void bcast_status(radio_sm_t *sm, radio_status_t *st)
 	st->noise = radio_bcast_noise(rssi);
 	st->carrier = false;
 	st->tone_ok = true;
+#if CONFIG_FM_RADIO
+	uint32_t khz = got && sm->view.fmr ? radio_fmr_poll(&bs) : 0;
+	if (khz != 0) {
+		sm->view.ch.rx_hz = sm->view.ch.tx_hz = khz * 1000u;
+		(void)board.bcast->tune(khz);
+		radio_fmr_tuned();
+		changed(sm);
+	}
+#endif
 	uint8_t vol = radio_bcast_volume(board.radio->volume != NULL ? sm->volume_sent : -1);
 	if (sm->bcast_on && sm->bcast_volume_out != (int8_t)vol) {
 		sm->bcast_volume_out = (int8_t)vol;
@@ -7849,6 +7868,7 @@ static void ptt_down(radio_sm_t *sm, uint32_t now_ms)
 	if (sm->ptt) {
 		return;
 	}
+	fmr_off(sm, true, now_ms);	// PTT talks on the channel or VFO the FM radio's station replaced
 #if CONFIG_DMR_TRUNK
 	if (sm->t3_fb == 2) {
 		t3_to_fallback(sm, now_ms);	// looking for the TSCC from the fallback channel: PTT talks on the fallback
@@ -9054,6 +9074,9 @@ static void persist(radio_sm_t *sm, uint32_t now_ms)
 	if (sm->hotspot) {
 		return;		// the hotspot's frequencies are the host's, not the radio's
 	}
+	if (sm->view.fmr) {
+		return;		// the FM radio's station isn't the channel: a start is never on it
+	}
 	settings_t *st = settings_begin();
 	bool vfo = sm->view.vfo;
 	uint8_t vfo_index = sm->vfo_idx;
@@ -9397,6 +9420,7 @@ static void reload(radio_sm_t *sm, uint32_t now_ms)
 {
 	settings_t *st = &st_copy;
 	roam_cancel(sm, now_ms);	// back to the site the search started from first
+	fmr_off(sm, false, now_ms);	// the channel it replaced is the one read again, and tuned below
 	settings_read(st);
 #if CONFIG_DMR_ROAMING
 	memcpy(sm->roam_zones, st->roam_zones, sizeof(sm->roam_zones));
@@ -9975,6 +9999,8 @@ static const uint8_t req_flags[RREQ_COUNT] = {
 	[RREQ_VOX_HOLD] = RQ_ALERT,
 	[RREQ_TETRA] = RQ_ALERT,
 	[RREQ_PANO] = RQ_ALERT,
+	[RREQ_FMR] = RQ_KEEP_ROAM,
+	[RREQ_FMR_SEEK] = RQ_KEEP_ROAM,
 #if CONFIG_HOTSPOT_YSF
 	[RREQ_HS_YSF_KEY] = RQ_ALERT,		// the hotspot's network traffic, not the user
 	[RREQ_HS_YSF_ABORT] = RQ_ALERT,
@@ -10007,6 +10033,63 @@ static const uint8_t req_flags[RREQ_COUNT] = {
 	[RREQ_DMR_TARGET_CLEAR] = RQ_SELECTED,
 	[RREQ_DMR_HEAR_ALL] = RQ_SELECTED,
 };
+
+#if CONFIG_FM_RADIO
+// --- Tools > FM radio (docs/spec/airband-and-broadcast.md 4.6), after the FM radio of RadioWorks (W2WFP, MIT) ---
+//
+// view.ch becomes the station, an FM, receive only channel, and the channel or VFO it replaced comes back when the
+// screen ends it, PTT is pressed, or anything else retunes the radio. persist() saves nothing of it
+static void fmr_off(radio_sm_t *sm, bool retune, uint32_t now_ms)
+{
+	if (!sm->view.fmr) {
+		return;
+	}
+	radio_fmr_seek(0, 0);
+	sm->view.fmr = false;
+	sm->view.ch = sm->fmr_ch;
+	sm->view.vfo = sm->fmr_vfo;
+	sm->base_mode = sm->fmr_base_mode;	// tune() set the station's FM there
+	set_temporary(sm);
+	if (retune) {
+		tune(sm, now_ms);
+	}
+	changed(sm);
+}
+
+static void fmr_tune(radio_sm_t *sm, uint32_t hz, bool busy, uint32_t now_ms)
+{
+	if (hz == 0) {
+		fmr_off(sm, true, now_ms);
+		return;
+	}
+	if (busy || sm->ptt || !radio_bcast_band(hz)) {
+		return;
+	}
+	radio_fmr_seek(0, 0);
+	if (!sm->view.fmr) {
+		scan_stop(sm, true, now_ms);	// FM only: a scan or dual watch ends where it started
+		sm->fmr_ch = sm->view.ch;
+		sm->fmr_vfo = sm->view.vfo;
+		sm->fmr_base_mode = sm->base_mode;
+		channel_t *c = &sm->view.ch;
+		memset(c, 0, sizeof(*c));
+		strcpy(c->name, "FM radio");	// fits CODEPLUG_NAME_LEN
+		c->mode = RADIO_MODE_FM;
+		c->bw = RADIO_BW_25K;
+		c->rx_only = true;
+		c->power = CODEPLUG_POWER_DEFAULT;
+		c->timeslot = 1;
+		sm->view.vfo = false;
+		sm->view.fmr = true;
+	}
+	sm->view.ch.rx_hz = sm->view.ch.tx_hz = hz;
+	tune(sm, now_ms);
+	radio_fmr_tuned();
+	changed(sm);
+}
+#else
+static void fmr_off(radio_sm_t *sm, bool retune, uint32_t now_ms) { (void)sm; (void)retune; (void)now_ms; }
+#endif
 
 // --- The requests' own work (radio_sm_request). busy: transmitting, a hotspot or the air bench has the radio ---
 
@@ -10656,6 +10739,10 @@ void radio_sm_request(radio_sm_t *sm, const radio_req_t *req, uint32_t now_ms)
 		vfo_pick = o->vfo && o->pos == sm->vfo_idx ? !sm->vfo_idx : sm->vfo_idx;
 	}
 #endif
+	if ((flags & RQ_RETUNES) != 0 || req->type == RREQ_SCAN || req->type == RREQ_SCAN_VFO || req->type == RREQ_DUAL ||
+	    req->type == RREQ_HS_ENTER || (req->type == RREQ_TETRA && req->arg != 0) || (req->type == RREQ_PANO && req->arg != 0)) {
+		fmr_off(sm, true, now_ms);	// the channel or VFO back before the change starts from it
+	}
 	if ((flags & RQ_RETUNES) != 0) {
 		scan_stop(sm, dual_running(sm), now_ms);	// dual watch: the change starts from the selected one
 	}
@@ -10678,6 +10765,14 @@ void radio_sm_request(radio_sm_t *sm, const radio_req_t *req, uint32_t now_ms)
 			vfo_copy(sm, now_ms);
 		}
 		break;
+#if CONFIG_FM_RADIO
+	case RREQ_FMR: fmr_tune(sm, (uint32_t)req->arg, busy, now_ms); break;
+	case RREQ_FMR_SEEK:
+		if (sm->view.fmr && sm->view.bcast && !sm->view.bcast_fault && req->arg != 0) {
+			radio_fmr_seek(sm->view.ch.rx_hz / 1000u, req->arg > 0 ? 1 : -1);
+		}
+		break;
+#endif
 	case RREQ_VFO_SET: vfo_set_request(sm, req, busy, now_ms); break;
 	case RREQ_VFO_TX: vfo_tx_request(sm, req, busy); break;
 	case RREQ_VFO_STEP_SIZE: vfo_step_size_request(sm, req, now_ms); break;
@@ -11131,6 +11226,7 @@ static uint8_t close_need(const radio_sm_t *sm, const radio_status_t *st, uint8_
 static bool vox_enabled(const radio_sm_t *sm)
 {
 	if (sm->set.vox == RADIO_VOX_OFF || sm->vox_hold || sm->set.vox_level == 0 || sm->view.ch.mode != RADIO_MODE_FM || sm->hotspot ||
+	    sm->view.bcast ||	// a station in the speaker isn't the user talking
 			board.power == NULL || board.power->mic_level == NULL) {
 		return false;
 	}

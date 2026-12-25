@@ -1442,6 +1442,231 @@ msgctxt "FIND_HINT"
 msgid "PTT talk  OK open  # more"
 msgstr "PTT Parler OK #+"
 
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_TOAST_FULL"
+msgid "Memories full"
+msgstr "Mémoires pleines"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_TOAST_NOT_SAVED"
+msgid "Not saved"
+msgstr "Non enregistré"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_TOAST_SAVED"
+msgid "Station saved"
+msgstr "Station enregistrée"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_NEWS"
+msgid "News"
+msgstr "Informations"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_AFFAIRS"
+msgid "Current affairs"
+msgstr "Actualité"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_INFO"
+msgid "Information"
+msgstr "Services"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_SPORT"
+msgid "Sport"
+msgstr "Sport"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_EDUCATION"
+msgid "Education"
+msgstr "Éducation"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_DRAMA"
+msgid "Drama"
+msgstr "Fiction"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_CULTURE"
+msgid "Culture"
+msgstr "Culture"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_SCIENCE"
+msgid "Science"
+msgstr "Sciences"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_VARIED"
+msgid "Varied"
+msgstr "Divers"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_POP"
+msgid "Pop music"
+msgstr "Musique pop"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_ROCK"
+msgid "Rock music"
+msgstr "Musique rock"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_EASY"
+msgid "Easy listening"
+msgstr "Chansons"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_LIGHT"
+msgid "Light classical"
+msgstr "Classique léger"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_CLASSICAL"
+msgid "Classical music"
+msgstr "Musique classique"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_OTHER"
+msgid "Other music"
+msgstr "Autre musique"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_WEATHER"
+msgid "Weather"
+msgstr "Météo"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_FINANCE"
+msgid "Finance"
+msgstr "Économie"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_CHILDREN"
+msgid "Children"
+msgstr "Enfants"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_SOCIAL"
+msgid "Social affairs"
+msgstr "Société"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_RELIGION"
+msgid "Religion"
+msgstr "Religion"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_PHONE_IN"
+msgid "Phone-in"
+msgstr "Ligne ouverte"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_TRAVEL"
+msgid "Travel"
+msgstr "Voyages"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_LEISURE"
+msgid "Leisure"
+msgstr "Loisirs"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_JAZZ"
+msgid "Jazz music"
+msgstr "Jazz"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_COUNTRY"
+msgid "Country music"
+msgstr "Musique country"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_NATIONAL"
+msgid "National music"
+msgstr "Chansons du pays"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_OLDIES"
+msgid "Oldies music"
+msgstr "Rétro"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_FOLK"
+msgid "Folk music"
+msgstr "Musique folk"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_DOCUMENTARY"
+msgid "Documentary"
+msgstr "Documentaire"
+
+#: core/ui/ui_fmradio.c core/ui/ui_menus.c
+msgctxt "TITLE_FM_RADIO"
+msgid "FM radio"
+msgstr "Radio FM"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_BODY_PAUSED"
+msgid "Paused"
+msgstr "En pause"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_BODY_FAULT"
+msgid "No FM receiver"
+msgstr "Pas de récepteur FM"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_BODY_SEEKING"
+msgid "Searching..."
+msgstr "Recherche..."
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_BODY_STEREO"
+msgid "Stereo"
+msgstr "Stéréo"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_BODY_MONO"
+msgid "Mono"
+msgstr "Mono"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_HINT_TYPING"
+msgid "OK tune  Back clear"
+msgstr "OK règle  Retour efface"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_HINT"
+msgid "Up Dn search  OK mem"
+msgstr "Ht Bs cherche  OK mém"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_TOAST_NOT_BCAST"
+msgid "Not an FM broadcast frequency"
+msgstr "Pas une fréquence de radio FM"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_ROW_SAVE"
+msgid "Save this station"
+msgstr "Garder cette station"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_TOAST_REMOVED"
+msgid "Memory removed"
+msgstr "Mémoire supprimée"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_TITLE_MEMS"
+msgid "FM memories"
+msgstr "Mémoires FM"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_HINT_MEMS"
+msgid "OK play  Hold OK remove"
+msgstr "OK écoute  OK long suppr."
+
 #: core/ui/ui_gps.c
 msgctxt "GPS_TITLE_STATUS"
 msgid "Status"

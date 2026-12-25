@@ -11,6 +11,7 @@
 #include "radio/radio_sm.h"
 #include "radio/radio_am.h"
 #include "radio/radio_bcast.h"
+#include "radio/radio_fmr.h"
 #include "dmr/ambe/ambeVoice.h"
 #include "sim/dmr_sim_modem.h"
 #include "settings/settings.h"
@@ -39,6 +40,10 @@ static struct {
 	uint32_t khz, sig_khz;
 	uint8_t rssi, volume;
 	int power_calls, tune_calls;
+	uint32_t st_khz[3];	// stations for the search, heard 100 kHz to each side too, 10 weaker
+	uint8_t st_rssi[3];
+	bool us50;
+	int rds;		// groups read: one name over and over
 } bc;
 
 static bool b_power(bool on)
@@ -69,12 +74,34 @@ static bool b_status(bcast_status_t *st)
 	memset(st, 0, sizeof(*st));
 	st->khz = bc.khz;
 	st->rssi = bc.sig_khz != 0 && bc.sig_khz == bc.khz ? bc.rssi : 5;
+	for (int i = 0; i < 3; i++) {
+		uint32_t off = bc.khz > bc.st_khz[i] ? bc.khz - bc.st_khz[i] : bc.st_khz[i] - bc.khz;
+		if (bc.st_khz[i] != 0 && off <= 100) {
+			st->station = st->stereo = true;
+			st->rssi = (uint8_t)(bc.st_rssi[i] - off / 10u);
+		}
+	}
 	return true;
 }
+static bool b_rds(uint16_t b[4], uint8_t *ea, uint8_t *eb)
+{
+	static const char name[] = "ONE FM  ";
+	if (bc.khz != 98000) {
+		return false;
+	}
+	unsigned seg = (unsigned)bc.rds++ & 3u;
+	b[0] = 0xE123;
+	b[1] = (uint16_t)(10u << 5 | seg);
+	b[2] = 0xE0CD;
+	b[3] = (uint16_t)((uint8_t)name[seg * 2] << 8 | (uint8_t)name[seg * 2 + 1]);
+	*ea = *eb = 0;
+	return true;
+}
+static void b_deemph(bool us50) { bc.us50 = us50; }
 static void b_audio(bool on) { bc.audio = on; }
 static const hal_bcast_t fake_bcast = {
 	.lo_khz = 65000, .hi_khz = 108000, .grid_khz = 50, .power = b_power, .tune = b_tune, .seek = b_seek,
-	.volume = b_volume, .status = b_status, .audio = b_audio,
+	.volume = b_volume, .status = b_status, .audio = b_audio, .rds = b_rds, .deemph = b_deemph,
 };
 
 static void r_init(void) {}
@@ -678,6 +705,89 @@ static void test_bcast_vfo(void)
 	CHECK(sm.view.am && sm.view.ch.mode == RADIO_MODE_FM);
 }
 
+#if CONFIG_FM_RADIO
+// Tools > FM radio: the station replaces the channel, the search, RDS, and how it ends
+static void test_fmr(void)
+{
+	radio_fmr_view_t f;
+	start();
+	bc.st_khz[0] = 98000; bc.st_rssi[0] = 55;
+	bc.st_khz[1] = 101300; bc.st_rssi[1] = 48;
+	bc.st_khz[2] = 104000; bc.st_rssi[2] = 25;	// too weak to stop on
+	bc.rds = 0;
+	req(RREQ_VFO_SET, 146520000);
+	run(50);
+	channel_t was = sm.view.ch;
+	bool vfo = sm.view.vfo;
+	settings_t s0, s1;
+	settings_read(&s0);
+	req(RREQ_FMR, 90000000);
+	run(100);
+	CHECK(sm.view.fmr && sm.view.bcast && bc.on && bc.audio && bc.khz == 90000 && sm.view.ch.rx_only && !bc.us50);
+	settings_read(&s1);
+	CHECK(memcmp(&s0, &s1, sizeof s0) == 0);	// nothing saved
+	// Up: the strongest point of the next station, not its neighbor, quiet on the way
+	req(RREQ_FMR_SEEK, 1);
+	run(200);
+	ui_svc_fmr_view(&f);
+	CHECK(f.seeking && !bc.audio);
+	run(20000);
+	ui_svc_fmr_view(&f);
+	CHECK(!f.seeking && bc.audio && bc.khz == 98000 && sm.view.ch.rx_hz == 98000000 && f.stereo);
+	run(2000);
+	ui_svc_fmr_view(&f);
+	CHECK(!strcmp(f.name, "ONE FM  ") && f.pty == 10);
+	req(RREQ_FMR_SEEK, 1);
+	run(20000);
+	ui_svc_fmr_view(&f);
+	CHECK(bc.khz == 101300 && f.name[0] == 0);	// another station: no name yet
+	req(RREQ_FMR_SEEK, 1);				// over the weak one and round the band
+	run(30000);
+	CHECK(bc.khz == 98000);
+	req(RREQ_FMR_SEEK, -1);
+	run(30000);
+	CHECK(bc.khz == 101300);
+	bc.st_khz[0] = bc.st_khz[1] = 0;		// nothing: once round, back where it was
+	req(RREQ_FMR_SEEK, 1);
+	run(60000);
+	ui_svc_fmr_view(&f);
+	CHECK(!f.seeking && bc.khz == 101300);
+	req(RREQ_FMR, 90250000);			// from between two points as well
+	req(RREQ_FMR_SEEK, 1);
+	run(60000);
+	ui_svc_fmr_view(&f);
+	CHECK(!f.seeking && bc.khz == 90250);
+	req(RREQ_FMR, 145500000);			// not a station
+	run(50);
+	CHECK(bc.khz == 90250 && sm.view.fmr);
+	req(RREQ_FMR, 0);
+	run(50);
+	CHECK(!sm.view.fmr && !bc.on && sm.view.vfo == vfo && memcmp(&was, &sm.view.ch, sizeof was) == 0);
+	// PTT talks on the channel, not refused as a broadcast
+	int tx = hw.tx_calls;
+	req(RREQ_FMR, 98000000);
+	run(50);
+	ptt(true);
+	CHECK(!sm.view.fmr && !bc.on && sm.view.state == RS_TX && hw.tx_calls == tx + 1);
+	ptt(false);
+	run(50);
+	// A retune ends it first, from the channel it replaced
+	req(RREQ_FMR, 98000000);
+	run(50);
+	req(RREQ_VFO_STEP, 1);
+	run(50);
+	CHECK(!sm.view.fmr && !bc.on && sm.view.ch.rx_hz == 146520000 + sm.view.vfo_step_hz);
+	// The 100 kHz step's region: 50 us
+	radio_settings_t s = sm.set;
+	s.bcast_step = RADIO_BCAST_STEP_100;
+	radio_sm_set_settings(&sm, &s, now);
+	req(RREQ_FMR, 98000000);
+	run(50);
+	CHECK(bc.us50);
+	req(RREQ_FMR, 0);
+}
+#endif
+
 int main(void)
 {
 	test_helpers();
@@ -690,6 +800,9 @@ int main(void)
 	test_bcast_dead();
 	test_bcast_step();
 	test_bcast_vfo();
+#if CONFIG_FM_RADIO
+	test_fmr();
+#endif
 	printf("# radioListenBandsTest: %d checks, %s\n", checks, failures ? "FAILED" : "PASSED");
 	return failures != 0;
 }

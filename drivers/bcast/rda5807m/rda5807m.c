@@ -40,6 +40,7 @@ void rda5807m_attach(rda5807m_t *dev, const rda5807m_bus_t *bus, const rda5807m_
 	dev->r05 = VOLUME_DEFAULT;
 	dev->band = RDA5807M_BAND_WORLD;
 	dev->on = false;
+	dev->rds = false;
 	dev->writes = 0;
 }
 
@@ -57,7 +58,8 @@ bool rda5807m_power(rda5807m_t *dev, bool on, uint32_t khz)
 		return wr(dev, RDA5807M_REG_CTRL, dev->r02);
 	}
 	// Audio outputs driven, muted; the board's reference clock; the datasheet's recommended tuning method
-	uint16_t r02 = (uint16_t)(RDA5807M_DHIZ | ((dev->cfg.clk_mode & 7u) << RDA5807M_CLK_SHIFT) | RDA5807M_NEW_METHOD |
+	uint16_t r02 = (uint16_t)(RDA5807M_DHIZ | ((dev->cfg.clk_mode & 7u) << RDA5807M_CLK_SHIFT) | RDA5807M_RDS_EN |
+		RDA5807M_NEW_METHOD |
 		RDA5807M_ENABLE);
 	if (dev->cfg.rclk_direct) {
 		r02 |= RDA5807M_RCLK_DIRECT;
@@ -140,6 +142,8 @@ bool rda5807m_status(rda5807m_t *dev, rda5807m_status_t *st)
 	    !dev->bus->read(dev->bus->ctx, RDA5807M_REG_RSSI, &b)) {
 		return false;
 	}
+	dev->rds = (a & (RDA5807M_RDSR | RDA5807M_STC)) == (RDA5807M_RDSR | RDA5807M_STC) && !(b & RDA5807M_BLOCK_E);
+	dev->rb = b;
 	st->khz = rda5807m_khz(dev->band, (uint16_t)(a & RDA5807M_READCHAN_MASK));
 	st->done = (a & RDA5807M_STC) != 0;
 	st->seek_failed = (a & RDA5807M_SF) != 0;
@@ -153,4 +157,31 @@ bool rda5807m_status(rda5807m_t *dev, rda5807m_status_t *st)
 			((a & RDA5807M_READCHAN_MASK) << RDA5807M_CHAN_SHIFT));
 	}
 	return true;
+}
+
+bool rda5807m_rds(rda5807m_t *dev, uint16_t block[4], uint8_t *err_a, uint8_t *err_b)
+{
+	if (!dev->on || !dev->rds) {
+		return false;
+	}
+	dev->rds = false;
+	for (uint8_t i = 0; i < 4; i++) {
+		if (!dev->bus->read(dev->bus->ctx, (uint8_t)(RDA5807M_REG_RDSA + i), &block[i])) {
+			return false;
+		}
+	}
+	*err_a = (uint8_t)(dev->rb >> RDA5807M_BLERA_SHIFT & 3u);
+	*err_b = (uint8_t)(dev->rb & 3u);
+	return true;
+}
+
+bool rda5807m_deemph(rda5807m_t *dev, bool us50)
+{
+	dev->cfg.de_50us = us50;
+	uint16_t r04 = (uint16_t)((dev->r04 & ~RDA5807M_DE_50US) | (us50 ? RDA5807M_DE_50US : 0u));
+	if (!dev->on || r04 == dev->r04) {
+		return true;
+	}
+	dev->r04 = r04;
+	return wr(dev, RDA5807M_REG_R4, r04);
 }

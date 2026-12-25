@@ -334,6 +334,10 @@
 #ifndef CONFIG_BCAST_FM
 #define CONFIG_BCAST_FM			1
 #endif
+// Tools > FM radio: the broadcast receiver on its own screen, with a station search, memories and RDS (radio_fmr.h)
+#ifndef CONFIG_FM_RADIO
+#define CONFIG_FM_RADIO			CONFIG_BCAST_FM
+#endif
 #ifndef CONFIG_RX_EXT
 #define CONFIG_RX_EXT			1
 #endif

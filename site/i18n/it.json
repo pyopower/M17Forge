@@ -2510,6 +2510,8 @@
  "screen.tetra_idle": "TETRA: in attesa di una chiamata",
  "screen.tetra_call": "Una chiamata di gruppo TETRA",
  "screen.tetra_cells": "I livelli delle celle TETRA",
+ "screen.fmradio": "Radio FM: una stazione, il segnale, il nome e il testo RDS",
+ "screen.fmradio_mems": "Le memorie della radio FM",
  "screen.tetra_key": "La chiave di una rete TETRA, mentre si digita",
  "screen.tetra_key_there": "La chiave salvata: cosa ne dice la rete",
  "screen.tetra_info": "La cella TETRA",

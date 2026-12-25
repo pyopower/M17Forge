@@ -1444,6 +1444,231 @@ msgctxt "FIND_HINT"
 msgid "PTT talk  OK open  # more"
 msgstr "PTT 通话  OK 打开  # 更多"
 
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_TOAST_FULL"
+msgid "Memories full"
+msgstr "存储已满"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_TOAST_NOT_SAVED"
+msgid "Not saved"
+msgstr "未保存"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_TOAST_SAVED"
+msgid "Station saved"
+msgstr "电台已保存"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_NEWS"
+msgid "News"
+msgstr "News"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_AFFAIRS"
+msgid "Current affairs"
+msgstr "Current affairs"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_INFO"
+msgid "Information"
+msgstr "Information"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_SPORT"
+msgid "Sport"
+msgstr "Sport"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_EDUCATION"
+msgid "Education"
+msgstr "Education"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_DRAMA"
+msgid "Drama"
+msgstr "Drama"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_CULTURE"
+msgid "Culture"
+msgstr "文化"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_SCIENCE"
+msgid "Science"
+msgstr "科学"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_VARIED"
+msgid "Varied"
+msgstr "Varied"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_POP"
+msgid "Pop music"
+msgstr "Pop music"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_ROCK"
+msgid "Rock music"
+msgstr "Rock music"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_EASY"
+msgid "Easy listening"
+msgstr "Easy listening"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_LIGHT"
+msgid "Light classical"
+msgstr "Light classical"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_CLASSICAL"
+msgid "Classical music"
+msgstr "Classical music"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_OTHER"
+msgid "Other music"
+msgstr "其他音乐"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_WEATHER"
+msgid "Weather"
+msgstr "Weather"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_FINANCE"
+msgid "Finance"
+msgstr "Finance"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_CHILDREN"
+msgid "Children"
+msgstr "Children"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_SOCIAL"
+msgid "Social affairs"
+msgstr "Social affairs"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_RELIGION"
+msgid "Religion"
+msgstr "Religion"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_PHONE_IN"
+msgid "Phone-in"
+msgstr "Phone-in"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_TRAVEL"
+msgid "Travel"
+msgstr "Travel"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_LEISURE"
+msgid "Leisure"
+msgstr "Leisure"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_JAZZ"
+msgid "Jazz music"
+msgstr "Jazz music"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_COUNTRY"
+msgid "Country music"
+msgstr "乡村音乐"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_NATIONAL"
+msgid "National music"
+msgstr "National music"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_OLDIES"
+msgid "Oldies music"
+msgstr "怀旧金曲"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_FOLK"
+msgid "Folk music"
+msgstr "Folk music"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_PTY_DOCUMENTARY"
+msgid "Documentary"
+msgstr "Documentary"
+
+#: core/ui/ui_fmradio.c core/ui/ui_menus.c
+msgctxt "TITLE_FM_RADIO"
+msgid "FM radio"
+msgstr "调频广播"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_BODY_PAUSED"
+msgid "Paused"
+msgstr "已暂停"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_BODY_FAULT"
+msgid "No FM receiver"
+msgstr "无调频接收器"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_BODY_SEEKING"
+msgid "Searching..."
+msgstr "搜索中..."
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_BODY_STEREO"
+msgid "Stereo"
+msgstr "立体声"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_BODY_MONO"
+msgid "Mono"
+msgstr "单声道"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_HINT_TYPING"
+msgid "OK tune  Back clear"
+msgstr "OK 调谐  返回 清除"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_HINT"
+msgid "Up Dn search  OK mem"
+msgstr "上下 搜台  OK 存储"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_TOAST_NOT_BCAST"
+msgid "Not an FM broadcast frequency"
+msgstr "不是调频广播频率"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_ROW_SAVE"
+msgid "Save this station"
+msgstr "保存此电台"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_TOAST_REMOVED"
+msgid "Memory removed"
+msgstr "存储已删除"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_TITLE_MEMS"
+msgid "FM memories"
+msgstr "调频存储"
+
+#: core/ui/ui_fmradio.c
+msgctxt "FMR_HINT_MEMS"
+msgid "OK play  Hold OK remove"
+msgstr "OK 播放  长按OK 删除"
+
 #: core/ui/ui_gps.c
 msgctxt "GPS_TITLE_STATUS"
 msgid "Status"

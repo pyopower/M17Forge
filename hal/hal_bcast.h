@@ -39,6 +39,11 @@ typedef struct {
 	// Broadcast audio to the speaker (true) or muted (false). The core keeps hal_radio's audio() off while this is on;
 	// a board whose two paths share a switch may still let the channel win
 	void (*audio)(bool on);
+	// Optional (NULL: no RDS). A new RDS group since the last call, as of the last status(): its blocks A to D and the
+	// error level of A and B (0 clean, 1 corrected, 2 or more: bad)
+	bool (*rds)(uint16_t block[4], uint8_t *err_a, uint8_t *err_b);
+	// Optional. The de-emphasis of the region: 50 us, or 75 us (the Americas, Korea)
+	void (*deemph)(bool us50);
 } hal_bcast_t;
 
 #endif

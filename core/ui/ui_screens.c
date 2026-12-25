@@ -287,8 +287,10 @@ void ui_bands_text(char *out, size_t len, bool tx)
 	}
 }
 
-static uint8_t rssi_bars(int16_t dbm)
+static uint8_t rssi_bars(int16_t dbm, bool bcast)
 {
+	if (bcast)		// a broadcast station: noisy below -70 dBm, a quiet frequency reads about -80
+		return dbm >= -52 ? 4 : dbm >= -60 ? 3 : dbm >= -68 ? 2 : dbm >= -76 ? 1 : 0;
 	if (dbm >= -88) return 4;
 	if (dbm >= -98) return 3;
 	if (dbm >= -108) return 2;
@@ -516,7 +518,7 @@ static int draw_top_as(const radio_view_t *v, radio_state_t st, const ui_state_t
 		}
 		int sw = bh + 4;
 		rx -= sw + f->w / 2;
-		gfx_icon_bars(rx, ty + f->ascent - bh - 1, sw, bh + 1, 4, rssi_bars(v->rssi_dbm), sfg, filled ? ui_col.idle : ui_col.line);
+		gfx_icon_bars(rx, ty + f->ascent - bh - 1, sw, bh + 1, 4, rssi_bars(v->rssi_dbm, v->bcast), sfg, filled ? ui_col.idle : ui_col.line);
 #if CONFIG_GPS
 		if (s->gps != UI_GPS_NONE) {
 			const gps_glyph_t *g = gps_glyph(bh + 1);
@@ -1407,8 +1409,10 @@ static void draw_chips(const radio_view_t *v, const ui_state_t *s)
 }
 
 // RX signal meter: segments for -120 .. -60 dBm
-static void draw_meter(int x, int y, int w, int h, int16_t dbm)
+void ui_draw_meter(int x, int y, int w, int h, int16_t dbm, bool bcast)
 {
+	if (bcast)
+		dbm = (int16_t)((dbm + 82) * 3 / 2 - 120);	// -82 dBm, a quiet frequency, to -42
 	int seg = 10;
 	int pitch = w / seg;
 	int lit = (dbm + 120) * seg / 60;
@@ -2238,7 +2242,7 @@ static void draw_dmr_call(const radio_view_t *v, const ui_state_t *s)
 		sb_str(&b, " dBm");
 		int tw = gfx_text_width(L->small, buf);
 		gfx_text(L->small, w - tw, y, buf, ui_col.fg);
-		draw_meter(0, y + L->small->h / 4, w - tw - L->small->w, L->small->h / 2, dbm);
+		ui_draw_meter(0, y + L->small->h / 4, w - tw - L->small->w, L->small->h / 2, dbm, false);
 	}
 	ui_draw_hint(d->state == RDMR_RX_OTHER ? TR(CALL_HINT_MON_DMON, "MON: digital monitor") :
 		TR(HINT_PTT_REPLIES, "PTT replies"), false);
@@ -2435,7 +2439,7 @@ static void draw_activity(const radio_view_t *v, const ui_state_t *s)
 		sb_str(&b, " dBm");
 		int tw = gfx_text_width(big, buf);
 		gfx_text(big, w - tw, y, buf, ui_col.fg);
-		draw_meter(0, y + big->h / 4, w - tw - big->w, big->h / 2, v->rssi_dbm);
+		ui_draw_meter(0, y + big->h / 4, w - tw - big->w, big->h / 2, v->rssi_dbm, v->bcast);
 		if (!two)
 			break;
 #if CONFIG_AIR
@@ -3146,7 +3150,7 @@ static void dual_activity(const radio_view_t *v, const ui_state_t *s, int y, int
 				sb_str(&b, TR(DUAL_STATE_MUTED, ", muted"));
 			int x = gfx_text(sm, 0, y, buf, ui_col.rx) + sm->w;
 			if (w - x >= 4 * sm->w)
-				draw_meter(x, y + sm->h / 4, w - x, sm->h / 2, d->pane[i].rssi_dbm);
+				ui_draw_meter(x, y + sm->h / 4, w - x, sm->h / 2, d->pane[i].rssi_dbm, false);
 			y += sm->h;
 			lines--;
 		}

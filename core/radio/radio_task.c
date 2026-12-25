@@ -661,6 +661,8 @@ void radio_req_channel_step(int8_t dir) { post(RREQ_CH_STEP, dir, 0); }
 void radio_req_zone_pos(uint16_t pos) { post(RREQ_ZONE_POS, pos, 0); }
 void radio_req_zone(uint16_t index) { post(RREQ_ZONE, index, 0); }
 void radio_req_vfo(bool on) { post(RREQ_VFO, on, 0); }
+void radio_req_fmr(uint32_t hz) { post(RREQ_FMR, (int32_t)hz, 0); }
+void radio_req_fmr_seek(int8_t dir) { post(RREQ_FMR_SEEK, dir, 0); }
 void radio_req_vfo_step(int8_t dir) { post(RREQ_VFO_STEP, dir, 0); }
 void radio_req_vfo_copy(void) { post(RREQ_VFO_COPY, 0, 0); }
 #if CONFIG_SATELLITE_TLE

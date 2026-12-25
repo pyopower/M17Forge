@@ -648,6 +648,9 @@ uint8_t ui_svc_home_key(uint8_t action, uint8_t gesture, bool home);
 // Settings > Keys: value may go in the setting id's slot (a home key's role can't hold Monitor or Tone burst)
 bool ui_svc_key_offered(uint8_t id, int32_t value);
 
+#if CONFIG_FM_RADIO
+#include "radio/radio_fmr.h"	// ui_svc_fmr_view: Tools > FM radio
+#endif
 #if CONFIG_SSTV
 #include "radio/radio_sstv.h"	// ui_svc_sstv_*: Tools > SSTV
 #endif

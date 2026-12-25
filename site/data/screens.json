@@ -1023,6 +1023,18 @@
     "TETRA"
    ]
   },
+  "fmradio": {
+   "group": "tools",
+   "needs": [
+    "FM_RADIO"
+   ]
+  },
+  "fmradio_mems": {
+   "group": "tools",
+   "needs": [
+    "FM_RADIO"
+   ]
+  },
   "tetra_key": {
    "group": "tools",
    "needs": [

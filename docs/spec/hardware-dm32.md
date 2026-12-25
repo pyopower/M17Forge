@@ -1082,10 +1082,10 @@ audio fed into the C7000's audio path. Bring-up check 11 decides between them.
 | A2 | Which speaker source (0x2F level) carries FD6818 AF? | answered: 0x2F = 1 (measured, FM receive) |
 | A3 | AM filter bandwidth (0x43) and AGC (0x13) for AM | the radio's own set-up (below) gives them; 11 checks a strong and a weak station with it. Open: what 0x4A and the fields of 0x13 are, and the gain loop's tick |
 | A4 | The 0x67 reading in AM on an empty channel and on a carrier, with the AM set-up (the squelch's scale) | 11: signal generator at -100 and -60 dBm, read 0x67, 0x13 and `rssi` on the debug link |
-| B1 | Is the RDA5807M really at PTA25 / PTA26, and does it answer at 0x11? | 11: chip ID 0x58xx over the debug link probe |
-| B2 | Its reference clock (32.768 kHz crystal or a clock signal; 0x02 CLK_MODE, RCLK_DIRECT) | 11: tune a known station with each setting |
+| B1 | Is the RDA5807M really at PTA25 / PTA26, and does it answer at 0x11? | answered: yes, ID 0x5804 (measured, 2026-12-25; RadioWorks found the same) |
+| B2 | Its reference clock (32.768 kHz crystal or a clock signal; 0x02 CLK_MODE, RCLK_DIRECT) | answered: 32.768 kHz crystal, CLK_MODE 0: no other setting tunes (measured) |
 | B3 | Pull-up on SDA (or the pin's own pull) | 11: the chip ID read fails without one |
-| B4 | Where its audio goes (into the amplifier directly, through 0x2F, or into the codec) and whether its supply is switched by a GPIO | 11: listen with each speaker path set |
+| B4 | Where its audio goes (into the amplifier directly, through 0x2F, or into the codec) and whether its supply is switched by a GPIO | answered: it plays in the speaker with the amplifier on; no enable line needed (heard on a radio, 2026-12-25) |
 | B5 | Antenna for broadcast (the main antenna through the VHF path, or the headset cable) | 11: compare stations with and without a headset |
 
 #### The radio's own air band set-up

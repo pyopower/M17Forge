@@ -135,6 +135,16 @@ static void hal_audio(bool on)
 	}
 }
 
+static bool hal_rds(uint16_t block[4], uint8_t *err_a, uint8_t *err_b)
+{
+	return rda5807m_rds(&dev, block, err_a, err_b);
+}
+
+static void hal_deemph(bool us50)
+{
+	(void)rda5807m_deemph(&dev, us50);
+}
+
 const hal_bcast_t rda5807m_hal = {
 	.lo_khz = RDA5807M_LO_KHZ,
 	.hi_khz = RDA5807M_HI_KHZ,
@@ -145,4 +155,6 @@ const hal_bcast_t rda5807m_hal = {
 	.volume = hal_volume,
 	.status = hal_status,
 	.audio = hal_audio,
+	.rds = hal_rds,
+	.deemph = hal_deemph,
 };

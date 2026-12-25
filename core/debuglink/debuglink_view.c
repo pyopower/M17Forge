@@ -15,6 +15,7 @@
 #include "codeplug/zone_edit.h"
 #include "settings/settings.h"
 #include "radio/ref_trim.h"
+#include "radio/radio_fmr.h"
 #include "radio/tx_limit.h"
 #include "radio/pa_keyup.h"
 #include "storage/storage.h"
@@ -101,6 +102,14 @@ static void core_section(const radio_view_t *v, dl_text_t *t)
 	}
 	dl_text(t, "mode=%s\n", mode_key(v->ch.mode));
 	dl_text(t, "am=%u\nbcast=%u\nbcast_fault=%u\nbcast_khz=%u\n", v->am, v->bcast, v->bcast_fault, (unsigned)v->bcast_khz);
+#if CONFIG_FM_RADIO
+	if (v->bcast) {
+		radio_fmr_view_t f;
+		ui_svc_fmr_view(&f);
+		dl_text(t, "fmr=%u\nfmr.seeking=%u\nfmr.stereo=%u\nrds.pi=%04X\nrds.pty=%u\nrds.name=%s\nrds.text=%s\n", v->fmr, f.seeking, f.stereo, f.pi,
+			f.pty, f.name, f.text);
+	}
+#endif
 	dl_text(t, "vfo=%u\nvfo_index=%u\nauto_mode=%u\n", v->vfo, v->vfo_index, v->auto_mode);
 #if CONFIG_SATELLITE_TLE
 	radio_satellite_view_t satellite;

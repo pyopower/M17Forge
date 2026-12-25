@@ -42,6 +42,7 @@
 #define CODEPLUG_KEY_OOK	0x1E00u		// OOK remote memories, 0x1E00 + slot (0x1E00-0x1E0F; core/ook/ook.h)
 
 #define CODEPLUG_KEY_TETRA	0x1E10u		// TETRA memories, 0x1E10 + slot (0x1E10-0x1E1F; core/tetra/tetra_mem.h)
+#define CODEPLUG_KEY_FM_RADIO	0x1E20u		// FM radio memories, 0x1E20 + slot (0x1E20-0x1E33), and 0x1E3F the last station
 
 // How a key's value is encoded (docs/spec/codeplug-settings.md 3.1): the encoding, never a width. A type is never
 // redefined, only grown by appending bytes

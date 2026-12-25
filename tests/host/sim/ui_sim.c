@@ -1657,6 +1657,51 @@ void radio_req_vfo_step(int8_t dir)
 	view.ch.tx_hz = vfo_tx_hz;
 	changed();
 }
+// Tools > FM radio, as the radio core (fmr_tune): view.ch the station, the channel or VFO back when it ends. The search
+// finds 98.0 up and 96.2 down at once; 98.0 sends RDS
+static channel_t fmr_back;
+static bool fmr_back_vfo;
+void radio_req_fmr(uint32_t hz)
+{
+	if (hz == 0) {
+		if (view.fmr) {
+			view.fmr = view.bcast = false;
+			view.ch = fmr_back;
+			view.vfo = fmr_back_vfo;
+			view.state = RS_IDLE;
+			changed();
+		}
+		return;
+	}
+	if (!view.fmr) {
+		fmr_back = view.ch;
+		fmr_back_vfo = view.vfo;
+		memset(&view.ch, 0, sizeof view.ch);
+		strcpy(view.ch.name, "FM radio");
+		view.ch.mode = RADIO_MODE_FM;
+		view.ch.rx_only = true;
+		view.vfo = false;
+		view.fmr = view.bcast = true;
+	}
+	view.ch.rx_hz = view.ch.tx_hz = hz;
+	view.state = RS_RX;
+	view.rssi_dbm = hz == 98000000u ? -54 : -79;
+	changed();
+}
+void radio_req_fmr_seek(int8_t dir) { radio_req_fmr(dir > 0 ? 98000000u : 96200000u); }
+#if CONFIG_FM_RADIO
+void ui_svc_fmr_view(radio_fmr_view_t *v)
+{
+	memset(v, 0, sizeof *v);
+	v->pty = RDS_PTY_NONE;
+	if (!view.fmr || view.ch.rx_hz != 98000000u)
+		return;
+	v->stereo = true;
+	v->pty = 10;
+	strcpy(v->name, "RADIO \xD1 ");
+	strcpy(v->text, "Now playing: a song with a long name by an artist, 98.0 FM");
+}
+#endif
 // As the radio core: off the VFO, the VFO opens on the frequency (Find's Tune VFO)
 void radio_req_vfo_set(uint32_t hz)
 {
@@ -2455,22 +2500,15 @@ bool ui_svc_position(ui_position_t *out)
 	return true;
 }
 
-#if CONFIG_TETRA
-// "tetra:direct", "directcall", "directheld", "directhidden", "directnet", "idle", "call", "enc", "private", "privateplay", "novoice", "unmarked", "trying", "lost", "none": a made-up TETRA system, the groups
-// real core/tetra code; "tetra:mark" marks two groups and hears only those
-static tetra_rx_t sim_tetra;
-static tetra_view_t sim_tetra_view;
-static bool sim_tetra_none;
-bool radio_tetra_fits(void) { return !sim_tetra_none; }
-
-// The codeplug's keys for the memories, saved at once
+// The codeplug's keys for the TETRA and FM radio memories, saved at once
 #include "codeplug/codeplug_kv.h"
 #include "storage/storage.h"
-static struct { uint16_t key; int len; uint8_t rec[TETRA_MEM_REC]; } sim_kv[TETRA_MEMS];
+#define SIM_KV	64u		// 0x1E00-0x1E3F
+static struct { uint16_t key; int len; uint8_t rec[64]; } sim_kv[SIM_KV];
 
 int codeplug_kv_get(uint16_t key, void *buf, uint16_t max)
 {
-	for (unsigned i = 0; i < TETRA_MEMS; i++)
+	for (unsigned i = 0; i < SIM_KV; i++)
 		if (sim_kv[i].key == key) {
 			memcpy(buf, sim_kv[i].rec, (size_t)sim_kv[i].len < max ? (size_t)sim_kv[i].len : max);
 			return sim_kv[i].len;
@@ -2480,7 +2518,7 @@ int codeplug_kv_get(uint16_t key, void *buf, uint16_t max)
 
 bool codeplug_kv_set(uint16_t key, const void *value, uint16_t len)
 {
-	unsigned i = key % TETRA_MEMS;
+	unsigned i = key % SIM_KV;
 
 	sim_kv[i].key = key;
 	sim_kv[i].len = len;
@@ -2490,7 +2528,7 @@ bool codeplug_kv_set(uint16_t key, const void *value, uint16_t len)
 
 bool codeplug_kv_remove(uint16_t key)
 {
-	sim_kv[key % TETRA_MEMS].key = 0;
+	sim_kv[key % SIM_KV].key = 0;
 	return true;
 }
 
@@ -2500,6 +2538,14 @@ bool storage_job_post(storage_job_fn fn, void *ctx)
 	fn(ctx);
 	return true;
 }
+
+#if CONFIG_TETRA
+// "tetra:direct", "directcall", "directheld", "directhidden", "directnet", "idle", "call", "enc", "private", "privateplay", "novoice", "unmarked", "trying", "lost", "none": a made-up TETRA system, the groups
+// real core/tetra code; "tetra:mark" marks two groups and hears only those
+static tetra_rx_t sim_tetra;
+static tetra_view_t sim_tetra_view;
+static bool sim_tetra_none;
+bool radio_tetra_fits(void) { return !sim_tetra_none; }
 
 static void sim_tetra_set(const char *what)
 {
@@ -3063,7 +3109,6 @@ void sim_reset(const sim_geom_t *g, sim_map_t map)
 	sim_gps = SIM_GPS_NONE;
 #if CONFIG_TETRA
 	memset(&sim_tetra, 0, sizeof sim_tetra);
-	memset(sim_kv, 0, sizeof sim_kv);
 	sim_tetra_none = false;
 #endif
 	board.bands = bands;
@@ -3146,6 +3191,8 @@ void sim_reset(const sim_geom_t *g, sim_map_t map)
 	soft_volume = false;
 	view.volume = -1;	// no level passed on yet (power-up)
 	view.volume_src = RVOL_KNOB;
+	view.fmr = view.bcast = false;
+	memset(sim_kv, 0, sizeof sim_kv);
 	bcast_rx = false;
 	p25_radio = false;
 	nxdn_radio = false;

@@ -580,7 +580,7 @@ or a side key set to "VFO/Channel" goes back to the channel you came from.
 ## Air band and FM broadcast
 
 Some radios also receive the aircraft band in AM and FM broadcast stations ([Radio reference](23-radios.md)). There is
-no mode to pick and no menu: the frequency decides.
+no mode to pick: the frequency decides. FM stations also have [a screen of their own](#fm-radio).
 
 | Tune to | You hear |
 |---|---|
@@ -611,6 +611,32 @@ In the broadcast band the knob and **Up** / **Down** step 200 kHz, landing on th
 where stations are in the Americas. For 100 kHz steps set **Settings > Talk & listen > FM broadcast step** to 100 kHz.
 Either way you can type any frequency, 90.2 for example. In the air band **Auto** steps 25 kHz; set the VFO step to
 8.33 kHz for the narrow channels.
+
+### FM radio
+
+**Tools > FM radio** plays broadcast stations on a screen of its own, on radios with a broadcast receiver. The channel or
+VFO you were on comes back when you leave.
+
+| Key | Action |
+|---|---|
+| Up / Down | search the next station |
+| Knob | 100 kHz up or down |
+| Digits, then **OK** | a frequency: 981 is 98.1 MHz, 1013 is 101.3 MHz |
+| **OK** | the memories (20): OK plays one, a long OK removes it |
+| Long **OK** | save the station, with its name if it was heard |
+| Back | clear the digits, else leave |
+
+The screen shows the signal, Stereo or Mono and, with RDS, the station's name and its text. A station sends them a piece
+at a time: the name takes a few seconds, and needs a good signal.
+
+While you listen, the radio doesn't hear the channel. **PTT** still talks on it; the station comes back once the channel
+has been quiet for five seconds. VOX is off while a station plays.
+
+**Settings > Talk & listen > FM broadcast step** also tells the radio your region. In Europe set it to 100 kHz: the
+sound gets the European tone correction, and the screen shows the type of programme. Where
+stations are weak, try nearer a window.
+
+The signal meter has its own scale for broadcast stations, which need far more signal than a call to sound clean.
 
 ## Channels the radio can't use
 

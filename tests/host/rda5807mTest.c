@@ -32,6 +32,8 @@ static struct {
 	uint16_t log_reg[32], log_val[32];
 	int nlog;
 	bool bus_fail;
+	uint16_t rds[4], rds_err;
+	bool rds_on;
 } chip;
 
 static uint8_t band_of(void) { return (uint8_t)((chip.reg[3] >> 2) & 3u); }
@@ -111,12 +113,16 @@ static uint16_t chip_read(uint8_t r)
 			chip.reg[2] &= (uint16_t)~RDA5807M_SEEK;	// cleared by the chip
 		}
 		int s = station_at(khz_of(chip.readchan));
-		return (uint16_t)((chip.stc ? RDA5807M_STC : 0) | (chip.sf ? RDA5807M_SF : 0) |
+		return (uint16_t)((chip.stc ? RDA5807M_STC : 0) | (chip.rds_on ? RDA5807M_RDSR : 0) | (chip.sf ? RDA5807M_SF : 0) |
 			(s >= 0 && chip.st_stereo[s] ? RDA5807M_ST : 0) | chip.readchan);
 	}
 	if (r == 0x0B) {
 		int s = station_at(khz_of(chip.readchan));
-		return (uint16_t)(((s >= 0 ? chip.st_rssi : 10u) << 9) | (s >= 0 ? RDA5807M_FM_TRUE : 0) | RDA5807M_FM_READY);
+		return (uint16_t)(((s >= 0 ? chip.st_rssi : 10u) << 9) | (s >= 0 ? RDA5807M_FM_TRUE : 0) | RDA5807M_FM_READY |
+			chip.rds_err);
+	}
+	if (r >= 0x0C && r < 0x10) {
+		return chip.rds[r - 0x0C];
 	}
 	return r < 0x10 ? chip.reg[r] : 0;
 }
@@ -553,6 +559,26 @@ static void test_hal(void)
 	CHECK(h->power(false) && !brd.enabled && !brd.path);
 	CHECK(!h->status(&st));
 	CHECK(h->power(true) && (chip.reg[3] >> 6) == (uint16_t)((104700 - 76000) / 50));
+
+	// RDS: a group once, with its error levels; none of a paging group; the de-emphasis now and after a power-up
+	uint16_t g[4];
+	uint8_t ea, eb;
+	for (int i = 0; i < 8; i++) {
+		CHECK(h->status(&st));
+	}
+	CHECK(chip.reg[2] & RDA5807M_RDS_EN);
+	CHECK(!h->rds(g, &ea, &eb));
+	chip.rds[0] = 0xE123; chip.rds[1] = 0x0408; chip.rds[2] = 0xE0CD; chip.rds[3] = 0x4142;
+	chip.rds_on = true;
+	chip.rds_err = 0x0006;		// A: 1, B: 2
+	CHECK(h->status(&st) && !st.tuning && h->rds(g, &ea, &eb) && !memcmp(g, chip.rds, sizeof g) && ea == 1 && eb == 2);
+	CHECK(!h->rds(g, &ea, &eb));
+	chip.rds_err = RDA5807M_BLOCK_E;
+	CHECK(h->status(&st) && !h->rds(g, &ea, &eb));
+	h->deemph(true);
+	CHECK(chip.reg[4] & RDA5807M_DE_50US);
+	h->deemph(false);
+	CHECK(!(chip.reg[4] & RDA5807M_DE_50US));
 
 	// Audio asked for while the chip is off stays off
 	CHECK(h->power(false));

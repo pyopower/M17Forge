@@ -116,6 +116,7 @@ continuation keeps the reserved bytes and the header length as it found them.
 | 0x1D00 | Zone tags | record list | 0x1D00-0x1DFF: reserved for per-zone mode records ([channel-modes.md](channel-modes.md) 5.6) | none | none yet |
 | 0x1E00 | OOK remotes | record list | 0x1E00-0x1E0F: OOK remote memory n ([ook.md](ook.md)) | none | OOK remotes in the build (`CONFIG_OOK`) |
 | 0x1E10 | TETRA memories | record list | 0x1E10-0x1E1F: TETRA memory n ([tetra.md](tetra.md#memories)) | none | TETRA in the build (`CONFIG_TETRA`) |
+| 0x1E20 | FM radio memories | record list | 0x1E20-0x1E33: FM radio memory n; 0x1E3F: the station played last ([airband-and-broadcast.md](airband-and-broadcast.md#46-fm-radio)) | none | the FM radio in the build (`CONFIG_FM_RADIO`) |
 
 **Radio's own copy** is the setting's field in the settings store ([settings-store.md](settings-store.md) 3). Every
 scalar key has one (3.2).

@@ -281,8 +281,8 @@ static const hrc_gps_cfg_t gps_cfg = {
 #endif
 
 #if CONFIG_BCAST_FM
-// The RDA5807M on PTA25 / PTA26 (hardware-dm32.md 8.7): no enable line is known; its audio is assumed to reach the
-// amplifier as on the other FD6818 radio (bring-up B4)
+// The RDA5807M on PTA25 / PTA26 (hardware-dm32.md 8.7): no enable line; its audio reaches the amplifier as on
+// the other FD6818 radio (bring-up B4)
 static const hrc_bcast_cfg_t bcast_cfg = {
 	.sda_pin = PIN_BCAST_SDA, .scl_pin = PIN_BCAST_SCL,
 	.enable_pin = HRC_BCAST_NO_PIN,

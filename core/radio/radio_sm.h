@@ -216,6 +216,8 @@ typedef enum {
 #if CONFIG_RADIO_DETOUR
 	RREQ_DETOUR,		// a detour: arg RADIO_DETOUR_MARK (arg2: backstop ms) or _RETURN
 #endif
+	RREQ_FMR,		// the FM radio (CONFIG_FM_RADIO, radio_req_fmr): arg the station in Hz, 0 = end
+	RREQ_FMR_SEEK,		// ... arg 1 / -1: search up / down
 	RREQ_PANO,		// the RF panorama (CONFIG_PANORAMA, radio_pano.h): arg 1 take the receiver and sweep, 0 give it back
 	// New request types go above
 
@@ -370,6 +372,11 @@ typedef struct {
 	bool bcast_on;			// the broadcast receiver is powered (radio_bcast.h)
 	int8_t bcast_audio_out;		// last board.bcast audio / volume sent, -1 = not yet
 	int8_t bcast_volume_out;
+#if CONFIG_FM_RADIO
+	channel_t fmr_ch;		// what the FM radio's station replaced: the channel or VFO, back when it ends
+	bool fmr_vfo;
+	uint8_t fmr_base_mode;
+#endif
 #endif
 	int8_t green_out;
 	int8_t red_out;

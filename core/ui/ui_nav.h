@@ -53,6 +53,7 @@ typedef enum {
 	SCR_YSF_WX,			// WIRES-X: the node's rooms (Quick tile 3 in YSF, CONFIG_YSF)
 	SCR_YSF_WX_ROOMS,		// WIRES-X > Rooms: a page of the node's rooms, OK links one (CONFIG_YSF)
 	SCR_PANO,			// Tools > Panorama: the receiver swept around the channel (CONFIG_PANORAMA)
+	SCR_FMR, SCR_FMR_MEMS,		// Tools > FM radio and its memories (CONFIG_FM_RADIO)
 	SCR_SSTV,			// Tools > SSTV: pictures on the FM channel (CONFIG_SSTV)
 #if CONFIG_BACKLIGHT_TEST
 	SCR_BL_TEST,			// Settings > Advanced > Backlight tests
@@ -84,6 +85,7 @@ typedef struct {
 	char name[CODEPLUG_NAME_LEN + 1];
 } ui_target_t;
 
+bool ui_fmr_tick(const radio_view_t *v, uint32_t now_ms);	// while the FM radio is open: true, draw it again
 #if CONFIG_TETRA
 void ui_tetra_open(void);
 void ui_tetra_home(int y);	// Home on a TETRA channel: the receiver, from y down to the hint row
@@ -139,7 +141,7 @@ typedef struct {
 	bool (*key)(const input_event_t *ev);		// screen keys before the list's own (true: used)
 	void (*draw)(void);				// own drawing instead of the list
 	void (*enter)(void);				// on push
-#if CONFIG_BACKLIGHT_TEST || CONFIG_SATELLITE_TLE || CONFIG_OOK
+#if CONFIG_BACKLIGHT_TEST || CONFIG_SATELLITE_TLE || CONFIG_OOK || CONFIG_FM_RADIO
 	void (*leave)(void);				// on leaving the stack (BACK, Home, replaced)
 #endif
 	const ui_filter_def_t *filter;			// SF_FILTER: the rows before filtering (NULL: not a filtered list)

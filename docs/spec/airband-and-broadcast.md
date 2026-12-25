@@ -148,6 +148,9 @@ Settings › Talk & listen › FM broadcast step, `radio_settings_t.bcast_step`,
 
 Either way any frequency can be typed in: 90.2 is tuned and heard as entered.
 
+The setting is also the region's: with 100 kHz the receiver's de-emphasis is 50 us and the FM radio shows the European
+programme types, with 200 kHz the de-emphasis is 75 us (`hal_bcast.h` `deemph`, applied when the receiver powers up).
+
 ### 4.5 Board glue
 
 The HR_C7000 boards share one composition, `platform/hrc7000/bcast_hrc.c` (`hrc_bcast_init`): the RDA5807M driver on
@@ -158,12 +161,31 @@ are on its hardware page.
 The board decides how the broadcast reaches the speaker. The core keeps the channel receiver's audio off while the
 broadcast plays, so the two never ask for the speaker at once (hal_bcast.h `audio`).
 
+### 4.6 FM radio
+
+**Tools > FM radio** (`CONFIG_FM_RADIO`, on with `CONFIG_BCAST_FM`; shown with `UI_FEAT_BCAST`) plays the band on its own
+screen (`core/ui/ui_fmradio.c`), after the FM radio of RadioWorks (W2WFP, MIT).
+
+| Item | Behavior |
+|---|---|
+| Station | `RREQ_FMR` (Hz, 0 = end): `view.fmr` is set and `view.ch` is the station, an FM, receive only channel. The channel or VFO it replaced comes back when the screen closes, on PTT, and before any request that retunes the radio (channel, zone, VFO, scan, dual watch, hotspot, panorama, TETRA). `persist()` saves nothing of it |
+| While it plays | the channel isn't received. A scan or dual watch ends when it starts. VOX is off in the whole broadcast band |
+| PTT | talks on the channel. The station comes back once the channel has been quiet for 5 s |
+| Search | `RREQ_FMR_SEEK` (1 up, -1 down), `core/radio/radio_fmr.c`: tunes 87.5-108 MHz in 100 kHz steps, silent, and stops where the receiver reports a station (FM_TRUE) of at least 32 dBuV that is stronger than the point after it. A strong station's neighbors aren't stations of their own. Once round with nothing found ends where it began. The chip's own seek isn't used: it stops on its 50 kHz grid beside a station |
+| RDS | `hal_bcast.h` `rds`: a group when the chip has a new one (0x02 RDS_EN b3; 0x0A RDSR b15; blocks A-D in 0x0C-0x0F; error levels of A and B in 0x0B b3:2 and b1:0, block E b4), read at the status poll. `core/radio/rds.c` makes the name (PS), text (RT, 2A and 2B), programme type and PI code of them, from the decoder of WaveX with EA7JRS's character set (GPL-3.0-or-later). C and D have no error level, so a piece counts once it came twice alike |
+| Meter | broadcast scale, here and on Home: -82 dBm (a quiet frequency) to -42 dBm; the status strip's bars at -76, -68, -60 and -52 dBm |
+| Memories | 20, in the settings area ([codeplug-settings.md](codeplug-settings.md)): key 0x1E20 + slot, the frequency in 10 kHz units (u16 LE) and up to 8 bytes of name (Latin-1). 0x1E3F: the station played last |
+| Debug link | `fmr`, `fmr.seeking`, `fmr.stereo`, `rds.pi`, `rds.pty`, `rds.name`, `rds.text` while `bcast` is 1 |
+
+Tests: `rdsTest`, `radioListenBandsTest` (test_fmr), `rda5807mTest`, `uiFlowTest` (FM radio flows).
+
 ## 5. Build switches
 
 | Switch | Default | Covers |
 |---|---|---|
 | `CONFIG_AM_RX` | on with FM; off where the receiver has no AM | `radio_am.c` in the radio core, the 8.33 kHz VFO step; needs FM |
 | `CONFIG_BCAST_FM` | on; off where there is no broadcast receiver | `radio_bcast.c` in the radio core, the board's tuner glue, the step setting |
+| `CONFIG_FM_RADIO` | as `CONFIG_BCAST_FM` | Tools > FM radio (4.6) |
 
 The board must also set the capability bits; without them the code does nothing at run time. Per-board defaults:
 [feature-matrix.md](../feature-matrix.md).

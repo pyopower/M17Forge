@@ -126,6 +126,27 @@ static const flow_t flows_ysf[] = {
 #endif
 
 static const flow_t flows[] = {
+#if CONFIG_FM_RADIO && CONFIG_PANORAMA && CONFIG_SSTV
+#if CONFIG_TETRA
+#define FMR_OPEN	"ok 6 up up up up ok"
+#else
+#define FMR_OPEN	"ok 6 up up up ok"
+#endif
+	{ "FM radio opens", "bcast", FMR_OPEN, "screen=fmradio shows=FM_radio shows=100.0 shows=MHz shows=Mono", 7, false },
+	{ "FM radio: Up finds the next station and its name", "bcast " FMR_OPEN, "up wait:1000",
+	  "screen=fmradio shows=98.0 shows=Stereo shows=RADIO", 1, false },
+	{ "FM radio: a frequency typed", "bcast " FMR_OPEN, "9 6 3 ok", "screen=fmradio shows=96.3", 4, false },
+	{ "FM radio: not a broadcast frequency", "bcast " FMR_OPEN, "1 4 6 ok",
+	  "screen=fmradio toast=Not_an_FM_broadcast_frequency", 4, false },
+	{ "FM radio: Back clears the digits, then leaves", "bcast " FMR_OPEN, "9 back back", "screen=tools", 3, false },
+	{ "FM radio: Home shows the channel again", "bcast " FMR_OPEN, "long:back", "screen=home hides=100.0", 1, false },
+	{ "FM radio: a station saved with its name", "bcast " FMR_OPEN " up wait:1000", "long:ok ok",
+	  "screen=fmradio-mems shows=98.0 shows=RADIO", 2, true },
+	{ "FM radio: a memory plays", "bcast " FMR_OPEN " up wait:1000 long:ok 9 0 ok wait:1000 ok", "down ok",
+	  "screen=fmradio shows=98.0 shows=RADIO", 2, true },
+	{ "FM radio: a memory removed", "bcast " FMR_OPEN " up wait:1000 long:ok ok", "down long:ok",
+	  "screen=fmradio-mems toast=Memory_removed hides=RADIO", 2, true },
+#endif
 #if CONFIG_PANORAMA
 	// Tools > Panorama: the last tool where there is no TETRA, the one before it where there is
 #if CONFIG_TETRA
