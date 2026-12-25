@@ -183,6 +183,10 @@ Every page's footer has two help cards: the community group (`COMMUNITY_URL` in 
 `static/js/report.js`) links the same two. Their icons are CSS masks (`.icon-*` in `site.css`), drawn in the text
 color.
 
+A third card shares the site's home page, in the page's language: plain links to WhatsApp, Telegram, Facebook and X (no
+script or picture of theirs is loaded), the device's own share menu and "Copy link" where the browser has them
+(`static/js/share.js`).
+
 Every page's footer ends with a faint build stamp: the firmware release the flasher installs (linked to its GitHub
 release; left out before the first release), a Changelog link to the GitHub releases, the commit the site was built from
 (`-dirty` with uncommitted changes, linked to the commit) and the build time in UTC. `data/site.json` has the same

@@ -54,6 +54,19 @@
 			<span class="icon icon-github help-card-icon" aria-hidden="true"></span>
 			<span><strong>{{t footer.issues_title}}</strong><span class="small muted">{{t footer.issues_text}}</span></span>
 		</a>
+		<div class="help-card share-card">
+			<div>
+				<strong>{{t footer.share_title}}</strong>
+				<div class="share-links" data-url="{{ share }}">
+					<button type="button" class="share-native" hidden>{{t footer.share_button}}</button>
+					<a href="https://wa.me/?text={{ share }}" target="_blank" rel="noopener">WhatsApp</a>
+					<a href="https://t.me/share/url?url={{ share }}" target="_blank" rel="noopener">Telegram</a>
+					<a href="https://www.facebook.com/sharer/sharer.php?u={{ share }}" target="_blank" rel="noopener">Facebook</a>
+					<a href="https://x.com/intent/post?url={{ share }}" target="_blank" rel="noopener">X</a>
+					<button type="button" class="share-copy" data-done="{{t footer.share_copied}}" hidden>{{t footer.share_copy}}</button>
+				</div>
+			</div>
+		</div>
 	</div>
 	{{{ footer }}}
 	<div class="wrap footer-row">
