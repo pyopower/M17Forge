@@ -1,5 +1,7 @@
 # M17Forge
 
+**[Install it from your browser](https://pyopower.github.io/M17Forge/flash/)** · **[Telegram group: questions, help and news](https://t.me/+LKcCbWGRnoU4ODg0)**
+
 **M17, D-STAR, YSF, dPMR, POCSAG and OOK remotes for the TYT MD-UV380 and similar radios, and TETRA (receive only,
 RX) on the Baofeng DM-32UV.** M17Forge is
 [RadioFoundry](https://github.com/radiofoundry/radiofoundry) (free multi-mode firmware: DMR, FM, P25, NXDN and more)
