@@ -958,11 +958,72 @@ enum { I_VOICE, I_NET, I_CC, I_LA, I_CARRIER, I_MAIN, I_LEVEL, I_QUALITY, I_OFFS
 // Direct mode has no cell: the rows it shows
 static const uint8_t direct_rows[] = { I_VOICE, I_RELAY, I_NET, I_CARRIER, I_LEVEL, I_QUALITY, I_OFFSET };
 
+// The diagnostic build's rows above the page's own: a photo of them is the whole report
+#include "../radio/radio_tetra.h"
+__attribute__((weak)) char board_diag_rf(void) { return '?'; }
+#define DIAG_ROWS	(2u + 2u * TETRA_DIAG_AF)
+
+static void diag_item(uint16_t i, ui_item_t *it)
+{
+	static const char hex[] = "0123456789ABCDEF";
+	tetra_diag_t d;
+	sbuf_t l, b;
+
+	radio_tetra_diag(&d);
+	sb_init(&l, it->label, sizeof it->label);
+	sb_init(&b, it->value, sizeof it->value);
+	if (i == 0) {
+		sb_str(&l, "OK = DIAG  RF ");
+		sb_chr(&l, board_diag_rf());
+		if (!d.step) {
+			sb_chr(&b, '-');
+		} else if (d.step <= d.steps) {
+			sb_u32(&b, d.step, 1);
+			sb_chr(&b, '/');
+			sb_u32(&b, d.steps, 1);
+			sb_chr(&b, ' ');
+		} else {
+			sb_str(&b, "END ");
+		}
+		return;
+	}
+	if (i == 1) {
+		sb_str(&l, "Best");
+		if (d.best) {
+			sb_u32(&b, d.best_af + 1u, 1);
+			sb_chr(&b, d.best_pol ? '-' : '+');
+			sb_chr(&b, ' ');
+			sb_u32(&b, d.best_scale, 1);
+		} else {
+			sb_chr(&b, '-');
+		}
+		sb_str(&b, "  ");
+		sb_i32(&b, d.dbm);
+		sb_str(&b, " dBm");
+		return;
+	}
+	const tetra_diag_row_t *r = &d.row[(i - 2u) / 2u];
+	uint8_t p = (uint8_t)((i - 2u) & 1u);
+
+	for (int s = 12; s >= 0; s -= 4)
+		sb_chr(&l, hex[r->af >> s & 15u]);
+	sb_chr(&l, p ? '-' : '+');
+	if (!p) {
+		sb_chr(&l, ' ');
+		sb_u32(&l, r->mean, 1);
+	}
+	sb_u32(&b, r->pol[p].good, 1);
+	sb_chr(&b, '/');
+	sb_u32(&b, r->pol[p].bad, 1);
+	sb_chr(&b, ' ');
+	sb_u32(&b, r->pol[p].scale, 1);
+}
+
 static uint16_t info_count(void)
 {
 	tetra_view_t v;
 
-	return !ui_svc_tetra_view(&v) ? 0 : v.direct ? sizeof direct_rows : (uint16_t)(I_NB + v.nb_n);
+	return !ui_svc_tetra_view(&v) ? 0 : (uint16_t)(DIAG_ROWS + (v.direct ? sizeof direct_rows : (uint16_t)(I_NB + v.nb_n)));
 }
 
 static void info_item(uint16_t i, ui_item_t *it)
@@ -975,6 +1036,11 @@ static void info_item(uint16_t i, ui_item_t *it)
 	tetra_view_t v;
 	sbuf_t b;
 
+	if (i < DIAG_ROWS) {
+		diag_item(i, it);
+		return;
+	}
+	i = (uint16_t)(i - DIAG_ROWS);
 	if (!ui_svc_tetra_view(&v) || i >= (v.direct ? (int)sizeof direct_rows : I_NB + v.nb_n))
 		return;
 	sb_init(&b, it->value, sizeof it->value);
@@ -1035,7 +1101,12 @@ static void info_select(uint16_t i, bool hold)
 	tetra_view_t v;
 
 	(void)hold;
-	if (i == I_VOICE && ui_svc_tetra_view(&v) && !v.voice)
+	if (i == 0) {
+		radio_tetra_diag_start();
+		ui_dirty();
+		return;
+	}
+	if (i == DIAG_ROWS + I_VOICE && ui_svc_tetra_view(&v) && !v.voice)
 		ui_push(SCR_TETRA_VOICE, 0);
 }
 

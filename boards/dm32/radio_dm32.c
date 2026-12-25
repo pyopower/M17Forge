@@ -390,12 +390,22 @@ static uint16_t dmr_bw(void)
 	return wide_rx ? (uint16_t)(fd.variant->bw_dmr | FD6818_BW_WIDEST) : fd.variant->bw_dmr;
 }
 
+extern volatile uint16_t tetra_diag_af;
+void board_tetra_diag_af(void);
+char board_diag_rf(void);
+char board_diag_rf(void) { return rf_unlocked ? '-' : rf_b ? 'B' : 'A'; }
+void board_tetra_diag_af(void)
+{
+	if (wide_rx)
+		fd6818_write(&fd, FD6818_REG_AF, tetra_diag_af ? tetra_diag_af : FD6818_AF_WIDE);
+}
+
 static void air_wide(bool on)
 {
 	wide_rx = on;
 	fd6818_set_bandwidth(&fd, dmr_bw());
 	// Back to the DMR table's word, which set-up B has another of (hardware-dm32.md 8.10)
-	fd6818_write(&fd, FD6818_REG_AF, on ? FD6818_AF_WIDE : rf_b ? FD6818_AF_DMR_B : FD6818_AF_FM);
+	fd6818_write(&fd, FD6818_REG_AF, on ? (tetra_diag_af ? tetra_diag_af : FD6818_AF_WIDE) : rf_b ? FD6818_AF_DMR_B : FD6818_AF_FM);
 }
 #else
 static uint16_t dmr_bw(void) { return fd.variant->bw_dmr; }
