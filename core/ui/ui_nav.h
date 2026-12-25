@@ -47,7 +47,7 @@ typedef enum {
 	SCR_SATELLITE_TEXT,		// one 69-character TLE line
 	SCR_SIG_CHAIN,			// Settings > Signaling tones: one event's five steps (arg = sig_event_t)
 	SCR_OOK, SCR_OOK_EDIT, SCR_OOK_CODE,	// Tools > OOK remote: memories, one memory, its code (CONFIG_OOK)
-	SCR_TETRA, SCR_TETRA_GROUPS, SCR_TETRA_VOICE, SCR_TETRA_SEARCH, SCR_TETRA_MEMS, SCR_TETRA_MEM,
+	SCR_TETRA, SCR_TETRA_GROUPS, SCR_TETRA_VOICE, SCR_TETRA_SEARCH, SCR_TETRA_MEMS, SCR_TETRA_MEM, SCR_TETRA_KEY,
 	SCR_TETRA_INFO,			// Tools > TETRA: the system, its options and groups, why no call is heard, searches,
 					// memories, one memory, the network (CONFIG_TETRA)
 	SCR_YSF_WX,			// WIRES-X: the node's rooms (Quick tile 3 in YSF, CONFIG_YSF)

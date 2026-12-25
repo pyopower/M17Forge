@@ -1841,6 +1841,17 @@ run-cptag: codeplugTagTest
 	./codeplugTagTest
 .PHONY: run-cptag
 
+# A TETRA network's key in the codeplug (core/tetra/tetra_netkey.c)
+TESTS   += tetraNetkeyTest
+TETRANK := $(CPTAG) $(CORE)/codeplug/codeplug_tag.c $(CORE)/codeplug/codeplug_records.c $(CORE)/tetra/tetra_netkey.c $(CORE)/ui/fmt.c $(CORE)/ui/i18n.c
+tetraNetkeyTest: tetraNetkeyTest.c $(TETRANK) $(LANG_H) $(CORE)/tetra/tetra_netkey.h $(wildcard $(CORE)/codeplug/*.h) sim/sim_flash.h
+	$(CC) $(CFLAGS) -I$(ROOT)/hal -I. -Wshadow -DCONFIG_TETRA=1 -o $@ tetraNetkeyTest.c $(TETRANK)
+
+run: run-tetra-netkey
+run-tetra-netkey: tetraNetkeyTest
+	./tetraNetkeyTest
+.PHONY: run-tetra-netkey
+
 # P25 in the codeplug (core/p25/p25_codeplug.c): the shared vectors, conventional and trunked set-ups; built with the
 # trunked part off as well
 TESTS   += p25CodeplugTest p25CodeplugConvTest

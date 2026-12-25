@@ -2628,6 +2628,14 @@ bool ui_svc_tetra_group(uint8_t i, tetra_heard_t *g) { return tetra_rx_group(&si
 bool ui_svc_tetra_mark(uint32_t ssi, bool on) { return tetra_rx_mark(&sim_tetra, ssi, on); }
 void ui_svc_tetra_forget(uint32_t ssi) { tetra_rx_forget(&sim_tetra, ssi); }
 void ui_svc_tetra_filter(bool on) { tetra_rx_filter(&sim_tetra, on); }
+bool ui_svc_tetra_key(uint16_t mcc, uint16_t mnc, uint8_t alg, const uint8_t *key)
+{
+	(void)mcc;
+	(void)mnc;
+	sim_tetra_view.key = alg;
+	sim_tetra_view.key_bad = alg && key[0] == 0xFF;	// the wrong one
+	return true;
+}
 void ui_svc_tetra_private(bool on) { tetra_rx_private(&sim_tetra, on); }
 bool ui_svc_tetra_direct(bool on) { sim_tetra_set(on ? "direct" : "idle"); return true; }
 void ui_svc_tetra_tune(uint32_t hz)

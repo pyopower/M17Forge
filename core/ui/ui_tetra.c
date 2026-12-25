@@ -15,6 +15,7 @@
 #include "storage/storage.h"
 
 #if CONFIG_TETRA
+#include "tetra/tetra_tea.h"
 #include "tetra/tetra_rx.h"
 #include "tetra/tetra_scan.h"
 #include "tetra/tetra_mem.h"
@@ -45,6 +46,20 @@ static void sb_net(sbuf_t *b, const tetra_view_t *v)	// "213/112"
 	sb_u32(b, v->mcc, 3);
 	sb_chr(b, '/');
 	sb_u32(b, v->mnc, 1);
+}
+
+// The network's encryption: the key there is, or whether it offers any
+static void sb_enc(sbuf_t *b, const tetra_view_t *v)
+{
+	if (v->key && v->key_bad) {
+		sb_str(b, TR(TETRA_VALUE_KEY_WRONG, "Wrong key"));
+	} else if (v->key) {
+		sb_str(b, TR(TETRA_VALUE_KEY, "Key"));
+		sb_str(b, " TEA");
+		sb_chr(b, (char)('0' + v->key));
+	} else {
+		sb_str(b, v->air_enc ? TR(TETRA_VALUE_OFFERED, "Offered") : TR(TETRA_VALUE_NONE, "None"));
+	}
 }
 
 // How well the blocks come in, as signal bars: the level alone says nothing about a signal that fades or overlaps
@@ -535,7 +550,7 @@ bool ui_tetra_from_vfo(uint32_t hz)
 
 // --- The options: the mode, the filter, private calls; then the groups: marked ones, then the latest heard. Digits type one, as "Add group" does ---
 
-enum { G_MODE, G_SEARCH, G_MEMS, G_HEAR, G_PRIVATE, G_ADD, G_FIRST };	// the rows above the groups
+enum { G_MODE, G_SEARCH, G_MEMS, G_HEAR, G_PRIVATE, G_ADD, G_KEY, G_FIRST };	// the rows above the groups
 
 static char digits[8 + 1];
 static uint8_t ndigits;
@@ -580,6 +595,12 @@ static void groups_item(uint16_t i, ui_item_t *it)
 		}
 		if (i == G_ADD) {
 			str_copy(it->label, sizeof it->label, TR(TETRA_ROW_ADD, "Add group"));
+			return;
+		}
+		if (i == G_KEY) {
+			str_copy(it->label, sizeof it->label, TR(TETRA_TITLE_KEY, "Encryption key"));
+			if (v.key)
+				sb_enc(&b, &v);
 			return;
 		}
 		if (i == G_PRIVATE) {
@@ -635,6 +656,9 @@ static void groups_select(uint16_t i, bool hold)
 		return;
 	} else if (i == G_MEMS) {
 		ui_push(SCR_TETRA_MEMS, 0);
+		return;
+	} else if (i == G_KEY) {
+		ui_push(SCR_TETRA_KEY, 0);
 		return;
 	} else if (i == G_ADD) {
 		adding = true;
@@ -736,6 +760,193 @@ const ui_scr_def_t ui_tetra_groups_screen = {
 	.hint = TRN(TETRA_HINT_GROUPS, "OK mark  # remove  Back"),
 	.count = groups_count, .item = groups_item, .select = groups_select, .context = groups_context, .key = groups_key, .body = groups_body,
 	.enter = groups_enter,
+};
+
+// --- The network's key, typed: 20 hexadecimal digits. The keypad has 0-9; Up / Down and the knob step the last one 0-F,
+// as a P25 NAC in the channel editor ---
+
+enum { K_CIPHER, K_NET, K_STATE, K_SAVE, K_DELETE };
+#define KEY_DIGITS	(2u * TETRA_KEY_BYTES)
+
+static uint8_t kd[KEY_DIGITS], kd_n;	// a digit each, 0-15
+static uint8_t k_alg;			// 1-3
+static bool k_net;			// k_mcc, k_mnc known: the network the key is for, not changed while one is typed
+static uint16_t k_mcc, k_mnc;
+static bool k_delete;			// OK once on Delete
+
+static void key_clear(void)
+{
+	memset(kd, 0, sizeof kd);
+	kd_n = 0;
+	k_delete = false;
+}
+
+static bool key_view(tetra_view_t *v)
+{
+	if (!ui_svc_tetra_view(v))
+		return false;
+	if (v->cell && !v->direct && (!k_net || !kd_n)) {
+		k_mcc = v->mcc;
+		k_mnc = v->mnc;
+		k_net = true;
+	}
+	return true;
+}
+
+static void key_enter(void)
+{
+	tetra_view_t v;
+
+	key_clear();
+	k_net = false;
+	k_alg = key_view(&v) && v.key ? v.key : (uint8_t)TETRA_TEA1;
+}
+
+static uint16_t key_count(void)
+{
+	tetra_view_t v;
+
+	return !key_view(&v) ? 0 : v.key ? K_DELETE + 1 : K_SAVE + 1;
+}
+
+static void key_item(uint16_t i, ui_item_t *it)
+{
+	static const tr_id_t names[] = {
+		TRN(TETRA_LABEL_CIPHER, "Cipher"), TRN(TETRA_LABEL_NETWORK, "Network"), TRN(TETRA_LABEL_AIR_ENC, "Encryption"),
+		TRN(TETRA_ROW_KEY_SAVE, "Save key"), TRN(TETRA_ROW_KEY_DELETE, "Delete key") };
+	tetra_view_t v;
+	sbuf_t b;
+
+	if (i > K_DELETE || !key_view(&v))
+		return;
+	str_copy(it->label, sizeof it->label, tr(names[i]));
+	sb_init(&b, it->value, sizeof it->value);
+	if (i == K_CIPHER) {
+		sb_str(&b, "TEA");
+		sb_chr(&b, (char)('0' + k_alg));
+	} else if (i == K_NET && k_net) {
+		v.mcc = k_mcc;
+		v.mnc = k_mnc;
+		sb_net(&b, &v);
+	} else if (i == K_NET) {
+		sb_chr(&b, '-');
+	} else if (i == K_STATE) {
+		sb_enc(&b, &v);
+	} else if (i == K_SAVE) {
+		sb_u32(&b, kd_n, 1);
+		sb_chr(&b, '/');
+		sb_u32(&b, KEY_DIGITS, 1);
+	}
+}
+
+static const char *key_body(void)
+{
+	static char t[KEY_DIGITS + KEY_DIGITS / 4u + 1u];
+	sbuf_t b;
+
+	sb_init(&b, t, sizeof t);
+	for (unsigned k = 0; k < kd_n; k++) {
+		if (k && k % 4u == 0)
+			sb_chr(&b, ' ');
+		sb_hex(&b, kd[k], 1);
+	}
+	if (kd_n < KEY_DIGITS)
+		sb_chr(&b, '_');
+	return t;
+}
+
+static bool key_put(uint8_t alg, const uint8_t *key)
+{
+	if (codeplug_foreign()) {
+		ui_toast(TR(OOK_WHY_FOREIGN, "Another firmware's codeplug: not saved"));
+		return false;
+	}
+	if (ui_svc_tetra_key(k_mcc, k_mnc, alg, key))
+		return true;
+	ui_toast(TR(OOK_WHY_BUSY, "Busy saving: try again"));
+	return false;
+}
+
+static void key_save(void)
+{
+	uint8_t key[TETRA_KEY_BYTES];
+
+	if (kd_n < KEY_DIGITS) {
+		ui_toast(TR(TETRA_TOAST_KEY_DIGITS, "Type its 20 digits"));
+		return;
+	}
+	if (!k_net) {
+		ui_toast(TR(TETRA_TOAST_KEY_NO_NETWORK, "No network yet"));
+		return;
+	}
+	for (unsigned k = 0; k < sizeof key; k++)
+		key[k] = (uint8_t)(kd[2 * k] << 4 | kd[2 * k + 1]);
+	if (key_put(k_alg, key)) {
+		key_clear();
+		ui_frame()->focus = K_STATE;		// what the network says of it
+		ui_toast(TR(TOAST_SAVED, "Saved"));
+	}
+	memset(key, 0, sizeof key);
+}
+
+static void key_select(uint16_t i, bool hold)
+{
+	(void)hold;
+	if (i == K_CIPHER) {
+		k_alg = (uint8_t)(k_alg % TETRA_TEA3 + 1);
+	} else if (i == K_SAVE) {
+		key_save();
+	} else if (i == K_DELETE && !k_delete) {
+		k_delete = true;
+		ui_toast(TR(TETRA_TOAST_KEY_DELETE, "OK again deletes it"));
+	} else if (i == K_DELETE && key_put(TETRA_TEA_NONE, NULL)) {
+		k_delete = false;
+		ui_frame()->focus = K_STATE;
+		ui_toast(TR(OOK_TOAST_DELETED, "Deleted"));
+	}
+	ui_dirty();
+}
+
+static bool key_key(const input_event_t *ev)
+{
+	bool press = ev->gesture == GESTURE_PRESS;
+	int dir = ev->action == ACT_NAV_UP ? 1 : ev->action == ACT_NAV_DOWN ? -1 :
+		ev->action == ACT_ENC_STEP ? (ev->value > 0 ? 1 : -1) : 0;
+
+	if ((press || dir) && ev->action != ACT_SELECT)
+		k_delete = false;
+	if (ev->action >= ACT_DIGIT_0 && ev->action <= ACT_DIGIT_9) {
+		if (press && kd_n < KEY_DIGITS) {
+			kd[kd_n++] = (uint8_t)(ev->action - ACT_DIGIT_0);
+			ui_dirty();
+		}
+		return true;
+	}
+	if (press && ev->action == ACT_CONTEXT) {	// the cipher, half typed too
+		k_alg = (uint8_t)(k_alg % TETRA_TEA3 + 1);
+		ui_dirty();
+		return true;
+	}
+	if (!kd_n)
+		return false;
+	if (dir) {
+		if (ev->gesture != GESTURE_UP)
+			kd[kd_n - 1u] = (uint8_t)((kd[kd_n - 1u] + dir) & 15);
+	} else if (press && ev->action == ACT_BACK) {
+		kd[--kd_n] = 0;
+	} else if (press && ev->action == ACT_SELECT) {
+		key_save();
+	} else {
+		return false;
+	}
+	ui_dirty();
+	return true;
+}
+
+const ui_scr_def_t ui_tetra_key_screen = {
+	.name = "tetra-key", .flags = SF_LIST | SF_FIELD, .prefix = TRN(TETRA_TITLE_KEY, "Encryption key"),
+	.hint = TRN(TETRA_HINT_KEY, "0-9  Up Down A-F  # cipher"), .empty = TRN(TETRA_WHY_NO_RECEIVER, "Not on this radio"),
+	.count = key_count, .item = key_item, .select = key_select, .body = key_body, .key = key_key, .enter = key_enter,
 };
 
 // --- Memories: a network or a direct mode channel, its groups and its name, in the codeplug (tetra_mem.h) ---
@@ -1166,15 +1377,7 @@ static void info_item(uint16_t i, ui_item_t *it)
 	case I_QUALITY: sb_u32(&b, v.quality, 1); sb_chr(&b, '%'); break;
 	case I_OFFSET: sb_i32(&b, v.off_hz); sb_str(&b, " Hz"); break;
 	default:
-		if (v.key && v.key_bad) {
-			sb_str(&b, TR(TETRA_VALUE_KEY_WRONG, "Wrong key"));
-		} else if (v.key) {
-			sb_str(&b, TR(TETRA_VALUE_KEY, "Key"));
-			sb_str(&b, " TEA");
-			sb_chr(&b, (char)('0' + v.key));
-		} else {
-			sb_str(&b, v.air_enc ? TR(TETRA_VALUE_OFFERED, "Offered") : TR(TETRA_VALUE_NONE, "None"));
-		}
+		sb_enc(&b, &v);
 		break;
 	}
 }

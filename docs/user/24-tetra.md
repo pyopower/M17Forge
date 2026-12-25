@@ -56,11 +56,28 @@ goes back to the call.
 ## Encrypted networks
 
 A network that encrypts its air interface (TEA1, TEA2 or TEA3) is heard with its key, if you have it: nothing here finds
-one. In the web Codeplug Editor, **Systems**, add a **TETRA** system with the network's **MCC** and **MNC**, then **Add
-key**: the cipher (1, 2 or 3) and the 10-byte key (the cell's SCK or CCK). Write the codeplug to the radio. The radio
-picks the key by the network it receives; the cell's info page says **Key TEA2** (or 1, 3) while it decrypts, **Wrong
-key** when what it decrypts makes no sense. Direct mode encryption isn't there yet. Not tried on an encrypted network on
-the air yet.
+one. The key is 20 hexadecimal digits (10 bytes: the cell's SCK or CCK).
+
+**On the radio**, while it receives the network: **OK > Encryption key**.
+
+| Key | |
+|---|---|
+| **0**-**9** | Type a digit |
+| **Up** / **Down** or the knob | Change the last digit typed, through 0-9 and A-F: **9** and one up is A, **0** and one down is F |
+| **#** | The cipher: TEA1, TEA2, TEA3 |
+| **Back** | Take the last digit away |
+| **OK** | Save, with the 20 digits typed |
+
+The key is saved for the network on the screen, in place of the one it had. The **Encryption** row says what the radio
+makes of it: **Key TEA2** (or 1, 3), and **Wrong key** once what it decrypts makes no sense, which takes some traffic.
+The radio never shows a saved key. **Delete key**, **OK** twice, removes it.
+
+**In the web Codeplug Editor**: **Systems**, add a **TETRA** system with the network's **MCC** and **MNC**, then **Add
+key** with the cipher (1, 2 or 3) and the key, and write the codeplug to the radio. A key typed on the radio is there
+too, to change or delete.
+
+The radio picks the key by the network it receives, up to 8 systems of all kinds. Direct mode encryption isn't there
+yet. Not tried on an encrypted network on the air yet.
 
 ## Channels
 

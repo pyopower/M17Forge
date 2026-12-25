@@ -22,6 +22,8 @@
 #include "settings/settings.h"
 #include "storage/storage.h"
 #include "codeplug/codeplug_records.h"
+#include "tetra/tetra_netkey.h"
+#include "ui/i18n.h"
 #include "dsp/rx_agc.h"
 
 #define RING		4096u	// samples, a power of two: 128 ms at 32 kHz; a call and a redraw together take their time
@@ -103,7 +105,7 @@ _Static_assert(BLOB_LEN <= SETTINGS_PAGE_BYTES, "TETRA's blob fits a record");
 static tetra_rx_t *take(void);
 static void ask_key(const tetra_view_t *v);
 #define NET_NONE	0xFFFFFFFFu
-static uint32_t key_net = NET_NONE;	// the UI's: the network last looked up for a key, as MCC << 16 | MNC
+static volatile uint32_t key_net = NET_NONE;	// the UI's: the network last looked up for a key, as MCC << 16 | MNC
 
 static void put32(uint8_t *p, uint32_t v)
 {
@@ -821,33 +823,65 @@ bool ui_svc_tetra_group(uint8_t i, tetra_heard_t *g)
 
 // --- The network's key: a codeplug system of type 14 with the cell's MCC and MNC (tetra.md, Air interface encryption).
 // Looked up by the housekeeping task when the UI sees a network it hasn't looked for yet ---
-static uint16_t rd16(const uint8_t *p) { return (uint16_t)(p[0] | p[1] << 8); }
+static void wipe(uint8_t key[TETRA_KEY_BYTES])
+{
+	for (volatile uint8_t *p = key; p < key + TETRA_KEY_BYTES; p++)
+		*p = 0;
+}
 
 static void key_job(void *ctx)
 {
 	uint32_t net = (uint32_t)(uintptr_t)ctx;
-	uint8_t block[CODEPLUG_SYS_HDR + 4u], key[TETRA_KEY_BYTES];
-	tetra_tea_t alg = TETRA_TEA_NONE;
-	tetra_rx_t *rx;
+	uint8_t key[TETRA_KEY_BYTES];
+	tetra_tea_t alg = tetra_netkey_find((uint16_t)(net >> 16), (uint16_t)net, key);
+	tetra_rx_t *rx = take();
 
-	for (uint8_t n = 0; n < CODEPLUG_SYSTEMS_RUN && alg == TETRA_TEA_NONE; n++) {
-		codeplug_system_t s;
-
-		if (codeplug_system(n, &s, block, 4) < 4 || s.type != CODEPLUG_SYSTYPE_TETRA ||
-		    (rd16(block) & 0x3FFu) != net >> 16 || (rd16(block + 2) & 0x3FFFu) != (net & 0xFFFFu))
-			continue;
-		for (unsigned a = TETRA_TEA1; a <= TETRA_TEA3 && alg == TETRA_TEA_NONE; a++)
-			if (codeplug_traffic_key(n, (uint8_t)a, 0, key, sizeof key) == (int)sizeof key)
-				alg = (tetra_tea_t)a;
-	}
-	rx = take();
 	if (rx != NULL) {
 		if (!rx->direct && ((uint32_t)rx->dl.mcc << 16 | rx->dl.mnc) == net)
 			tetra_rx_key(rx, alg, alg != TETRA_TEA_NONE ? key : NULL);
 		xSemaphoreGive(lock);
 	}
-	for (volatile uint8_t *p = key; p < key + sizeof key; p++)
-		*p = 0;
+	wipe(key);
+}
+
+// The key the UI puts in: filled in by its task while no job is pending
+static struct {
+	uint16_t mcc, mnc;
+	tetra_tea_t alg;		// TETRA_TEA_NONE: remove it
+	uint8_t key[TETRA_KEY_BYTES];
+} put;
+
+static void put_job(void *ctx)
+{
+	tetra_netkey_t r = tetra_netkey_store(put.mcc, put.mnc, put.alg, put.alg != TETRA_TEA_NONE ? put.key : NULL);
+
+	(void)ctx;
+	wipe(put.key);
+	key_net = NET_NONE;			// the next view looks it up again
+	if (r != TETRA_NETKEY_OK) {
+		ui_event_t ev;
+
+		memset(&ev, 0, sizeof ev);
+		ev.kind = UI_EV_SAVE_FAILED;
+		ev.why = r == TETRA_NETKEY_FULL ? TRN(TETRA_WHY_KEY_FULL, "No room for another network's key: not saved") :
+			TRN(STORE_ERR_CODEPLUG_WRITE, "Couldn't write the codeplug: not saved");
+		ui_notify(&ev);
+	}
+}
+
+bool ui_svc_tetra_key(uint16_t mcc, uint16_t mnc, uint8_t alg, const uint8_t *key)
+{
+	if (storage_job_busy())
+		return false;
+	put.mcc = mcc;
+	put.mnc = mnc;
+	put.alg = (tetra_tea_t)alg;
+	if (alg != TETRA_TEA_NONE)
+		memcpy(put.key, key, sizeof put.key);
+	if (storage_job_post(put_job, NULL))
+		return true;
+	wipe(put.key);
+	return false;
 }
 
 // The UI's view: a network not looked up yet

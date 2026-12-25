@@ -168,6 +168,8 @@ static const struct { const char *name, *script; } gallery[] = {
 	{ "tetra_groups", "tetra:mark ok 6 up ok ok" },
 	{ "tetra_groups_all", "tetra:idle ok 6 up ok ok down down down down down ok" },
 	{ "tetra_groups_add", "tetra:mark ok 6 up ok ok 1 0 4" },
+	{ "tetra_key", "tetra:idle ok 6 up ok ok down down down down down down ok ctx 0 1 2 3 4 5 6 7 8 9 up" },
+	{ "tetra_key_there", "tetra:idle ok 6 up ok ok down down down down down down ok ctx 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 ok" },
 	{ "tetra_direct", "tetra:direct ok 6 up ok" },
 	{ "tetra_direct_call", "tetra:directcall ok 6 up ok" },
 	{ "tetra_direct_held", "tetra:directheld ok 6 up ok" },

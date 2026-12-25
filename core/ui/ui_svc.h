@@ -273,6 +273,9 @@ bool ui_svc_tetra_group(uint8_t i, tetra_heard_t *g);
 bool ui_svc_tetra_mark(uint32_t ssi, bool on);
 void ui_svc_tetra_forget(uint32_t ssi);	// out of the list
 void ui_svc_tetra_filter(bool on);
+// The network's key into the codeplug, in place of the one it had, and into the receiver: alg 1-3 (TEA), key 10 bytes; alg
+// 0 removes it (key NULL). false: busy saving, try again; a write that fails later raises UI_EV_SAVE_FAILED
+bool ui_svc_tetra_key(uint16_t mcc, uint16_t mnc, uint8_t alg, const uint8_t *key);
 void ui_svc_tetra_private(bool on);	// private calls too
 bool ui_svc_tetra_direct(bool on);	// direct mode, or the network; false: this radio has no direct mode
 void ui_svc_tetra_tune(uint32_t hz);	// in the mode it is in

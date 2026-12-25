@@ -34,13 +34,19 @@ A network's, with a key the user has: the cell's static cipher key (class 2) or 
 of TEA1, TEA2 and TEA3 the network uses (EN 300 392-7). Nothing here finds a key. Direct mode's (EN 300 396-6) is
 not there yet.
 
-The key is put in with the Codeplug Editor: a system of type 14, TETRA ([channel-modes.md](channel-modes.md) 4),
+The key is put in on the radio (below) or with the Codeplug Editor: a system of type 14, TETRA ([channel-modes.md](channel-modes.md) 4),
 whose identity is the network's MCC and MNC (4 octets: two 16-bit little endian numbers, 10 and 14 bits used), with
 a traffic key (5.4) for the cipher the network uses: algorithm 1 TEA1, 2 TEA2, 3 TEA3, key ID 0, 10 key octets. No
 channel names it: when the receiver reads a cell's MCC and MNC the housekeeping task looks for such a system and gives
 its key to the receiver (`tetra_rx_key`); none, none is used. Tools > TETRA's info page shows it in its Encryption
 row: "Key TEA2", "Wrong key" while what it decrypts makes no sense, else whether the cell offers encryption. Keys are
 secrets as every traffic key is (channel-modes.md 8).
+
+On the radio, OK > Encryption key (`tetra-key`) takes 20 hexadecimal digits for the network received when the first was
+typed. `tetra_netkey_store` writes the same records in one write of the settings area: the network's system when there
+is one, else a new one in a free number of the 8 a radio runs ("TETRA 214/300", listen only, not shared), and one
+traffic key, in place of all the system had. Deleting removes the keys and leaves the system. Then the key is looked up
+again, so the receiver has it without leaving the network. The screen never shows a stored key.
 
 | | |
 |---|---|

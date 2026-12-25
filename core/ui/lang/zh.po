@@ -14,6 +14,16 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Glyphs: utf8\n"
 
+#: core/radio/radio_tetra.c
+msgctxt "TETRA_WHY_KEY_FULL"
+msgid "No room for another network's key: not saved"
+msgstr "无空间存放其他网络的密钥：未保存"
+
+#: core/radio/radio_tetra.c core/ui/ui_svc_storage.c
+msgctxt "STORE_ERR_CODEPLUG_WRITE"
+msgid "Couldn't write the codeplug: not saved"
+msgstr "电台频率写入失败：未保存"
+
 #: core/satellite/ui.c
 msgctxt "SATELLITE_ERR_TLE_SAVE"
 msgid "Couldn't save satellite TLE"
@@ -6150,11 +6160,6 @@ msgid "OK next picture"
 msgstr "OK 下一个"
 
 #: core/ui/ui_svc_storage.c
-msgctxt "STORE_ERR_CODEPLUG_WRITE"
-msgid "Couldn't write the codeplug: not saved"
-msgstr "电台频率写入失败：未保存"
-
-#: core/ui/ui_svc_storage.c
 msgctxt "STORE_ERR_CHANNEL_READ"
 msgid "Couldn't read the channel: not saved"
 msgstr "信道读取失败：未保存"
@@ -6278,6 +6283,26 @@ msgstr "未找到小区"
 msgctxt "TETRA_STATE_NO_CALL"
 msgid "No call"
 msgstr "无呼叫"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_VALUE_KEY_WRONG"
+msgid "Wrong key"
+msgstr "密钥无效"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_VALUE_KEY"
+msgid "Key"
+msgstr "密钥"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_VALUE_OFFERED"
+msgid "Offered"
+msgstr "支持"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_VALUE_NONE"
+msgid "None"
+msgstr "无"
 
 #: core/ui/ui_tetra.c
 msgctxt "TETRA_BODY_FROM"
@@ -6465,6 +6490,11 @@ msgid "Add group"
 msgstr "添加组"
 
 #: core/ui/ui_tetra.c
+msgctxt "TETRA_TITLE_KEY"
+msgid "Encryption key"
+msgstr "加密密钥"
+
+#: core/ui/ui_tetra.c
 msgctxt "TETRA_LABEL_PRIVATE"
 msgid "Private calls"
 msgstr "单呼"
@@ -6525,6 +6555,51 @@ msgid "OK mark  # remove  Back"
 msgstr "OK标记  #删除  返回"
 
 #: core/ui/ui_tetra.c
+msgctxt "TETRA_LABEL_CIPHER"
+msgid "Cipher"
+msgstr "算法"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_LABEL_NETWORK"
+msgid "Network"
+msgstr "网络"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_LABEL_AIR_ENC"
+msgid "Encryption"
+msgstr "加密"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_ROW_KEY_SAVE"
+msgid "Save key"
+msgstr "保存密钥"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_ROW_KEY_DELETE"
+msgid "Delete key"
+msgstr "删除密钥"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_TOAST_KEY_DIGITS"
+msgid "Type its 20 digits"
+msgstr "请输入 20 位数字"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_TOAST_KEY_NO_NETWORK"
+msgid "No network yet"
+msgstr "尚无网络"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_TOAST_KEY_DELETE"
+msgid "OK again deletes it"
+msgstr "再按 OK 删除"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_HINT_KEY"
+msgid "0-9  Up Down A-F  # cipher"
+msgstr "0-9  上下 A-F  # 算法"
+
+#: core/ui/ui_tetra.c
 msgctxt "TETRA_HINT_MEMS"
 msgid "OK use or save  # edit"
 msgstr "OK 使用/保存  # 编辑"
@@ -6563,11 +6638,6 @@ msgstr "VFO 频率"
 msgctxt "TETRA_ROW_CELLS"
 msgid "List the networks"
 msgstr "列出网络"
-
-#: core/ui/ui_tetra.c
-msgctxt "TETRA_VALUE_NONE"
-msgid "None"
-msgstr "无"
 
 #: core/ui/ui_tetra.c
 msgctxt "TETRA_ROW_SCAN_MEMS"
@@ -6610,11 +6680,6 @@ msgid "Voice"
 msgstr "语音"
 
 #: core/ui/ui_tetra.c
-msgctxt "TETRA_LABEL_NETWORK"
-msgid "Network"
-msgstr "网络"
-
-#: core/ui/ui_tetra.c
 msgctxt "TETRA_LABEL_AREA"
 msgid "Area"
 msgstr "区域"
@@ -6645,11 +6710,6 @@ msgid "Offset"
 msgstr "频偏"
 
 #: core/ui/ui_tetra.c
-msgctxt "TETRA_LABEL_AIR_ENC"
-msgid "Encryption"
-msgstr "加密"
-
-#: core/ui/ui_tetra.c
 msgctxt "TETRA_LABEL_RELAY"
 msgid "Through"
 msgstr "经由"
@@ -6668,21 +6728,6 @@ msgstr "就绪"
 msgctxt "TETRA_VALUE_NO_TABLES"
 msgid "No tables"
 msgstr "未加载"
-
-#: core/ui/ui_tetra.c
-msgctxt "TETRA_VALUE_KEY_WRONG"
-msgid "Wrong key"
-msgstr "密钥无效"
-
-#: core/ui/ui_tetra.c
-msgctxt "TETRA_VALUE_KEY"
-msgid "Key"
-msgstr "密钥"
-
-#: core/ui/ui_tetra.c
-msgctxt "TETRA_VALUE_OFFERED"
-msgid "Offered"
-msgstr "支持"
 
 #: core/ui/ui_tetra.c
 msgctxt "TETRA_TITLE_INFO"

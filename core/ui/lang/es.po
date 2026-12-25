@@ -12,6 +12,16 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: core/radio/radio_tetra.c
+msgctxt "TETRA_WHY_KEY_FULL"
+msgid "No room for another network's key: not saved"
+msgstr "Sin sitio para la clave de otra red: no guardada"
+
+#: core/radio/radio_tetra.c core/ui/ui_svc_storage.c
+msgctxt "STORE_ERR_CODEPLUG_WRITE"
+msgid "Couldn't write the codeplug: not saved"
+msgstr "Error al escribir codeplug: no guardado"
+
 #: core/satellite/ui.c
 msgctxt "SATELLITE_ERR_TLE_SAVE"
 msgid "Couldn't save satellite TLE"
@@ -6148,11 +6158,6 @@ msgid "OK next picture"
 msgstr "OK siguiente imagen"
 
 #: core/ui/ui_svc_storage.c
-msgctxt "STORE_ERR_CODEPLUG_WRITE"
-msgid "Couldn't write the codeplug: not saved"
-msgstr "Error al escribir codeplug: no guardado"
-
-#: core/ui/ui_svc_storage.c
 msgctxt "STORE_ERR_CHANNEL_READ"
 msgid "Couldn't read the channel: not saved"
 msgstr "Error al leer el canal: no guardado"
@@ -6276,6 +6281,26 @@ msgstr "Sin célula"
 msgctxt "TETRA_STATE_NO_CALL"
 msgid "No call"
 msgstr "Sin llamada"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_VALUE_KEY_WRONG"
+msgid "Wrong key"
+msgstr "Clave errónea"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_VALUE_KEY"
+msgid "Key"
+msgstr "Clave"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_VALUE_OFFERED"
+msgid "Offered"
+msgstr "Disponible"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_VALUE_NONE"
+msgid "None"
+msgstr "No"
 
 #: core/ui/ui_tetra.c
 msgctxt "TETRA_BODY_FROM"
@@ -6463,6 +6488,11 @@ msgid "Add group"
 msgstr "Añadir grupo"
 
 #: core/ui/ui_tetra.c
+msgctxt "TETRA_TITLE_KEY"
+msgid "Encryption key"
+msgstr "Clave de cifrado"
+
+#: core/ui/ui_tetra.c
 msgctxt "TETRA_LABEL_PRIVATE"
 msgid "Private calls"
 msgstr "Privadas"
@@ -6523,6 +6553,51 @@ msgid "OK mark  # remove  Back"
 msgstr "OK marcar  # quitar  Atrás"
 
 #: core/ui/ui_tetra.c
+msgctxt "TETRA_LABEL_CIPHER"
+msgid "Cipher"
+msgstr "Algoritmo"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_LABEL_NETWORK"
+msgid "Network"
+msgstr "Red"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_LABEL_AIR_ENC"
+msgid "Encryption"
+msgstr "Cifrado"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_ROW_KEY_SAVE"
+msgid "Save key"
+msgstr "Guardar clave"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_ROW_KEY_DELETE"
+msgid "Delete key"
+msgstr "Borrar clave"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_TOAST_KEY_DIGITS"
+msgid "Type its 20 digits"
+msgstr "Escribe sus 20 dígitos"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_TOAST_KEY_NO_NETWORK"
+msgid "No network yet"
+msgstr "Aún no hay red"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_TOAST_KEY_DELETE"
+msgid "OK again deletes it"
+msgstr "OK otra vez la borra"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_HINT_KEY"
+msgid "0-9  Up Down A-F  # cipher"
+msgstr "0-9  Subir Bajar A-F  # algor."
+
+#: core/ui/ui_tetra.c
 msgctxt "TETRA_HINT_MEMS"
 msgid "OK use or save  # edit"
 msgstr "OK usar o guardar  # editar"
@@ -6561,11 +6636,6 @@ msgstr "Frec. VFO"
 msgctxt "TETRA_ROW_CELLS"
 msgid "List the networks"
 msgstr "Listar las redes"
-
-#: core/ui/ui_tetra.c
-msgctxt "TETRA_VALUE_NONE"
-msgid "None"
-msgstr "No"
 
 #: core/ui/ui_tetra.c
 msgctxt "TETRA_ROW_SCAN_MEMS"
@@ -6608,11 +6678,6 @@ msgid "Voice"
 msgstr "Voz"
 
 #: core/ui/ui_tetra.c
-msgctxt "TETRA_LABEL_NETWORK"
-msgid "Network"
-msgstr "Red"
-
-#: core/ui/ui_tetra.c
 msgctxt "TETRA_LABEL_AREA"
 msgid "Area"
 msgstr "Área"
@@ -6643,11 +6708,6 @@ msgid "Offset"
 msgstr "Desvío"
 
 #: core/ui/ui_tetra.c
-msgctxt "TETRA_LABEL_AIR_ENC"
-msgid "Encryption"
-msgstr "Cifrado"
-
-#: core/ui/ui_tetra.c
 msgctxt "TETRA_LABEL_RELAY"
 msgid "Through"
 msgstr "A través de"
@@ -6666,21 +6726,6 @@ msgstr "Lista"
 msgctxt "TETRA_VALUE_NO_TABLES"
 msgid "No tables"
 msgstr "Sin tablas"
-
-#: core/ui/ui_tetra.c
-msgctxt "TETRA_VALUE_KEY_WRONG"
-msgid "Wrong key"
-msgstr "Clave errónea"
-
-#: core/ui/ui_tetra.c
-msgctxt "TETRA_VALUE_KEY"
-msgid "Key"
-msgstr "Clave"
-
-#: core/ui/ui_tetra.c
-msgctxt "TETRA_VALUE_OFFERED"
-msgid "Offered"
-msgstr "Disponible"
 
 #: core/ui/ui_tetra.c
 msgctxt "TETRA_TITLE_INFO"
