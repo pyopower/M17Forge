@@ -2767,14 +2767,25 @@ static const struct { uint8_t off, len, bit; } ced_fields[CE_ZONES] = {
 // The Mode row's steps, in the order OK goes through them (channel-modes.md 2.4): the plain modes, the air modes, then
 // a kind of its own (a trunked channel). Each is offered where it can run; the step back to the one the channel was
 // opened with restores it as stored (its system, its NAC or RAN), so a slip never costs a channel its mode
-enum { CED_FM, CED_DMR, CED_P25, CED_NXDN, CED_YSF, CED_POCSAG, CED_TETRA_TMO, CED_TETRA_DMO, CED_KIND, CED_STEPS };
+enum { CED_FM, CED_DMR, CED_P25, CED_NXDN, CED_DPMR, CED_YSF, CED_POCSAG, CED_TETRA_TMO, CED_TETRA_DMO, CED_KIND, CED_STEPS };
+
+// The copy (or what is stored, ced_orig) is dPMR: an NXDN channel whose block says so (docs/spec/dpmr.md 4)
+static bool ced_is_dpmr(const channel_t *ch)
+{
+#if CONFIG_DPMR
+	return ced_is_nxdn(ch) && (ch == &ced_orig ? &ced_air_orig : &ced_air)->nxdn.dpmr;
+#else
+	(void)ch;
+	return false;
+#endif
+}
 
 static uint8_t ced_step_of(const channel_t *ch)
 {
 	if (ced_is_p25(ch))
 		return CED_P25;
 	if (ced_is_nxdn(ch))
-		return CED_NXDN;
+		return ced_is_dpmr(ch) ? CED_DPMR : CED_NXDN;
 	if (ced_is_ysf(ch))
 		return CED_YSF;
 	if (CONFIG_POCSAG && ch->kind == CODEPLUG_KIND_POCSAG)
@@ -2804,6 +2815,8 @@ static bool ced_step_ok(uint8_t s, bool listen)
 		return !listen && (orig || (!into && (feats() & UI_FEAT_P25) != 0));
 	case CED_NXDN:
 		return !listen && (orig || (!into && (feats() & UI_FEAT_NXDN) != 0));
+	case CED_DPMR:
+		return CONFIG_DPMR && !listen && (orig || (!into && (feats() & UI_FEAT_NXDN) != 0));
 	case CED_YSF:
 		return !listen && (orig || (!into && (feats() & UI_FEAT_YSF) != 0));
 #if CONFIG_POCSAG
@@ -2844,10 +2857,16 @@ static void ced_step_set(channel_t *c, uint8_t s)
 	}
 #endif
 #if CONFIG_NXDN
-	if (s == CED_NXDN) {
+	if (s == CED_NXDN || s == CED_DPMR) {
 		c->kind = CODEPLUG_KIND_NXDN;
 		c->mode = RADIO_MODE_NXDN;
 		ced_air_default(RADIO_MODE_NXDN);
+		if (ced_is_nxdn(&ced_orig)) {	// from one to the other: the same block, its system and keys stay
+			c->system = ced_orig.system;
+			ced_air = ced_air_orig;
+		}
+		ced_air.nxdn.dpmr = s == CED_DPMR;
+		ced_air.nxdn.rate9600 = s != CED_DPMR;	// dPMR is on the 4800 modulation
 	}
 #endif
 #if CONFIG_YSF
@@ -2927,7 +2946,8 @@ static bool ced_changed(uint8_t r)
 #endif
 	const uint8_t *a = (const uint8_t *)&ced_ch + ced_fields[r].off, *b = (const uint8_t *)&ced_orig + ced_fields[r].off;
 	// The Mode row shows the kind: a kind's channel made plain is a change also where the record's mode is the same
-	if (r == CE_MODE && (ced_ch.kind != ced_orig.kind || ced_ch.system != ced_orig.system))
+	if (r == CE_MODE && (ced_ch.kind != ced_orig.kind || ced_ch.system != ced_orig.system ||
+			     ced_is_dpmr(&ced_ch) != ced_is_dpmr(&ced_orig)))
 		return true;
 	if (r == CE_NAME)
 		return strcmp((const char *)a, (const char *)b) != 0;	// the bytes past the end may differ
@@ -3050,8 +3070,11 @@ static void ced_build(void)
 	bool listen = radio_listen_band(ced_ch.rx_hz);
 	bool p25 = ced_is_p25(&ced_ch), nxdn = ced_is_nxdn(&ced_ch), ysf = ced_is_ysf(&ced_ch), air = p25 || nxdn || ysf;
 	bool dmr = CONFIG_DMR && ced_ch.mode == RADIO_MODE_DMR && !listen && !air;
-	bool edit = CONFIG_CHANNEL_EDIT;
+	bool edit = CONFIG_CHANNEL_EDIT, dpmr = false;
 	bool fresh = false, changed = false, into = false;
+#if CONFIG_NXDN
+	dpmr = nxdn && ced_air.nxdn.dpmr;	// no RAN and one rate
+#endif
 #if CONFIG_CHANNEL_EDIT
 	fresh = ced_new;
 	changed = ced_changed(CE_COUNT);
@@ -3070,7 +3093,8 @@ static void ced_build(void)
 		// talkaround; the NAC or RAN, NXDN's rate
 		// YSF: the DG-ID, the data type with the deviation; it calls its destination, it has no unit ID
 		bool air_row = air && (((r == CE_CONTACT && CONFIG_DMR) || r == CE_ID) ? !ysf : (r == CE_DMO && p25) ||
-				       (r == CE_CODE && !into) || (r == CE_RATE && (nxdn || ysf) && !into));
+				       (r == CE_CODE && !dpmr && !into) ||
+				       (r == CE_RATE && ((nxdn && !dpmr) || ysf) && !into));
 		if (r == CE_CODE || r == CE_RATE ? !air_row : air && (fm_only || (dmr_only && !air_row)))
 			continue;
 		// TETRA: a frequency to listen on, and nothing else
@@ -3340,8 +3364,10 @@ static void chinfo_item(uint16_t i, ui_item_t *it)
 		// What the radio does with it: a listen band is AM or FM whatever the channel says
 		if (ced_is_p25(ch))
 			sb_str(&b, "P25");
+#if CONFIG_NXDN
 		else if (ced_is_nxdn(ch))
-			sb_str(&b, "NXDN");
+			sb_str(&b, ced_air.nxdn.dpmr ? "dPMR" : "NXDN");
+#endif
 		else if (ced_is_ysf(ch))
 			sb_str(&b, "YSF");
 		else if (ch->kind != CODEPLUG_KIND_NONE)
@@ -3367,7 +3393,7 @@ static void chinfo_item(uint16_t i, ui_item_t *it)
 		}
 #endif
 #if CONFIG_NXDN
-		sb_str(&b, ced_air.nxdn.dpmr ? "dPMR" : ced_air.nxdn.rate9600 ? "9600 bit/s" : "4800 bit/s");
+		sb_str(&b, ced_air.nxdn.rate9600 ? "9600 bit/s" : "4800 bit/s");
 #endif
 		break;
 #endif
@@ -3525,7 +3551,7 @@ static const char *ced_problem(void)
 		return TR(CHAN_WHY_PICK_TX_CONTACT, "Pick a TX contact first");
 #if CONFIG_NXDN
 	// A DMR channel's own ID kept when the Mode row made it NXDN: past NXDN's range, as the ID row refuses it
-	if (ced_is_nxdn(c) && c->dmr_id > NXDN_CP_UNIT_MAX)
+	if (ced_is_nxdn(c) && !ced_is_dpmr(c) && c->dmr_id > NXDN_CP_UNIT_MAX)
 		return TR(CHAN_TOAST_NXDN_ID_MAX, "NXDN IDs go up to 65519");
 #endif
 	return NULL;
@@ -3796,7 +3822,7 @@ static void ced_commit(void)
 	}
 	case CE_ID:
 #if CONFIG_NXDN
-		if (ced_len > 0 && ced_is_nxdn(c) && ced_val > (int32_t)NXDN_CP_UNIT_MAX) {
+		if (ced_len > 0 && ced_is_nxdn(c) && !ced_is_dpmr(c) && ced_val > (int32_t)NXDN_CP_UNIT_MAX) {
 			ui_toast(TR(CHAN_TOAST_NXDN_ID_MAX, "NXDN IDs go up to 65519"));
 			return;
 		}
@@ -4004,16 +4030,7 @@ static void chinfo_select(uint16_t i, bool hold)
 		}
 #endif
 #if CONFIG_NXDN
-		// 9600, 4800, then dPMR (the 4800 modulation with dPMR framing) where the build has it
-		if (ced_air.nxdn.dpmr) {
-			ced_air.nxdn.dpmr = false;
-			ced_air.nxdn.rate9600 = true;
-		} else if (ced_air.nxdn.rate9600) {
-			ced_air.nxdn.rate9600 = false;
-		} else {
-			ced_air.nxdn.dpmr = CONFIG_DPMR;
-			ced_air.nxdn.rate9600 = !CONFIG_DPMR;
-		}
+		ced_air.nxdn.rate9600 = !ced_air.nxdn.rate9600;
 #endif
 		break;
 #endif

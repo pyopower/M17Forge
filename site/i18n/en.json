@@ -1985,7 +1985,6 @@
  "editor.nxdn.rate9600": "9600 bit/s",
  "editor.nxdn.rate4800": "4800 bit/s",
  "editor.nxdn.dpmr": "dPMR instead of NXDN",
- "editor.nxdn.dpmr_help": "dPMR Mode 1: 6.25 kHz. The rate, the RANs and the squelch are not used. AES-256 on dPMR works only between radios with this firmware.",
  "editor.nxdn.squelch": "Squelch",
  "editor.nxdn.squelch0": "RAN (every call on the RAN)",
  "editor.nxdn.squelch1": "Selective (group calls and calls to this radio)",

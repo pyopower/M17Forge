@@ -42,7 +42,7 @@ so.
 ## 3. Radio
 
 A stored NXDN channel with the dPMR bit (4) is dPMR; the VFO takes it from the NXDN settings (debug link bit 3,
-`rfoundry_debug.py radio nxdn rate=dpmr`). The VFO's mode tile lists dPMR as a mode of its own, after NXDN: it is NXDN
+`rfoundry_debug.py radio nxdn rate=dpmr`). The channel editors, the radio's and the web one, list dPMR as a mode of its own after NXDN, without the RAN and rate; from one to the other the channel keeps its system. The VFO's mode tile lists dPMR as a mode of its own too, after NXDN: it is NXDN
 with the settings' dPMR on, and the choice is kept across power cycles in the settings record (`vfo_ts` bit 6,
 [settings-store.md](settings-store.md) 3). The screens name the mode dPMR. Our ID is the channel's DMR ID, else the radio's, read as a 7-digit dial
 string (annex A); an ID that doesn't map leaves the channel receive-only. PTT calls the talk contact's ID the same way,

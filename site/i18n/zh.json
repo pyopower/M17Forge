@@ -1985,7 +1985,6 @@
  "editor.nxdn.rate9600": "9600 bit/s",
  "editor.nxdn.rate4800": "4800 bit/s",
  "editor.nxdn.dpmr": "用 dPMR 代替 NXDN",
- "editor.nxdn.dpmr_help": "dPMR 模式 1：6.25 kHz。不使用速率、RAN 和静噪。dPMR 的 AES-256 仅在使用本固件的电台之间有效。",
  "editor.nxdn.squelch": "静噪",
  "editor.nxdn.squelch0": "RAN（该 RAN 上的所有呼叫）",
  "editor.nxdn.squelch1": "选择性（组呼叫和呼叫本机的呼叫）",

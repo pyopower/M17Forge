@@ -2127,6 +2127,11 @@ bool ui_svc_mode(uint8_t mode)
 		changed();
 		return true;
 	}
+#if CONFIG_NXDN
+	view.nxdn.dpmr = mode == UI_MODE_DPMR;	// as the NXDN settings' dPMR (ui_svc_radio.c)
+	if (mode == UI_MODE_DPMR)
+		mode = RADIO_MODE_NXDN;
+#endif
 	view.ch.mode = mode;
 	view.dmr.active = mode == RADIO_MODE_DMR;
 	if (view.vfo) {

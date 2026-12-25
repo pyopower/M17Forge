@@ -95,12 +95,14 @@ export const nxdnKind = {
 	flags: {},
 	// in the params only when set: the traffic key the channel transmits with, its cipher when not the scrambler, dPMR
 	optionalParams: ["txKeyId", "txCipher", "dpmr"],
+	// dPMR: a mode of its own to the user, in this kind's block. The Mode list offers it (views.js modeColumn)
+	variant: { key: "dpmr", name: "dPMR" },
 	newParams: () => ({ rate9600: true, squelch: 0, rxRan: 0, txRan: TX_RAN_DEFAULT }),
 	decode: decodeConv,
 	encode: encodeConv,
 	fields: () => [
 		{ key: "rate9600", label: "editor.nxdn.rate", show: nxdnOnly, type: "select", options: () => [[true, "editor.nxdn.rate9600"], [false, "editor.nxdn.rate4800"]] },
-		{ key: "dpmr", label: "editor.nxdn.dpmr", type: "bool", help: "editor.nxdn.dpmr_help" },
+		{ key: "dpmr", label: "editor.nxdn.dpmr", type: "bool", show: () => false },
 		{ key: "squelch", label: "editor.nxdn.squelch", show: nxdnOnly, type: "select", options: () => [[0, "editor.nxdn.squelch0"], [1, "editor.nxdn.squelch1"]] },
 		ranField("rxRan", "editor.nxdn.rx_ran", { help: "editor.nxdn.ran_any", show: nxdnOnly }),
 		// blank: the RX RAN, RAN 1 when that is every RAN

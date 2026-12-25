@@ -483,11 +483,12 @@ dPMR (Mode 1 voice) runs on the NXDN engine, on radios with NXDN ([Radio referen
 
 - **In the VFO**: the Mode tile (**\***, **4**) steps FM, DMR, P25, NXDN, **dPMR**, M17, **D-STAR**, **YSF**. The VFO stays in dPMR after
   a power cycle. Home shows "dPMR CC n" (the channel code, from the frequency) and what PTT calls.
-- **On a channel**: make it NXDN (above), then press **OK** on **Rate** until it says dPMR (9600, 4800, dPMR), and save.
+- **On a channel**: press **OK** on **Mode** until it says **dPMR**, after NXDN, and save. In the Codeplug Editor pick **dPMR** as
+  the channel's mode.
 - Your dPMR ID is your DMR ID read as a 7-digit number; PTT calls the TX contact's ID the same way, or all stations.
 - **AES-256**: the dPMR standard defines no encryption, and each maker's is its own. This firmware has one too, so it
   works **only between radios with this firmware**. In the Codeplug Editor give the channel an **NXDN Conventional**
-  system with an AES-256 key, pick it as **Transmit key** and turn on **dPMR instead of NXDN**. Without the key, PTT is
+  system with an AES-256 key, pick it as **Transmit key**, with the mode on **dPMR**. Without the key, PTT is
   refused; a call encrypted by another maker's radio shows as encrypted and stays silent.
 
 ### POCSAG

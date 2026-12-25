@@ -62,23 +62,32 @@ const kindText = (id, t) => {
 	const key = `editor.mode_name.${kindRow(id)?.token}`, s = kindRow(id) ? t(key) : key;
 	return s === key ? kindName(id) : s;
 };
-const modeText = (r, t) => (r.kind ? kindText(r.kind, t) : r.mode === "dmr" ? "DMR" : listenBand(r.rxHz) ? t(`editor.mode.${listenBand(r.rxHz)}`) : "FM");
+// A kind's variant (its module's variant: dPMR in the NXDN one) is a mode of its own in the list: "k<kind>v"
+const variantOf = (id) => kindRow(id)?.module.variant ?? null;
+const isVariant = (r) => !!(r.kind && variantOf(r.kind) && r.params?.[variantOf(r.kind).key]);
+const modeText = (r, t) => (isVariant(r) ? variantOf(r.kind).name : r.kind ? kindText(r.kind, t) : r.mode === "dmr" ? "DMR" : listenBand(r.rxHz) ? t(`editor.mode.${listenBand(r.rxHz)}`) : "FM");
 
 // A channel's Mode, in its form and in the table: FM, DMR and the kinds offered (modes.js), the channel's own kind too.
-// The value is "fm", "dmr" or "k<kind>"
+// The value is "fm", "dmr", "k<kind>" or, its variant, "k<kind>v"
 function modeColumn(m, t, features) {
 	const kinds = offeredKinds(m, features);
+	const get = (r) => (r.kind ? `k${r.kind}${isVariant(r) ? "v" : ""}` : r.mode);
+	const both = (id) => [[`k${id}`, kindText(id, t)], ...(variantOf(id) ? [[`k${id}v`, variantOf(id).name]] : [])];
 	return {
 		options: (r) => {
-			const out = [["fm", "FM"], ["dmr", "DMR"], ...kinds.map((k) => [`k${k.id}`, kindText(k.id, t)])];
-			if (r?.kind && !kinds.some((k) => k.id === r.kind)) out.push([`k${r.kind}`, kindText(r.kind, t)]);
+			const out = [["fm", "FM"], ["dmr", "DMR"], ...kinds.flatMap((k) => both(k.id))];
+			if (r?.kind && !kinds.some((k) => k.id === r.kind)) out.push(...both(r.kind));
 			return out;
 		},
-		get: (r) => (r.kind ? `k${r.kind}` : r.mode),
+		get,
 		set: (r, v) => {
-			if (v === (r.kind ? `k${r.kind}` : r.mode)) return;
-			if (v.startsWith("k")) setKind(m, r, Number(v.slice(1)));
-			else setKind(m, r, 0, v);
+			if (v === get(r)) return;
+			if (!v.startsWith("k")) return setKind(m, r, 0, v);
+			const id = parseInt(v.slice(1), 10), key = variantOf(id)?.key;
+			setKind(m, r, id);		// from the kind to its variant and back: the system and keys stay
+			if (!key) return;
+			const { [key]: _, ...params } = r.params ?? {};
+			r.params = v.endsWith("v") ? { ...params, [key]: true } : params;
 		},
 	};
 }

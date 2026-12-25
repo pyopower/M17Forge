@@ -408,6 +408,13 @@ static const flow_t flows[] = {
 	  "writes=1 toast=Saved_as_channel_41", 1, true },
 	{ "NXDN channel's mode: back to NXDN", "dlmode:nxdn ok 5 up up up ok down down", "ok ok ok",
 	  "focus=Mode shows=NXDN shows=RAN", 3, false },
+	// dPMR is a mode of its own: no RAN or rate rows, and no NXDN limit on the ID
+	{ "NXDN to dPMR and saved", "nxdn chkind:3,nxdn ok 5 ok down down ok", "long:ok",
+	  "screen=channel writes=1 toast=Saved_channel_3 shows=dPMR hides=RAN hides=Rate", 1, true },
+	{ "stored dPMR channel opens as dPMR", "nxdn chkind:3,nxdn ok 5 ok down down ok long:ok back back back", "ok 5 ok",
+	  "screen=channel shows=dPMR hides=RAN hides=Rate", 3, false },
+	{ "dPMR ID: a DMR ID is taken", "nxdn chkind:3,nxdn ok 5 ok down down ok down down down down down down",
+	  "ok 1 0 0 0 0 0 1 ok", "shows=1000001 hides=NXDN_IDs_go_up", 9, false },
 	{ "stored NXDN channel as FM: Save asks", "chkind:3,nxdn ok 5 ok down down ok", "long:ok",
 	  "screen=discard shows=Save_as_FM? shows=NXDN_settings_will_be shows=removed writes=0", 1, false },
 	// Where the radio runs P25 and NXDN, Mode steps through every mode: DMR, P25 with the default NAC, NXDN with
@@ -416,10 +423,12 @@ static const flow_t flows[] = {
 	  false },
 	{ "E Mode: P25 to NXDN", "p25 nxdn ok 5 ok down down", "ok ok", "focus=Mode shows=NXDN shows=RAN shows=9600",
 	  2, false },
-	{ "E Mode: NXDN to FM", "p25 nxdn ok 5 ok down down", "ok ok ok", "focus=Mode shows=FM hides=RAN hides=NAC", 3,
+	{ "E Mode: NXDN to dPMR", "p25 nxdn ok 5 ok down down", "ok ok ok", "focus=Mode shows=dPMR hides=RAN hides=Rate", 3,
 	  false },
-	{ "E Mode: round to DMR, nothing to save", "p25 nxdn ok 5 ok down down", "ok ok ok ok long:ok",
-	  "focus=Mode shows=DMR toast=No_changes_to_save writes=0", 5, false },
+	{ "E Mode: dPMR to FM", "p25 nxdn ok 5 ok down down", "ok ok ok ok", "focus=Mode shows=FM hides=RAN hides=NAC", 4,
+	  false },
+	{ "E Mode: round to DMR, nothing to save", "p25 nxdn ok 5 ok down down", "ok ok ok ok ok long:ok",
+	  "focus=Mode shows=DMR toast=No_changes_to_save writes=0", 6, false },
 	{ "E Mode: no NXDN where the radio doesn't run it", "p25 ok 5 ok down down", "ok ok", "focus=Mode shows=FM", 2,
 	  false },
 	// A channel made P25 or NXDN on the radio is saved as one, its NAC or RAN with it
@@ -1165,7 +1174,14 @@ static const flow_t flows[] = {
 	  2, false },
 	{ "S VFO mode: P25 to NXDN", "p25 nxdn ok 4 up ok quick 4 back quick 4 back", "quick 4", "toast=VFO:_NXDN mode=nxdn",
 	  2, false },
-	{ "S VFO mode: NXDN back to FM", "nxdn ok 4 up ok quick 4 back quick 4 back" VFO_TO_LAST, "quick 4", VFO_AFTER_LAST " mode=fm", 2,
+#if CONFIG_DPMR
+	{ "S VFO mode: NXDN to dPMR", "nxdn ok 4 up ok quick 4 back quick 4 back", "quick 4", "toast=VFO:_dPMR mode=nxdn", 2,
+	  false },
+#define VFO_PAST_NXDN	" quick 4 back"
+#else
+#define VFO_PAST_NXDN	""
+#endif
+	{ "S VFO mode: NXDN back to FM", "nxdn ok 4 up ok quick 4 back quick 4 back" VFO_PAST_NXDN VFO_TO_LAST, "quick 4", VFO_AFTER_LAST " mode=fm", 2,
 	  false },
 	{ "S VFO mode: P25 shows on the strip", "p25 ok 4 up ok quick 4 back quick 4 back", "", "mode=p25 screen=home shows=P25",
 	  0, false },

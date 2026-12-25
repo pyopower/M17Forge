@@ -748,6 +748,31 @@ test("NXDN: a channel in dPMR round-trips, and transmits with an AES key only", 
 	assert.equal(mod.decode(mod.encode(nxdn, bytes)).dpmr, undefined);
 });
 
+test("channel form: dPMR is a mode of its own in the list, and keeps the system from and to NXDN", () => {
+	const { m, a } = nxdnSample();
+	const system = newSystem(m, 4, "Operations");
+	m.systems.push(system);
+	numberAll(m);
+	const mode = (features) => channelForm(m, t, { features }).find((x) => x.key === "mode");
+	const f = mode(null), names = new Map(f.options(a));
+	assert.equal(names.get("k4v"), "dPMR");
+	assert.ok(mode("FM,DMR,NXDN").options(a).some(([v]) => v === "k4v"), "offered with NXDN");
+	a.system = system;
+	assert.equal(f.get(a), "k4");
+	f.set(a, "k4v");
+	assert.equal(f.get(a), "k4v");
+	assert.equal(a.kind, 4);
+	assert.equal(a.params.dpmr, true);
+	assert.equal(a.system, system);
+	f.set(a, "k4");
+	assert.equal(f.get(a), "k4");
+	assert.equal("dpmr" in a.params, false);
+	assert.equal(a.system, system);
+	f.set(a, "fm");
+	f.set(a, "k4v");
+	assert.equal(a.params.dpmr, true);
+});
+
 test("P25: a transmit key round-trips, clears, and another algorithm's fields are kept", () => {
 	const m = empty();
 	const system = newSystem(m, 2, "P25 keys");
