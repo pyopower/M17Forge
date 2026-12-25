@@ -332,7 +332,7 @@ static bool fixed;			// tuned before it opened: it starts there, with no search
 
 static bool one_band_ok(unsigned i)
 {
-	return i < TETRA_BANDS && board_in_band(tetra_bands[i].lo_hz, false) && board_in_band(tetra_bands[i].hi_hz, false);
+	return i < TETRA_BANDS && board_tetra_in_band(tetra_bands[i].lo_hz) && board_tetra_in_band(tetra_bands[i].hi_hz);
 }
 
 // Every band this radio receives, but none that lies inside another of them (390-395 MHz inside 390-400 MHz)
@@ -470,11 +470,11 @@ static void defaults(void)
 {
 	uint32_t start = HZ_START;
 
-	for (unsigned i = 0; i < TETRA_BANDS && !board_in_band(start, false); i++)
+	for (unsigned i = 0; i < TETRA_BANDS && !board_tetra_in_band(start); i++)
 		if (one_band_ok(i))
 			start = tetra_bands[i].lo_hz;
 	for (unsigned i = 0; i < 2; i++)
-		if (!board_in_band(keep.hz[i], false))	// none yet, or kept from before the bands changed
+		if (!board_tetra_in_band(keep.hz[i]))	// none yet, or kept from before the bands changed
 			keep.hz[i] = start;
 }
 

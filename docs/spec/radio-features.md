@@ -852,7 +852,8 @@ is 4.5 ppm high and takes -4.5 ppm. [feature-matrix.md](../feature-matrix.md) li
 ### 6.2 Receive past the band table (CONFIG_RX_EXT)
 
 A board may list receive-only ranges past its rated bands: the last `board_t.rx_ext_count` entries of `bands`, with
-`tx` false. They count only while `*board_t.rx_ext_on` is set.
+`tx` false. They count only while `*board_t.rx_ext_on` is set, but for 380-400 MHz in TETRA
+(`board_tetra_in_band`), where most networks are.
 
 | Rule | Detail |
 |---|---|

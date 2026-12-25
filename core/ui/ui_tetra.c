@@ -276,7 +276,7 @@ static bool tetra_key(const input_event_t *ev)
 
 	if (ev->action >= ACT_DIGIT_0 && ev->action <= ACT_DIGIT_9) {
 		if (press && ui_svc_tetra_view(&v))
-			(void)ui_freq_entry_digit(entry, &entry_n, (char)('0' + (ev->action - ACT_DIGIT_0)));
+			(void)ui_tetra_entry_digit(entry, &entry_n, (char)('0' + (ev->action - ACT_DIGIT_0)));
 		ui_dirty();
 		return true;
 	}
@@ -289,7 +289,7 @@ static bool tetra_key(const input_event_t *ev)
 			return true;
 		}
 		if (ev->action == ACT_SELECT) {
-			hz = ui_freq_entry_hz(entry, entry_n);
+			hz = ui_tetra_entry_hz(entry, entry_n);
 			if (hz) {			// else the toast says why: still typing
 				ui_svc_tetra_tune(hz);
 				entry_n = 0;

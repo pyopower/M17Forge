@@ -16,7 +16,8 @@ static const band_t bands[] = {
 	{ 108000000, 136000000, false },	// receive only
 	{ 400000000, 480000000, false },	// receive only, overlapped by the next
 	{ 430000000, 450000000, true },
-	{ 480000000, 520000000, false },	// the receive-only extension: last, in force only while switched on
+	{ 174000000, 400000000, false },	// the receive-only extension: last, in force only while switched on
+	{ 480000000, 520000000, false },
 };
 static bool rx_ext_on;
 static const char *const names[] = { "L", "M", "H" };
@@ -26,7 +27,7 @@ static const board_power_band_t power_bands[] = {
 	{ 136000000, 174000000, names_vhf },
 	{ 400000000, 480000000, names_uhf },
 };
-const board_t board = { .bands = bands, .band_count = sizeof bands / sizeof bands[0], .rx_ext_count = 1, .rx_ext_on = &rx_ext_on, .power_count = 3,
+const board_t board = { .bands = bands, .band_count = sizeof bands / sizeof bands[0], .rx_ext_count = 2, .rx_ext_on = &rx_ext_on, .power_count = 3,
 			.power_names = names, .power_bands = power_bands, .power_band_count = 2 };
 
 int main(void)
@@ -46,11 +47,14 @@ int main(void)
 	// The extension: off by default, receive only while on, and the table shortens with it
 	CHECK(board_band_count() == 4 && !board_in_band(500000000, false));
 	board_rx_ext_set(true);
-	CHECK(board_band_count() == 5 && board_in_band(500000000, false) && !board_in_band(500000000, true));
+	CHECK(board_band_count() == 6 && board_in_band(500000000, false) && !board_in_band(500000000, true));
 	CHECK(board_tx_band(500000000) < 0);
 	CHECK(!board_in_band(520000001, false));
 	board_rx_ext_set(false);
 	CHECK(board_band_count() == 4 && !board_in_band(500000000, false));
+	// TETRA at 380-400 MHz: with the extension off too, and nothing else of it
+	CHECK(!board_in_band(392237500, false) && board_tetra_in_band(392237500) && board_tetra_in_band(380000000));
+	CHECK(!board_tetra_in_band(379999999) && !board_tetra_in_band(500000000) && board_tetra_in_band(420000000));
 	if (failures) {
 		printf("boardBandTest: %d failures\n", failures);
 		return 1;
