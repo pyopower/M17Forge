@@ -251,8 +251,34 @@ static void testGroups(void)
 	CHECK(!tetra_rx_mark(&m, 6000, true), "full of marks");
 }
 
+// A neighbor heard while its level is taken: nothing of it reaches the cell's
+static void testMeasuring(void)
+{
+	static tetra_dl_t was;
+	static tetra_fm_t fm;
+	int16_t x[320];
+
+	start();
+	for (unsigned i = 0; i < 320; i++)
+		x[i] = (int16_t)(i * 7919u);
+	m.follow.state = TETRA_MEASURING;
+	was = m.dl;
+	fm = m.fm;
+	for (unsigned i = 0; i < 50; i++)
+		tetra_rx_samples(&m, x, 320);
+	CHECK(memcmp(&was, &m.dl, sizeof was) == 0 && memcmp(&fm, &m.fm, sizeof fm) == 0, "measuring: dropped");
+	m.follow.state = TETRA_CAMPED;
+	m.follow.stale = true;
+	for (unsigned i = 0; i < m.rate_hz * 40u / 1000u / 320u; i++)
+		tetra_rx_samples(&m, x, 320);
+	CHECK(memcmp(&fm, &m.fm, sizeof fm) == 0 && !m.follow.stale, "and what was still on its way");
+	tetra_rx_samples(&m, x, 320);
+	CHECK(memcmp(&fm, &m.fm, sizeof fm) != 0, "then heard again");
+}
+
 int main(void)
 {
+	testMeasuring();
 	testCall();
 	testHole();
 	testSeveral();

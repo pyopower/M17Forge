@@ -368,13 +368,20 @@ static void testWatch(void)
 	run(30000);
 	CHECK(f.looks == 0 && tetra_follow_nb_dbm(&f, HZ(B)) == 0, "nobody looks: not measured");
 	m = f.measures;
+	level[C] = -78;
 	watched(60000);
 	CHECK(f.looks >= 5 && f.looks <= 7, "%u in a minute", f.looks);
-	CHECK(tetra_follow_nb_dbm(&f, HZ(B)) == -84 && tetra_follow_nb_dbm(&f, HZ(C)) == -60, "their levels");
-	CHECK(f.cell_hz == HZ(A) && f.measures == m, "20 dB better, but moving isn't its business");
+	CHECK(tetra_follow_nb_dbm(&f, HZ(B)) == -84 && tetra_follow_nb_dbm(&f, HZ(C)) == -78, "their levels");
+	CHECK(f.cell_hz == HZ(A) && f.measures == m, "a little better: not enough to move");
 	CHECK(tetra_follow_cell_dbm(&f, -80) == -80, "this cell's");
-	watched(100000);
-	CHECK(f.cell_hz == HZ(C), "the move comes when it did without it");
+	level[C] = -60;
+	watched(11000);
+	level[C] = -78;
+	watched(11000);
+	CHECK(f.cell_hz == HZ(A), "better only once");
+	level[C] = -60;
+	watched(32000);
+	CHECK(f.cell_hz == HZ(C) && f.moves == 1, "20 dB better twice: there");
 	// A call: nothing measured, and 10 s after it the same
 	start();
 	level[B] = -84;

@@ -9,6 +9,7 @@
 #define UM_NONE		0xFFu		// no usage marker: they have 6 bits
 #define PLAY_GAP_MS	800u		// network: a call heard stays on the screen over a gap (the follower gave it 400 ms)
 #define VOICE_GAP_MS	250u		// silent this long, someone else talks or starts again: afresh
+#define STALE_MS	40u		// from a retune to the first samples of the new carrier
 #define SHOWN_MS	2000u		// a network, or signaling encrypted whole, shows this long after it was last heard
 
 static tetra_heard_t *entry(tetra_rx_t *m, uint32_t ssi)
@@ -274,6 +275,21 @@ void tetra_rx_samples(tetra_rx_t *m, const int16_t *x, uint16_t n)
 			tetra_dmo_quiet(&m->d.dmo);
 		m->d.locked = m->d.burst.locked;
 		return;
+	}
+	// What a neighbor sends while its level is taken isn't this cell's: its SYSINFO named another main carrier, and the
+	// follower went there. The samples from before a retune come a moment after it
+	if (m->follow.state == TETRA_MEASURING)
+		return;
+	if (m->follow.stale) {
+		m->follow.stale = false;
+		m->skip = (uint16_t)(m->rate_hz * STALE_MS / 1000u);
+	}
+	if (m->skip) {
+		uint16_t k = m->skip < n ? m->skip : n;
+
+		m->skip = (uint16_t)(m->skip - k);
+		x += k;
+		n = (uint16_t)(n - k);
 	}
 	while (n) {
 		uint16_t k = n < 64 ? n : 64, s;

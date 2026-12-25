@@ -107,6 +107,7 @@ typedef struct {
 	uint32_t rate_hz;		// the tap, to change the mode
 	const int16_t *eq;
 	uint16_t counts_per_khz;
+	uint16_t skip;			// samples still to drop after a retune
 	uint8_t eq_n;
 	tetra_follow_t follow;
 	tetra_key_t key;		// the network's, put in by the user

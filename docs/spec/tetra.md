@@ -154,8 +154,10 @@ repeater), about 200 traffic timeslots each, on a computer:
   weak cell was measured every 10 s, deaf a moment each time.
 - **Shown on the screen** (`tetra_follow_watch`, each time the cells are drawn with the backlight on): the neighbors are
   measured every 10 s, or 2.5 s for each of them when that is more (4 % of the time), only for their levels
-  (`tetra.looks`). Not with a call heard in the last 10 s, nor with a block failing in a third or more. It decides no
-  move and leaves the roaming's timing as it is.
+  (`tetra.looks`). Not with a call heard in the last 10 s, nor with a block failing in a third or more. Two in a row
+  that find the same neighbor better by the margin move there, without waiting for the 3 minutes.
+- **What a neighbor sends while it is measured is dropped**, and the first 40 ms after a retune: its SYSINFO, taken for
+  this cell's, named another main carrier and the receiver went to it, 20 dB weaker (seen on the air).
 - **Cell lost**, no burst or no good block for 6 s: the neighbors in turn, the strongest at the last measurement
   first, then the last cell, then `TETRA_LOST`: the owner searches the band.
 

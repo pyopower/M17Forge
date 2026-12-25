@@ -34,10 +34,12 @@
 #define WATCH_MS	10000u		// watched: between two measurements, or this many ms for each neighbor when that is more
 #define WATCH_NB_MS	2500u		// (a neighbor takes 100 ms: 4 % of the time at most)
 #define WATCH_FIRST_MS	2000u		// ... and not at once on a cell or after a call's carrier
+#define WATCH_BETTER	2u		// looks in a row with the same neighbor better by the margin: moved there, not minutes later
 #define WATCH_HOLD_MS	5000u		// nobody asked for this long: not watched any more
 
 static void go(tetra_follow_t *f, uint32_t hz, tetra_follow_state_t state, bool same_cell)
 {
+	f->stale = f->stale || f->state == TETRA_MEASURING || !same_cell;
 	f->hz = hz;
 	f->state = state;
 	f->since = f->now;
@@ -79,6 +81,7 @@ void tetra_follow_start(tetra_follow_t *f, uint32_t hz, uint32_t now_ms)
 {
 	f->futile = 0;
 	f->look = false;
+	f->better = 0;
 	f->meas_n = 0;			// maybe another network's
 	f->avg_dbm = 0;
 	f->now = f->scan_ms = now_ms;
@@ -349,16 +352,6 @@ static void measured(tetra_follow_t *f)
 		f->meas_hz[i] = f->cand[i];
 		f->meas_dbm[i] = f->cand_dbm[i];
 	}
-	if (f->look) {				// only to show: back, whatever was found
-		uint8_t weak = f->weak;
-
-		f->look = false;
-		f->looks++;
-		go(f, f->back_hz, f->back, true);
-		f->weak = weak;
-		return;
-	}
-
 	for (unsigned i = 1; i < f->cand_n; i++)
 		if (f->cand_dbm[i] > f->cand_dbm[best])
 			best = i;
@@ -368,6 +361,26 @@ static void measured(tetra_follow_t *f)
 		if (db < 2)
 			db = 2;
 	}
+	if (f->look) {				// only to show: back, but for a better one seen twice
+		uint8_t weak = f->weak;
+
+		f->look = false;
+		f->looks++;
+		if (!f->roam || !f->avg_dbm || f->cand_dbm[best] < f->avg_dbm + (int)db)
+			f->better = 0;
+		else if (f->better && same_hz(f->better_hz, f->cand[best]))
+			f->better++;
+		else
+			f->better = 1;
+		f->better_hz = f->cand[best];
+		if (f->better < WATCH_BETTER) {
+			go(f, f->back_hz, f->back, true);
+			f->weak = weak;
+			return;
+		}
+		f->cell_dbm = f->avg_dbm;
+	}
+	f->better = 0;
 	f->measures++;
 	f->meas_cell_dbm = f->cell_dbm;
 	f->meas_db = (uint8_t)db;

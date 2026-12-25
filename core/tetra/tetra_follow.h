@@ -68,6 +68,9 @@ typedef struct {
 	// A measurement in a call: where to come back to when no neighbor is better, and the speech heard meanwhile
 	bool ask, urgent;
 	bool watch, look;		// somebody watches the levels; this measurement is only for them
+	bool stale;			// tuned from another cell's carrier: the owner drops what it still has of it
+	uint8_t better;			// looks in a row that found better_hz better than the cell
+	uint32_t better_hz;
 	uint32_t watch_ms;
 	tetra_follow_state_t back;
 	uint32_t back_hz, speech_win_ms;
