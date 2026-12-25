@@ -116,7 +116,7 @@ static void startup_task(void *arg)
 		cp->cp_flags &= (uint8_t)~SETTINGS_CP_ACCEPTED;	// "Use anyway" was for the codeplug replaced
 	}
 	codeplug_accept((cp->cp_flags & SETTINGS_CP_ACCEPTED) != 0);
-	board_rx_ext_set((cp->cp_flags & SETTINGS_CP_RX_EXT) != 0);	// before the radio core checks the stored VFO against the bands
+	board_rx_ext_set(true || (cp->cp_flags & SETTINGS_CP_RX_EXT) != 0);	// diagnostic build: 380-400 MHz open	// before the radio core checks the stored VFO against the bands
 	settings_end(hal_millis());
 	codeplug_init();
 	board.radio->init();
