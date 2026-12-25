@@ -6373,6 +6373,11 @@ msgid "Last "
 msgstr "Dernier "
 
 #: core/ui/ui_tetra.c
+msgctxt "TETRA_ASK_LEAVE"
+msgid "Leave TETRA?"
+msgstr "Quitter TETRA ?"
+
+#: core/ui/ui_tetra.c
 msgctxt "TETRA_CHIP_DIRECT"
 msgid "direct"
 msgstr "direct"
@@ -6381,6 +6386,11 @@ msgstr "direct"
 msgctxt "TETRA_WHY_NO_RECEIVER"
 msgid "Not on this radio"
 msgstr "Pas sur cette radio"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_HINT_LEAVE"
+msgid "OK leave  Back stay"
+msgstr "OK quitter  Ret. rester"
 
 #: core/ui/ui_tetra.c
 msgctxt "TETRA_HINT"

@@ -43,6 +43,9 @@ the line at the top names the repeater or gateway of a call.
 
 Switched off with TETRA open, the radio starts in TETRA again, on the last cell. Back leads to the channel or VFO.
 
+**Back**, and a long Back from any TETRA page, asks **Leave TETRA?** first: **OK** leaves, **Back** or 8 seconds stay. The
+receiver goes on meanwhile. On a TETRA channel it doesn't ask: the channel goes on receiving.
+
 The green LED lights while a call plays.
 
 **Cell during a call.** The radio looks for a better cell by itself when a call sounds bad for a few seconds. To ask

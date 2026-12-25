@@ -6375,6 +6375,11 @@ msgid "Last "
 msgstr "最近 "
 
 #: core/ui/ui_tetra.c
+msgctxt "TETRA_ASK_LEAVE"
+msgid "Leave TETRA?"
+msgstr "退出 TETRA？"
+
+#: core/ui/ui_tetra.c
 msgctxt "TETRA_CHIP_DIRECT"
 msgid "direct"
 msgstr "直接"
@@ -6383,6 +6388,11 @@ msgstr "直接"
 msgctxt "TETRA_WHY_NO_RECEIVER"
 msgid "Not on this radio"
 msgstr "本机不支持"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_HINT_LEAVE"
+msgid "OK leave  Back stay"
+msgstr "OK 退出  返回 继续"
 
 #: core/ui/ui_tetra.c
 msgctxt "TETRA_HINT"

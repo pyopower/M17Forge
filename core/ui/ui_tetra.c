@@ -328,6 +328,40 @@ static void draw_receiver(const tetra_view_t *v, int y)
 	}
 }
 
+// Back asks before the receiver closes: it is easy to press by mistake, and what is on the air is lost. Not on a TETRA
+// channel, whose own screen goes on receiving. Nobody answers: the question goes away
+#define LEAVE_MS	8000u
+static bool leaving;
+static uint32_t leave_ms;
+
+static bool leave_asked(void)
+{
+	leaving = leaving && hal_millis() - leave_ms < LEAVE_MS;
+	return leaving;
+}
+
+bool ui_tetra_ask_leave(void)
+{
+	if (ui_view()->ch.mode == RADIO_MODE_TETRA)
+		return false;
+	leaving = true;
+	leave_ms = hal_millis();
+	entry_n = 0;
+	ui_dirty();
+	return true;
+}
+
+static __attribute__((noinline)) void draw_leave(void)
+{
+	const char *q = TR(TETRA_ASK_LEAVE, "Leave TETRA?");
+	const font_t *f = gfx_text_width(ui_layout.medium, q) + 8 <= gfx_width() ? ui_layout.medium : ui_layout.small;
+	int h = 2 * f->h, y = (gfx_height() - h) / 2;
+
+	gfx_fill(0, y, gfx_width(), h, ui_col.bg);
+	gfx_rect(0, y, gfx_width(), h, ui_col.warn);
+	center(f, y + f->h / 2, q, ui_col.warn);
+}
+
 static void tetra_draw(void)
 {
 	tetra_view_t v;
@@ -347,7 +381,10 @@ static void tetra_draw(void)
 		draw_receiver(&v, y);
 	else
 		gfx_text(ui_layout.small, 0, y, TR(TETRA_WHY_NO_RECEIVER, "Not on this radio"), ui_col.warn);
-	ui_draw_bottom(&ui_st, entry_n ? TR(APRS_HINT_TYPING, "0-9 type  OK set  Back") :
+	if (leave_asked())
+		draw_leave();
+	ui_draw_bottom(&ui_st, leaving ? TR(TETRA_HINT_LEAVE, "OK leave  Back stay") :
+		entry_n ? TR(APRS_HINT_TYPING, "0-9 type  OK set  Back") :
 		TR(TETRA_HINT, "OK options  # info  Back"));
 	ui_draw_banner(&ui_st);
 }
@@ -366,6 +403,14 @@ static bool tetra_key(const input_event_t *ev)
 	bool press = ev->gesture == GESTURE_PRESS;
 	tetra_view_t v;
 
+	if (leave_asked() && (press || ev->gesture == GESTURE_LONG)) {
+		leaving = false;		// any other key stays, and does its own
+		ui_dirty();
+		if (ev->action == ACT_SELECT)
+			ui_pop();
+		if (ev->action == ACT_SELECT || ev->action == ACT_BACK)
+			return true;
+	}
 	if (ev->action >= ACT_DIGIT_0 && ev->action <= ACT_DIGIT_9) {
 		if (press && ui_svc_tetra_view(&v))
 			(void)ui_tetra_entry_digit(entry, &entry_n, (char)('0' + (ev->action - ACT_DIGIT_0)));
@@ -404,13 +449,19 @@ static bool tetra_key(const input_event_t *ev)
 						 : TR(TETRA_TOAST_NO_NEIGHBORS, "No neighbor cells to try"));
 		return true;
 	}
+	if (press && ev->action == ACT_BACK)
+		return ui_tetra_ask_leave();
 	if (!press || (ev->action != ACT_SELECT && ev->action != ACT_CONTEXT))
 		return false;
 	ui_push(ev->action == ACT_SELECT ? SCR_TETRA_GROUPS : SCR_TETRA_INFO, 0);
 	return true;
 }
 
-static void tetra_enter(void) { entry_n = 0; }
+static void tetra_enter(void)
+{
+	entry_n = 0;
+	leaving = false;
+}
 
 const ui_scr_def_t ui_tetra_screen = {
 	.name = "tetra", .flags = SF_FIELD, .draw = tetra_draw, .key = tetra_key, .enter = tetra_enter,

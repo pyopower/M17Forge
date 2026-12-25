@@ -2565,6 +2565,16 @@ void ui_app_key(const input_event_t *ev)
 #endif
 	// Long BACK = Home from anywhere; long CONTEXT = the talk target picker (P3; as the keycap and the AnyTone radios)
 	if (ev->action == ACT_BACK && ev->gesture == GESTURE_LONG) {
+#if CONFIG_TETRA
+		uint8_t at = sp;
+		while (at > 0 && stack[at].scr != SCR_TETRA)
+			at--;
+		if (at > 0 && ui_tetra_ask_leave()) {	// Home closes the receiver: asked on its own screen
+			while (sp > at)
+				ui_pop();
+			return;
+		}
+#endif
 		ui_go_home();
 		return;
 	}

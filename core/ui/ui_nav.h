@@ -88,6 +88,8 @@ typedef struct {
 void ui_tetra_open(void);
 void ui_tetra_home(int y);	// Home on a TETRA channel: the receiver, from y down to the hint row
 void ui_tetra_resume(void);		// at start-up, where it was at power off
+// Asks before leaving TETRA, on its own screen (the caller goes there); false where it needs no asking
+bool ui_tetra_ask_leave(void);
 bool ui_tetra_from_vfo(uint32_t hz);
 bool ui_tetra_on(void);		// a TETRA screen is open: the receiver has the radio
 #endif
