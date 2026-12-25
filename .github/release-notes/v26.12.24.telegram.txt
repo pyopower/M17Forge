@@ -1,0 +1,6 @@
+TETRA ya funciona también en la DM-32UV con «FD6818 set-up B»: antes no recibía ninguna red
+La radio detecta sola si es set-up A o B: la imagen es la misma y no hay que elegir nada
+En set-up B, el modo directo (DMO) todavía no está disponible
+dPMR es un modo propio en el editor de canales, en la radio y en la web
+«Bloquear PTT»: con el teclado bloqueado no se transmite
+Corregido: con teclado y PTT bloqueados, el VOX aún podía transmitir

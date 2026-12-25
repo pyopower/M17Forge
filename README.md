@@ -137,7 +137,9 @@ Voice transmit and WIRES-X tried on air through an MMDVM hotspot; receive not ye
 
 ## Using TETRA (DM-32UV)
 
-The radio listens to unencrypted TETRA: networks (TMO) and radios talking directly (DMO). **It only receives**: PTT says
+The radio listens to unencrypted TETRA: networks (TMO) and radios talking directly (DMO). Both of the
+radio's RF sections receive networks (it finds out which one it has at every start); the newer one has no direct mode yet.
+**It only receives**: PTT says
 "TETRA: receive only". The radios with an STM32 (MD-UV380, DM-1701, MD-9600, MD-380) can't do it: their receiver hands
 the processor a band too narrow for TETRA.
 

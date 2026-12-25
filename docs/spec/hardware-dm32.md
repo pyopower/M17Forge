@@ -1221,7 +1221,7 @@ and 0x0C read back by hand, and air band AM.
 
 TETRA takes 0x6440 with 0x48 = 0xB0FF and the AFC off (0x73 bit 4, or it pulls the tuning onto the carrier), tuned 3370 Hz
 below the carrier ([tetra.md](tetra.md#one-branch-of-the-signal)). The words of DMR go back after it. That radio's carrier
-came out 50 Hz low. The recordings of it decode on a computer; the firmware's receiver is untested on such a radio.
+came out 50 Hz low. The firmware's receiver works on that radio (user); its direct mode isn't written for this section.
 
 The data flash can't tell the sections apart: a Puya part (JEDEC 852018) is fitted with both. One radio has a Boya part
 (JEDEC 684018; section 10), which works like the others.
