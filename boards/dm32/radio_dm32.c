@@ -390,22 +390,68 @@ static uint16_t dmr_bw(void)
 	return wide_rx ? (uint16_t)(fd.variant->bw_dmr | FD6818_BW_WIDEST) : fd.variant->bw_dmr;
 }
 
-extern volatile uint16_t tetra_diag_af;
-void board_tetra_diag_af(void);
+extern volatile uint8_t tetra_diag_row;
+void board_tetra_diag(void);
 char board_diag_rf(void);
 char board_diag_rf(void) { return rf_unlocked ? '-' : rf_b ? 'B' : 'A'; }
-void board_tetra_diag_af(void)
+
+// The FD6818's AF word, its AF gains (0x48: b11:10 0 / -12 / -18 dB, b9:4 in 0.5 dB, b3:0 the output's level), its AFC
+// word and the modem's AF gain. The first is set-up B's own, the fifth set-up A's
+static const struct { uint16_t af, vol, afc; uint8_t gain; } diag_words[8] = {
+	{ 0x6140, 0xB2FF, 0x6681, 0x26 }, { 0x6140, 0xB2F8, 0x6681, 0x26 }, { 0x6140, 0xB2F4, 0x6681, 0x26 },
+	{ 0x6140, 0xBAF8, 0x6681, 0x26 }, { 0x6140, 0xBBB8, 0x6681, 0x4C }, { 0x6140, 0xBBB4, 0x6681, 0x4C },
+	{ 0x6140, 0xBBB8, 0x6691, 0x4C }, { 0x6943, 0xBBB8, 0x6681, 0x4C },
+};
+static uint16_t diag_vol, diag_afc;	// the radio's own, put back when the tap closes
+static uint32_t diag_gain;
+static bool diag_kept;
+
+static void diag_gain_set(uint32_t g)
 {
-	if (wide_rx)
-		fd6818_write(&fd, FD6818_REG_AF, tetra_diag_af ? tetra_diag_af : FD6818_AF_WIDE);
+	hrc7000_wr(&modem, C7_RF_MODE, (hrc7000_rd(&modem, C7_RF_MODE) & ~C7_RF_MODE_AF_GAIN) | g);
+}
+
+static void diag_back(void)
+{
+	if (diag_kept) {
+		diag_kept = false;
+		fd6818_write(&fd, FD6818_REG_VOLUME, diag_vol);
+		fd6818_write(&fd, FD6818_REG_AFC, diag_afc);
+		diag_gain_set(diag_gain);
+	}
+}
+
+void board_tetra_diag(void)
+{
+	uint8_t n = tetra_diag_row;
+
+	if (!wide_rx)
+		return;
+	if (n == 0 || n > 8u) {
+		diag_back();
+		fd6818_write(&fd, FD6818_REG_AF, FD6818_AF_WIDE);
+		return;
+	}
+	if (!diag_kept) {
+		diag_vol = fd6818_read(&fd, FD6818_REG_VOLUME);
+		diag_afc = fd6818_read(&fd, FD6818_REG_AFC);
+		diag_gain = hrc7000_rd(&modem, C7_RF_MODE) & C7_RF_MODE_AF_GAIN;
+		diag_kept = true;
+	}
+	fd6818_write(&fd, FD6818_REG_AF, diag_words[n - 1u].af);
+	fd6818_write(&fd, FD6818_REG_VOLUME, diag_words[n - 1u].vol);
+	fd6818_write(&fd, FD6818_REG_AFC, diag_words[n - 1u].afc);
+	diag_gain_set((uint32_t)diag_words[n - 1u].gain << 16);
 }
 
 static void air_wide(bool on)
 {
+	if (!on)
+		diag_back();
 	wide_rx = on;
 	fd6818_set_bandwidth(&fd, dmr_bw());
 	// Back to the DMR table's word, which set-up B has another of (hardware-dm32.md 8.10)
-	fd6818_write(&fd, FD6818_REG_AF, on ? (tetra_diag_af ? tetra_diag_af : FD6818_AF_WIDE) : rf_b ? FD6818_AF_DMR_B : FD6818_AF_FM);
+	fd6818_write(&fd, FD6818_REG_AF, on ? FD6818_AF_WIDE : rf_b ? FD6818_AF_DMR_B : FD6818_AF_FM);
 }
 #else
 static uint16_t dmr_bw(void) { return fd.variant->bw_dmr; }

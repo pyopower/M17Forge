@@ -215,10 +215,8 @@ void radio_tetra_power_off(void)
 
 // --- The diagnostic sweep ---
 
-volatile uint16_t tetra_diag_af;
-__attribute__((weak)) void board_tetra_diag_af(void) {}
-static const uint16_t diag_af[TETRA_DIAG_AF] = { 0x6140, 0x6943, 0x6143, 0x6940 };
-static const uint8_t diag_scale[TETRA_DIAG_MUL] = { 100, 85, 118 };
+volatile uint8_t tetra_diag_row;
+__attribute__((weak)) void board_tetra_diag(void) {}
 #define DIAG_REF	9640u		// a carrier's mean level on set-up A: three recordings, within 2 %
 #define DIAG_SETTLE_MS	250u
 #define DIAG_LEVEL_MS	700u
@@ -227,8 +225,9 @@ static tetra_diag_t diag;
 static volatile int32_t diag_mul = 4096;	// on every sample, / 4096; below 0 = turned over
 static volatile bool diag_measure, diag_ask;
 static uint32_t diag_abs, diag_n;
+static int32_t diag_peak;
 static int32_t diag_dc;
-static uint32_t diag_ms, diag_hz, diag_good, diag_bad;
+static uint32_t diag_ms, diag_hz, diag_good;
 static uint8_t diag_phase;
 
 static int16_t diag_sample(int16_t s)
@@ -241,9 +240,9 @@ static int16_t diag_sample(int16_t s)
 void radio_tetra_diag_start(void) { diag_ask = true; }
 void radio_tetra_diag(tetra_diag_t *d) { *d = diag; }
 
-static int32_t diag_gain(uint16_t mean, uint8_t scale, bool turned)
+static int32_t diag_gain(uint16_t mean, bool turned)
 {
-	int32_t g = (int32_t)((uint64_t)DIAG_REF * 4096u * scale / 100u / (mean ? mean : 1u));
+	int32_t g = (int32_t)((uint64_t)DIAG_REF * 4096u / (mean ? mean : 1u));
 
 	g = g > 65535 ? 65535 : g;	// a weaker one than that is no signal; keeps the product in 32 bits
 	return turned ? -g : g;
@@ -276,7 +275,10 @@ static void on_samples(const int16_t *s, uint16_t n, bool gap, void *ctx)
 			int32_t v = s[i] - (diag_dc >> 12);
 
 			diag_dc += v;		// about 4000 samples: its own mean out
-			diag_abs += (uint32_t)(v < 0 ? -v : v) >> 2;
+			v = v < 0 ? -v : v;
+			diag_abs += (uint32_t)v >> 2;
+			if (diag_n > 12000u && v > diag_peak)	// once the mean is out
+				diag_peak = v;
 		}
 		diag_n += n;
 	}
@@ -433,47 +435,42 @@ static void start_mode(tetra_rx_t *rx)
 
 static void diag_begin(mem_t *m, uint32_t now)
 {
-	uint8_t i = (uint8_t)(diag.step - 1u);
-
-	tetra_diag_af = diag_af[i / (2u * TETRA_DIAG_MUL)];
+	tetra_diag_row = (uint8_t)((diag.step - 1u) / 2u + 1u);
 	keep.hz[0] = diag_hz;
 	diag_mul = 4096;
 	diag_ms = now;
 	diag_phase = 0;
-	start_mode(&m->rx);		// tunes, and the tune writes the word
+	start_mode(&m->rx);		// tunes, and the tune writes the words
 	m->scan.stay = true;
 }
 
-// Each word: its level first, then every polarity and scale of it. The lock is held
+// Each row: its level first, then the blocks either way up. The lock is held
 static void diag_tick(mem_t *m, uint32_t now)
 {
 	if (diag_ask) {
 		diag_ask = false;
 		memset(&diag, 0, sizeof diag);
-		diag.steps = 2u * TETRA_DIAG_AF * TETRA_DIAG_MUL;
+		diag.steps = 2u * TETRA_DIAG_ROWS;
 		diag.step = 1;
 		diag_hz = keep.hz[0];
 		keep.direct = false;
-		for (unsigned i = 0; i < TETRA_DIAG_AF; i++)
-			diag.row[i].af = diag_af[i];
 		diag_begin(m, now);
 		return;
 	}
 	if (!diag.step || diag.step > diag.steps)
 		return;
-	uint8_t i = (uint8_t)(diag.step - 1u), af = i / (2u * TETRA_DIAG_MUL), k = i % (2u * TETRA_DIAG_MUL);
-	uint8_t pol = k & 1u, sc = k / 2u;
-	tetra_diag_row_t *row = &diag.row[af];
+	uint8_t pol = (diag.step - 1u) & 1u;
+	tetra_diag_row_t *row = &diag.row[(diag.step - 1u) / 2u];
 	uint32_t t = now - diag_ms;
 
-	if (k != 0 && diag_phase < 2)
-		diag_phase = 2;			// this word's level is known
+	if (pol && diag_phase < 2)
+		diag_phase = 2;			// this row's level is known
 	switch (diag_phase) {
 	case 0:
 		if (t < DIAG_SETTLE_MS)
 			return;
 		diag_abs = diag_n = 0;
-		diag_dc = 0;
+		diag_dc = diag_peak = 0;
 		diag_measure = true;
 		diag_phase = 1;
 		return;
@@ -482,16 +479,16 @@ static void diag_tick(mem_t *m, uint32_t now)
 			return;
 		diag_measure = false;
 		row->mean = (uint16_t)(diag_n ? diag_abs / diag_n * 4u : 0u);
-		diag.dbm = level;
+		row->peak = (uint16_t)(diag_peak > 65535 ? 65535 : diag_peak);
+		row->dbm = level;
 		diag_phase = 2;
 		/* fall through */
 	case 2:
-		diag_mul = diag_gain(row->mean, diag_scale[sc], pol);
+		diag_mul = diag_gain(row->mean, pol);
 		keep.hz[0] = diag_hz;
 		start_mode(&m->rx);
 		m->scan.stay = true;
 		diag_good = m->rx.dl.crc_good;
-		diag_bad = m->rx.dl.crc_bad;
 		diag_ms = now;
 		diag_phase = 3;
 		return;
@@ -499,30 +496,23 @@ static void diag_tick(mem_t *m, uint32_t now)
 		if (t < DIAG_STEP_MS)
 			return;
 	}
-	uint32_t good = m->rx.dl.crc_good - diag_good, bad = m->rx.dl.crc_bad - diag_bad;
-
-	if (sc == 0 || good > row->pol[pol].good) {
-		row->pol[pol].good = (uint16_t)good;
-		row->pol[pol].bad = (uint16_t)bad;
-		row->pol[pol].scale = diag_scale[sc];
-	}
+	row->good[pol] = (uint16_t)(m->rx.dl.crc_good - diag_good);
 	diag.step++;
 	if (diag.step <= diag.steps) {
 		diag_begin(m, now);
 		return;
 	}
 	uint16_t top = 7;			// a few come right by chance
-	for (uint8_t a = 0; a < TETRA_DIAG_AF; a++)
+	for (uint8_t a = 0; a < TETRA_DIAG_ROWS; a++)
 		for (uint8_t p = 0; p < 2; p++)
-			if (diag.row[a].pol[p].good > top) {
-				top = diag.row[a].pol[p].good;
+			if (diag.row[a].good[p] > top) {
+				top = diag.row[a].good[p];
 				diag.best = true;
-				diag.best_af = a;
+				diag.best_row = a;
 				diag.best_pol = p;
-				diag.best_scale = diag.row[a].pol[p].scale;
 			}
-	tetra_diag_af = diag.best ? diag_af[diag.best_af] : 0;	// and it stays on the best until the radio goes off
-	diag_mul = diag.best ? diag_gain(diag.row[diag.best_af].mean, diag.best_scale, diag.best_pol) : 4096;
+	tetra_diag_row = diag.best ? (uint8_t)(diag.best_row + 1u) : 0;	// and it stays on the best until the radio goes off
+	diag_mul = diag.best ? diag_gain(diag.row[diag.best_row].mean, diag.best_pol) : 4096;
 	keep.hz[0] = diag_hz;
 	start_mode(&m->rx);
 	m->scan.stay = true;

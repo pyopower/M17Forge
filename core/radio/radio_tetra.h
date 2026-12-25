@@ -61,26 +61,24 @@ void radio_tetra_stats(radio_tetra_stats_t *st);
 // ui_svc_tetra_view's picture, for another task than the UI's (the debug link)
 bool radio_tetra_view(tetra_view_t *v);
 
-// Diagnostic build only: how the wide tap reads best on an RF section it was never measured on. A sweep of the RF
-// chip's AF word (0x47), the polarity and the scale on the frequency tuned, counting right and wrong blocks
-#define TETRA_DIAG_AF	4u
-#define TETRA_DIAG_MUL	3u
+// Diagnostic build only: the wide tap's audio levels, tried on an RF section it was never measured on. Each row is one
+// set of the board's words (board_tetra_diag_row), its raw signal's mean and peak and the right blocks either way up
+#define TETRA_DIAG_ROWS	8u
 typedef struct {
-	uint16_t af;
-	uint16_t mean;			// the raw signal's mean level
-	struct { uint16_t good, bad; uint8_t scale; } pol[2];	// the best scale's: + as set-up A reads, - turned over
+	uint16_t mean, peak;		// a peak that stays while the level goes down: the signal is cut before the modem
+	uint16_t good[2];		// as set-up A reads, turned over
+	int16_t dbm;
 } tetra_diag_row_t;
 typedef struct {
 	uint8_t step, steps;		// 0 = not started; step > steps = done
 	bool best;			// one was found and is in use
-	uint8_t best_af, best_pol, best_scale;
-	int16_t dbm;
-	tetra_diag_row_t row[TETRA_DIAG_AF];
+	uint8_t best_row, best_pol;
+	tetra_diag_row_t row[TETRA_DIAG_ROWS];
 } tetra_diag_t;
 void radio_tetra_diag_start(void);
 void radio_tetra_diag(tetra_diag_t *d);
-extern volatile uint16_t tetra_diag_af;	// the board's wide tap writes this into 0x47; 0 = its own word
-void board_tetra_diag_af(void);		// now, from the radio core's task
+extern volatile uint8_t tetra_diag_row;	// 1-based; 0 = the board's own words
+void board_tetra_diag(void);		// writes the row's words now, from the radio core's task
 // Roaming, for the debug link: the cell's reselection parameters (18.5.4), its neighbors, the last measurement of them
 typedef struct {
 	uint16_t resel, measures, moves;

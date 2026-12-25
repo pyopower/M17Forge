@@ -961,11 +961,10 @@ static const uint8_t direct_rows[] = { I_VOICE, I_RELAY, I_NET, I_CARRIER, I_LEV
 // The diagnostic build's rows above the page's own: a photo of them is the whole report
 #include "../radio/radio_tetra.h"
 __attribute__((weak)) char board_diag_rf(void) { return '?'; }
-#define DIAG_ROWS	(2u + 2u * TETRA_DIAG_AF)
+#define DIAG_ROWS	(2u + TETRA_DIAG_ROWS)
 
 static __attribute__((noinline)) void diag_item(uint16_t i, ui_item_t *it)
 {
-	static const char hex[] = "0123456789ABCDEF";
 	tetra_diag_t d;
 	sbuf_t l, b;
 
@@ -973,7 +972,7 @@ static __attribute__((noinline)) void diag_item(uint16_t i, ui_item_t *it)
 	sb_init(&l, it->label, sizeof it->label);
 	sb_init(&b, it->value, sizeof it->value);
 	if (i == 0) {
-		sb_str(&l, "OK = DIAG  RF ");
+		sb_str(&l, "OK = DIAG2 RF ");
 		sb_chr(&l, board_diag_rf());
 		if (!d.step) {
 			sb_chr(&b, '-');
@@ -990,33 +989,26 @@ static __attribute__((noinline)) void diag_item(uint16_t i, ui_item_t *it)
 	if (i == 1) {
 		sb_str(&l, "Best");
 		if (d.best) {
-			sb_u32(&b, d.best_af + 1u, 1);
+			sb_u32(&b, d.best_row + 1u, 1);
 			sb_chr(&b, d.best_pol ? '-' : '+');
-			sb_chr(&b, ' ');
-			sb_u32(&b, d.best_scale, 1);
 		} else {
 			sb_chr(&b, '-');
 		}
-		sb_str(&b, "  ");
-		sb_i32(&b, d.dbm);
-		sb_str(&b, " dBm");
 		return;
 	}
-	const tetra_diag_row_t *r = &d.row[(i - 2u) / 2u];
-	uint8_t p = (uint8_t)((i - 2u) & 1u);
+	const tetra_diag_row_t *r = &d.row[i - 2u];
 
-	for (int s = 12; s >= 0; s -= 4)
-		sb_chr(&l, hex[r->af >> s & 15u]);
-	sb_chr(&l, p ? '-' : '+');
-	if (!p) {
-		sb_chr(&l, ' ');
-		sb_u32(&l, r->mean, 1);
-	}
-	sb_u32(&b, r->pol[p].good, 1);
-	sb_chr(&b, '/');
-	sb_u32(&b, r->pol[p].bad, 1);
+	// Row, mean / peak; level, right blocks either way up
+	sb_u32(&l, i - 1u, 1);
+	sb_chr(&l, ' ');
+	sb_u32(&l, r->mean, 1);
+	sb_chr(&l, '/');
+	sb_u32(&l, r->peak, 1);
+	sb_i32(&b, r->dbm);
 	sb_chr(&b, ' ');
-	sb_u32(&b, r->pol[p].scale, 1);
+	sb_u32(&b, r->good[0], 1);
+	sb_chr(&b, '/');
+	sb_u32(&b, r->good[1], 1);
 }
 
 static uint16_t info_count(void)
