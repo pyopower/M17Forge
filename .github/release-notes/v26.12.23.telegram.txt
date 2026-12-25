@@ -1,0 +1,6 @@
+Novedades de TETRA en la DM-32UV; en las demás radios no hay cambios de funciones
+Pantalla TETRA: células cercanas con barra y nivel en dBm
+TETRA recibe 380-400 MHz sin activar «RX fuera de banda»: si no encontraba redes, puede ser por eso
+Atrás pregunta antes de salir de TETRA
+Corregido: a veces cambiaba a una célula más débil
+Si Acerca de indica «FD6818 set-up B», se agradece saber si recibe TETRA
