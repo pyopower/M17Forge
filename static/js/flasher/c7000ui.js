@@ -15,29 +15,29 @@
 // it is written, and a second pass checks them all; a failed or interrupted install is resumed by running it again
 // (only what still differs is written).
 
-import { h, t, HOME, notice, button, panel, progressBar, logBox, download, filePicker, localTime, partNames } from "./dom.js?v=c52b1618eb";
-import { hex, sha256, sleep } from "./bytes.js?v=c52b1618eb";
-import { SerialStream, Link, CableError, probe, serialSupported, serialApi, knownRadioPort, grantedPorts, CABLES } from "./link.js?v=c52b1618eb";
-import { Stub, stubImages, univForBoard, StubError, DONE_LED, MEM, ROM_REPEAT, hasRomFlag } from "./stub.js?v=c52b1618eb";
-import * as c7 from "./c7000.js?v=c52b1618eb";
-import { openVendorFile, describe as describeVendorFile, analysisCandidate, whyNot } from "./vendorfile.js?v=c52b1618eb";
-import { pickProblem } from "./explain.js?v=c52b1618eb";
-import { upgradeSlot } from "./c7000v1.js?v=c52b1618eb";
-import { radioTop, hasNoScreen } from "./radiotop.js?v=c52b1618eb";
-import { putBlob, getBlob } from "./codecsave.js?v=c52b1618eb";
-import { makeBundle, describeFirmware, bundleName } from "./backup.js?v=c52b1618eb";
-import { register } from "./backends.js?v=c52b1618eb";
-import { makeStockRoutes, variantVerdict, noCodecNotice } from "./iapui.js?v=c52b1618eb";
-import { confirmNoCodec } from "./nocodec.js?v=c52b1618eb";
-import { versionText, writable } from "./variant.js?v=c52b1618eb";
-import { Usmart, stockVersion, stockName } from "./usmart.js?v=c52b1618eb";
-import { Iap, checkInstallImage } from "./iap.js?v=c52b1618eb";
-import { BfLoader } from "./bfloader.js?v=c52b1618eb";
-import { tablesNotice, tablesStep } from "./tetratables.js?v=c52b1618eb";
-import { errorNotice, reportLine, reportButton } from "../report.js?v=c52b1618eb";
-import * as diag from "../diag.js?v=c52b1618eb";
-import { fromSerialInfo, isCh340 } from "./adapter.js?v=c52b1618eb";
-import * as crumbs from "./trail.js?v=c52b1618eb";
+import { h, t, HOME, notice, button, panel, progressBar, logBox, download, filePicker, localTime, partNames } from "./dom.js?v=e7e77489f4";
+import { hex, sha256, sleep } from "./bytes.js?v=e7e77489f4";
+import { SerialStream, Link, CableError, probe, serialSupported, serialApi, knownRadioPort, grantedPorts, CABLES } from "./link.js?v=e7e77489f4";
+import { Stub, stubImages, univForBoard, StubError, DONE_LED, MEM, ROM_REPEAT, hasRomFlag } from "./stub.js?v=e7e77489f4";
+import * as c7 from "./c7000.js?v=e7e77489f4";
+import { openVendorFile, describe as describeVendorFile, analysisCandidate, whyNot } from "./vendorfile.js?v=e7e77489f4";
+import { pickProblem } from "./explain.js?v=e7e77489f4";
+import { upgradeSlot } from "./c7000v1.js?v=e7e77489f4";
+import { radioTop, hasNoScreen } from "./radiotop.js?v=e7e77489f4";
+import { putBlob, getBlob } from "./codecsave.js?v=e7e77489f4";
+import { makeBundle, describeFirmware, bundleName } from "./backup.js?v=e7e77489f4";
+import { register } from "./backends.js?v=e7e77489f4";
+import { makeStockRoutes, variantVerdict, noCodecNotice } from "./iapui.js?v=e7e77489f4";
+import { confirmNoCodec } from "./nocodec.js?v=e7e77489f4";
+import { versionText, writable } from "./variant.js?v=e7e77489f4";
+import { Usmart, stockVersion, stockName } from "./usmart.js?v=e7e77489f4";
+import { Iap, checkInstallImage } from "./iap.js?v=e7e77489f4";
+import { BfLoader } from "./bfloader.js?v=e7e77489f4";
+import { tablesNotice, tablesStep } from "./tetratables.js?v=e7e77489f4";
+import { errorNotice, reportLine, reportButton } from "../report.js?v=e7e77489f4";
+import * as diag from "../diag.js?v=e7e77489f4";
+import { fromSerialInfo, isCh340 } from "./adapter.js?v=e7e77489f4";
+import * as crumbs from "./trail.js?v=e7e77489f4";
 
 const CH340 = 0x1A86;
 const ROM_WAIT = 180000;		// how long the page listens for the boot ROM per try

@@ -4,8 +4,8 @@
 // core/tetra/tetra_mem.h stores them. In the model a memory is {number (the slot, from 1), name, hz, direct, filter,
 // privateCalls, groups: [SSI]}.
 
-import { decodeArea, getValue, setValue, deleteValue, dedupe, putArea } from "./kv.js?v=c52b1618eb";
-import { u16, getName, putName, nameBytes } from "./fields.js?v=c52b1618eb";
+import { decodeArea, getValue, setValue, deleteValue, dedupe, putArea } from "./kv.js?v=e7e77489f4";
+import { u16, getName, putName, nameBytes } from "./fields.js?v=e7e77489f4";
 
 export const TETRA_KEY = 0x1E10;
 export const TETRA_LIMITS = { memories: 16, name: 12, groups: 32, ssi: 0xFFFFFF };

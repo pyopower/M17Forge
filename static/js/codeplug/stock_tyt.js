@@ -4,8 +4,8 @@
 // RT3S, MD-2017) and the MD-380 family, as they sit in the radio's SPI flash. Recognizes one, reads its records, and
 // fills the editing model (model.js) from it the way a qdmr import does (qdmr.js), with the same note codes.
 
-import { getFreq, getTone } from "./fields.js?v=c52b1618eb";
-import { LIMITS, POWER_NAMES } from "./records.js?v=c52b1618eb";
+import { getFreq, getTone } from "./fields.js?v=e7e77489f4";
+import { LIMITS, POWER_NAMES } from "./records.js?v=e7e77489f4";
 
 const GENERAL = { boot1: 0x2040, boot2: 0x2054, bootLen: 10, dmrId: 0x2084, name: 0x20B0, nameLen: 16 };
 

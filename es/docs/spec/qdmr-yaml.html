@@ -12,22 +12,22 @@
 <meta property="og:description" content="Firmware multimodo de código abierto para radios digitales.">
 <meta property="og:url" content="https://pyopower.github.io/M17Forge/es/docs/spec/qdmr-yaml.html">
 <meta property="og:locale" content="es_ES">
-<meta property="og:image" content="https://pyopower.github.io/M17Forge/static/img/social.png?v=c52b1618eb">
+<meta property="og:image" content="https://pyopower.github.io/M17Forge/static/img/social.png?v=e7e77489f4">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="Las radios en las que funciona RadioFoundry, cada una con una pantalla distinta.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="generator" content="site/build.py 6ddebf09">
+<meta name="generator" content="site/build.py 423cb4d4">
 <link rel="alternate" hreflang="en" href="https://pyopower.github.io/M17Forge/docs/spec/qdmr-yaml.html">
 <link rel="alternate" hreflang="es" href="https://pyopower.github.io/M17Forge/es/docs/spec/qdmr-yaml.html">
 <link rel="alternate" hreflang="it" href="https://pyopower.github.io/M17Forge/it/docs/spec/qdmr-yaml.html">
 <link rel="alternate" hreflang="zh" href="https://pyopower.github.io/M17Forge/zh/docs/spec/qdmr-yaml.html">
 <link rel="alternate" hreflang="x-default" href="https://pyopower.github.io/M17Forge/docs/spec/qdmr-yaml.html">
-<link rel="icon" href="../../../static/img/icon.svg?v=c52b1618eb" type="image/svg+xml">
-<link rel="icon" href="../../../static/img/icon-32.png?v=c52b1618eb" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../../static/img/apple-touch-icon.png?v=c52b1618eb">
-<link rel="stylesheet" href="../../../static/css/tokens.css?v=c52b1618eb">
-<link rel="stylesheet" href="../../../static/css/site.css?v=c52b1618eb">
+<link rel="icon" href="../../../static/img/icon.svg?v=e7e77489f4" type="image/svg+xml">
+<link rel="icon" href="../../../static/img/icon-32.png?v=e7e77489f4" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/apple-touch-icon.png?v=e7e77489f4">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=e7e77489f4">
+<link rel="stylesheet" href="../../../static/css/site.css?v=e7e77489f4">
 <script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../../../" data-home="../../../es/" data-gl-more="Más">
@@ -35,7 +35,7 @@
 <header class="site-header">
 	<div class="wrap header-row">
 		<a class="brand" href="../../../es/index.html">
-			<img src="../../../static/img/icon.svg?v=c52b1618eb" alt="" width="28" height="28">
+			<img src="../../../static/img/icon.svg?v=e7e77489f4" alt="" width="28" height="28">
 			<span>M<b style="color:#e60000">17</b>Forge <small class="muted">· based on RadioFoundry</small></span>
 		</a>
 		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menú</button>
@@ -174,7 +174,7 @@ plain form would read back as something else (a number, <code>true</code>, empty
 </tr>
 <tr>
 <td><code>channels</code></td>
-<td><code>- dmr: {...}</code> and <code>- fm: {...}</code> channels</td>
+<td><code>- dmr: {...}</code>, <code>- fm: {...}</code> and <code>- am: {...}</code> channels</td>
 <td>Yes</td>
 </tr>
 <tr>
@@ -215,7 +215,8 @@ plain form would read back as something else (a number, <code>true</code>, empty
 </tbody>
 </table></div>
 <p>Older qdmr versions and the manual name the element types <code>digital</code> and <code>analog</code>. The import accepts both spellings;
-the export writes <code>dmr</code> and <code>fm</code>, as qdmr 0.15 does.</p>
+the export writes <code>dmr</code> and <code>fm</code>, as qdmr 0.15 does. An <code>am</code> channel reads as an FM channel received in AM (<code>altRx</code>,
+3.7); in the air band, where the radio listens in AM by itself, as a plain one.</p>
 <h3 id="21-references">2.1 References</h3>
 <p>Every element has an <code>id</code> that is unique in the file. Other elements refer to it by that id: a channel's <code>contact</code>,
 <code>groupList</code>, <code>radioId</code> and <code>aprs</code>, a zone's <code>A</code> and <code>B</code>, a group list's <code>contacts</code>, an APRS system's <code>revert</code>. qdmr
@@ -496,7 +497,7 @@ The import leaves them as the open codeplug has them, absent in a new one, and t
 </tr>
 <tr>
 <td><code>radioFoundry</code></td>
-<td>The channel's mode and Accept Invalid <abbr class="gl" tabindex="0" title="Cyclic redundancy check: a checksum that detects damaged data." data-more="../dev/glossary.html#t-crc">CRC</abbr></td>
+<td>The channel's mode, Accept Invalid <abbr class="gl" tabindex="0" title="Cyclic redundancy check: a checksum that detects damaged data." data-more="../dev/glossary.html#t-crc">CRC</abbr>, and AM or narrow FM</td>
 <td>See 3.7</td>
 </tr>
 </tbody>
@@ -644,7 +645,7 @@ when the radio name has none. The silent and ambiguity settings have no qdmr cou
 <h3 id="37-the-radiofoundry-block">3.7 The radioFoundry block</h3>
 <p>qdmr has no element for the channel modes (<a href="channel-modes.html">channel-modes.md</a>): systems, channels of a kind
 (Tier III, P25, P25 trunked, NXDN) and the kinds' radio-wide records. qdmr has no key for a channel's Accept Invalid
-CRC either. The editor carries all of them in a block named <code>radioFoundry</code>, one at the top level of the file and one in
+CRC either, nor for narrow FM in the broadcast band. The editor carries all of them in a block named <code>radioFoundry</code>, one at the top level of the file and one in
 any channel element, the way qdmr carries its own blocks for some radios. <code>dmrconf</code> reads past keys it doesn't know, so a
 file with the block still opens in qdmr. qdmr never writes the block.</p>
 <p>Fields carry the names the editor's mode modules give them (<code>site/static/js/codeplug/mode_*.js</code>), one per field of
@@ -857,6 +858,11 @@ bits, only when set), then the class's fields:</p>
 <td>Accept Invalid CRC</td>
 <td>A DMR channel's, plain or of a kind. Ignored on an FM channel</td>
 </tr>
+<tr>
+<td><code>altRx</code></td>
+<td>AM, or narrow FM from 65 to 108 MHz</td>
+<td>FM channels only. A file whose only key here is this one keeps the open codeplug's systems</td>
+</tr>
 </tbody>
 </table></div>
 <p>The channel element around the block is the channel's record. A channel of a kind without frequencies of its own
@@ -1052,10 +1058,10 @@ test is skipped.</p>
 	
 	<div class="wrap footer-row">
 		<p>RadioFoundry tiene licencia MIT · <a href="https://github.com/pyopower/M17Forge">Código fuente</a> · <a href="https://t.me/+LKcCbWGRnoU4ODg0" target="_blank" rel="noopener">Comunidad</a> · <a href="../../../es/docs/index.html">Documentación</a></p>
-		<p class="build-stamp"><a href="https://github.com/pyopower/M17Forge/releases/tag/v26.12.25">Firmware v26.12.25</a> · <a href="https://github.com/pyopower/M17Forge/releases">Registro de cambios</a> · <a href="https://github.com/pyopower/M17Forge/commit/6ddebf090aa01daa562c4814b3b773f5fa893783">6ddebf09</a> · <time datetime="2026-12-26T12:33Z">2026-12-26 12:33 UTC</time></p>
+		<p class="build-stamp"><a href="https://github.com/pyopower/M17Forge/releases/tag/v26.12.25">Firmware v26.12.25</a> · <a href="https://github.com/pyopower/M17Forge/releases">Registro de cambios</a> · <a href="https://github.com/pyopower/M17Forge/commit/423cb4d44bb0e109becec6560d64bfae3721495b">423cb4d4</a> · <time datetime="2026-12-26T13:13Z">2026-12-26 13:13 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../../static/js/site.js?v=c52b1618eb"></script>
+<script type="module" src="../../../static/js/site.js?v=e7e77489f4"></script>
 
 </body>
 </html>

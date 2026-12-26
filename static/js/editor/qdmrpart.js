@@ -4,10 +4,10 @@
 // replaces the channels, zones, contacts, lists and APRS configurations, or adds the file's to them when the codeplug
 // open has any and the user picks so, as one undoable change; what neither side can hold is listed afterwards.
 
-import { register } from "./extensions.js?v=c52b1618eb";
-import { importQdmr, exportQdmr, QdmrError } from "../codeplug/qdmr.js?v=c52b1618eb";
-import { addQdmr } from "../codeplug/merge.js?v=c52b1618eb";
-import { datedName } from "./files.js?v=c52b1618eb";
+import { register } from "./extensions.js?v=e7e77489f4";
+import { importQdmr, exportQdmr, QdmrError } from "../codeplug/qdmr.js?v=e7e77489f4";
+import { addQdmr } from "../codeplug/merge.js?v=e7e77489f4";
+import { datedName } from "./files.js?v=e7e77489f4";
 
 register({
 	saveItems(api) {

@@ -10,7 +10,7 @@
 // one: a build from the build service is matched to its variant by its exact switch set (the service's record of it,
 // match: GET /v1/builds/match), and the start language comes from VERSION start= or that record.
 
-import { START_SINCE, startCode, startKnownAt } from "./langsuggest.js?v=c52b1618eb";
+import { START_SINCE, startCode, startKnownAt } from "./langsuggest.js?v=e7e77489f4";
 
 const split = (s) => String(s || "").split(",").filter(Boolean);
 

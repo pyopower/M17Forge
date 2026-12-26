@@ -5,11 +5,12 @@
 // form qdmr 0.15 writes for this codeplug. Both return notes: what the other side can't hold, so the page can say what
 // was left out. The mapping was learned from qdmr's manual and from files qdmr writes and reads, never its source.
 
-import { parse, stringify, flow, Tag } from "./yaml.js?v=c52b1618eb";
-import { LIMITS } from "./records.js?v=c52b1618eb";
-import { parseTone } from "./fields.js?v=c52b1618eb";
-import { exportModes, importModes } from "./qdmrmodes.js?v=c52b1618eb";
-import { syncModes } from "./channelmodes.js?v=c52b1618eb";
+import { parse, stringify, flow, Tag } from "./yaml.js?v=e7e77489f4";
+import { LIMITS } from "./records.js?v=e7e77489f4";
+import { listenBand } from "./model.js?v=e7e77489f4";
+import { parseTone } from "./fields.js?v=e7e77489f4";
+import { exportModes, importModes } from "./qdmrmodes.js?v=e7e77489f4";
+import { syncModes } from "./channelmodes.js?v=e7e77489f4";
 
 export class QdmrError extends Error {
 	constructor(code, params = {}) {
@@ -256,7 +257,7 @@ export function importQdmr(m, yamlText) {
 		const e = element(x);
 		if (!e) continue;
 		const dmr = e.type === "dmr" || e.type === "digital";
-		if (!dmr && e.type !== "fm" && e.type !== "analog") {
+		if (!dmr && e.type !== "fm" && e.type !== "analog" && e.type !== "am") {
 			note("channel_type");
 			continue;
 		}
@@ -279,7 +280,7 @@ export function importQdmr(m, yamlText) {
 			rxList: null, aprs: null, dmrId: 0, noBeep: o.beep === false, noEco: o.powerSave === false, dmo: false,
 			roam: false, aliasTs1: Math.max(0, ALIAS.indexOf(text(o.talkerAliasTS1))),
 			aliasTs2: Math.max(0, ALIAS.indexOf(text(o.talkerAliasTS2))), useLocation: !!loc, lat: loc ? loc.lat : 0,
-			lon: loc ? loc.lon : 0, sfr: false, sfrA: 0, sfrB: 0, toneBurst: false, altRx: false, acceptBadCrc: false,
+			lon: loc ? loc.lon : 0, sfr: false, sfrA: 0, sfrB: 0, toneBurst: false, altRx: e.type === "am" && !listenBand(rxHz), acceptBadCrc: false,
 		};
 		if (v.scanList != null) note("scan_lists");
 		if (dmr) {
@@ -420,7 +421,6 @@ export function exportQdmr(m) {
 		if (c.useLocation) note("location_rounded");
 		if (c.sfr || c.sfrA || c.sfrB) note("sfr");
 		if (c.toneBurst && c.mode !== "dmr") note("tone_burst");
-		if (c.altRx && c.mode !== "dmr") note("alt_rx");
 		const powerName = Object.keys(POWER).find((k) => POWER[k] === c.power);
 		if (c.power && !powerName) note("power_level");
 		const common = {

@@ -7,15 +7,15 @@
 // mode is offered for a new channel only when the radio reports it or the codeplug already holds it; with none, every
 // mode is offered (validation warns once a radio that lacks one connects).
 
-import { t3Kind, t3System } from "./mode_t3.js?v=c52b1618eb";
-import { p25Kind, p25TrunkKind, p25System, p25ConvSystem } from "./mode_p25.js?v=c52b1618eb";
-import { aesKind, aesSystem } from "./mode_aes.js?v=c52b1618eb";
-import { nxdnKind, nxdnSystem } from "./mode_nxdn.js?v=c52b1618eb";
-import { pocsagKind } from "./mode_pocsag.js?v=c52b1618eb";
-import { dstarKind } from "./mode_dstar.js?v=c52b1618eb";
-import { ysfKind } from "./mode_ysf.js?v=c52b1618eb";
-import { m17Kind } from "./mode_m17.js?v=c52b1618eb";
-import { tetraDmoKind, tetraTmoKind, tetraSystem } from "./mode_tetra.js?v=c52b1618eb";
+import { t3Kind, t3System } from "./mode_t3.js?v=e7e77489f4";
+import { p25Kind, p25TrunkKind, p25System, p25ConvSystem } from "./mode_p25.js?v=e7e77489f4";
+import { aesKind, aesSystem } from "./mode_aes.js?v=e7e77489f4";
+import { nxdnKind, nxdnSystem } from "./mode_nxdn.js?v=e7e77489f4";
+import { pocsagKind } from "./mode_pocsag.js?v=e7e77489f4";
+import { dstarKind } from "./mode_dstar.js?v=e7e77489f4";
+import { ysfKind } from "./mode_ysf.js?v=e7e77489f4";
+import { m17Kind } from "./mode_m17.js?v=e7e77489f4";
+import { tetraDmoKind, tetraTmoKind, tetraSystem } from "./mode_tetra.js?v=e7e77489f4";
 
 // id, the C token, the short name the radio shows, the feature that runs it, its module
 export const KINDS = [

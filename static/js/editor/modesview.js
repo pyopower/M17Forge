@@ -5,11 +5,11 @@
 // channels, plan rows) in a table per class, and its secret behind a button. What a type holds comes from its mode
 // module (codeplug/mode_*.js); no mode is named here.
 
-import { formDialog, fallbackOptions } from "./views.js?v=c52b1618eb";
-import { specField, parseSpec, formatSpec, label, liveSystemFields } from "./modefields.js?v=c52b1618eb";
-import { SYSTEM_TYPES, typeRow, typeName, offeredTypes, offeredKinds } from "../codeplug/modes.js?v=c52b1618eb";
-import { newSystem, newHamSystem, syncModes, systemTx, SHARE, MODE_LIMITS } from "../codeplug/channelmodes.js?v=c52b1618eb";
-import { remove, assignNumbers } from "../codeplug/model.js?v=c52b1618eb";
+import { formDialog, fallbackOptions } from "./views.js?v=e7e77489f4";
+import { specField, parseSpec, formatSpec, label, liveSystemFields } from "./modefields.js?v=e7e77489f4";
+import { SYSTEM_TYPES, typeRow, typeName, offeredTypes, offeredKinds } from "../codeplug/modes.js?v=e7e77489f4";
+import { newSystem, newHamSystem, syncModes, systemTx, SHARE, MODE_LIMITS } from "../codeplug/channelmodes.js?v=e7e77489f4";
+import { remove, assignNumbers } from "../codeplug/model.js?v=e7e77489f4";
 
 const SHARE_LEVELS = [SHARE.off, SHARE.identity, SHARE.whole];
 // A system's transmit choice from its flag and fields: 0 never, 1 yes, 2 yes without registering (a module with noRegField)

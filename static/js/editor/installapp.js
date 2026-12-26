@@ -4,8 +4,8 @@
 // without internet (site/templates/sw.js), offers to install it where the browser can, and says when a new version
 // is ready.
 
-import { h, t, ROOT, button } from "../flasher/dom.js?v=c52b1618eb";
-import * as diag from "../diag.js?v=c52b1618eb";
+import { h, t, ROOT, button } from "../flasher/dom.js?v=e7e77489f4";
+import * as diag from "../diag.js?v=e7e77489f4";
 
 const CHECK_EVERY = 3600 * 1000;	// an app left open asks for a new version this often at most
 

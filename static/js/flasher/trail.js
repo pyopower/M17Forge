@@ -4,7 +4,7 @@
 // the write plan, the cable radio's choices. Names, sizes, hashes and reasons; never file bytes or radio data. Each
 // returns [text, data] for diag.note. No DOM here, so the Node tests can use it.
 
-import { logId } from "./vendorfile.js?v=c52b1618eb";
+import { logId } from "./vendorfile.js?v=e7e77489f4";
 
 // A vendor file picked: picked {name, size, sha256}; got: the stock object made from it (app.js pickedStock)
 export function filePicked(picked, got) {

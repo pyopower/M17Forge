@@ -1,7 +1,7 @@
 {
  "format": "rfoundry-site/1",
- "git": "6ddebf09",
- "version": "v26.12.25",
+ "git": "423cb4d4",
+ "version": "v26.12.25-2-g423cb4d4",
  "built": "2026-12-26",
  "release": "v26.12.25",
  "beta": "",
@@ -40,7 +40,7 @@
  },
  "tool": {
   "zip": "downloads/rfoundry-tool.zip",
-  "sha256": "73c0fe6bc39f248bb917e9cb6c90d3b2b57986445870acc0d016019e27b1c62e",
+  "sha256": "afeba98f581716104bb5e7c27e5e9d643d67070090ed0c87c2244a98fee5ecca",
   "size": 564141
  }
 }

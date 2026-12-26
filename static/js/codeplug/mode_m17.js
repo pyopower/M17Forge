@@ -5,7 +5,7 @@
 // (channelmodes.js), lyra's layout. The channel holds its channel access number (CAN) and the destination; the source
 // call sign is the radio's (Settings > M17 / D-STAR / YSF, else the radio name).
 
-import { u8, grow } from "./modebytes.js?v=c52b1618eb";
+import { u8, grow } from "./modebytes.js?v=e7e77489f4";
 
 export const CAN_MAX = 15, CALLSIGN_LEN = 9, DEST_ALL = "ALL";
 // The M17 alphabet (base-40 addresses): letters, digits, '-', '/', '.' and space; lower case reads as upper case

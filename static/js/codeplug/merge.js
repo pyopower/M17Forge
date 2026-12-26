@@ -5,10 +5,10 @@
 // VFOs and radio-wide mode records. A record the first already has is used instead of a copy, so adding a file twice
 // adds nothing the second time. What doesn't fit is left out and counted.
 
-import { LIMITS } from "./records.js?v=c52b1618eb";
-import { MODE_LIMITS, identityKey, syncModes } from "./channelmodes.js?v=c52b1618eb";
-import { empty, followListen } from "./model.js?v=c52b1618eb";
-import { importQdmr } from "./qdmr.js?v=c52b1618eb";
+import { LIMITS } from "./records.js?v=e7e77489f4";
+import { MODE_LIMITS, identityKey, syncModes } from "./channelmodes.js?v=e7e77489f4";
+import { empty, followListen } from "./model.js?v=e7e77489f4";
+import { importQdmr } from "./qdmr.js?v=e7e77489f4";
 
 const isObj = (x) => x !== null && typeof x === "object";
 

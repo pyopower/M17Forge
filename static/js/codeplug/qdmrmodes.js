@@ -2,13 +2,13 @@
 // Copyright (c) 2026 The RadioFoundry Authors
 // The radioFoundry block of a qdmr YAML file (docs/spec/qdmr-yaml.md 3.7): what qdmr has no element for, carried in
 // keys qdmr ignores, the way qdmr carries its own blocks for some radios. A top-level block holds the systems and the
-// modes' radio-wide settings; a channel's block holds its mode and its Accept Invalid CRC setting. Generic: every
+// modes' radio-wide settings; a channel's block holds its mode, its Accept Invalid CRC and its AM or narrow FM setting. Generic: every
 // field is written as the mode module (modes.js) names it, so a new mode needs nothing here. Keys are never written.
 
-import { flow, Raw } from "./yaml.js?v=c52b1618eb";
-import { KINDS, SYSTEM_TYPES, kindRow, typeRow } from "./modes.js?v=c52b1618eb";
-import { newSystem, identityKey, systemTx, SHARE } from "./channelmodes.js?v=c52b1618eb";
-import { sameValue } from "./modebytes.js?v=c52b1618eb";
+import { flow, Raw } from "./yaml.js?v=e7e77489f4";
+import { KINDS, SYSTEM_TYPES, kindRow, typeRow } from "./modes.js?v=e7e77489f4";
+import { newSystem, identityKey, systemTx, SHARE } from "./channelmodes.js?v=e7e77489f4";
+import { sameValue } from "./modebytes.js?v=e7e77489f4";
 
 const SHARING = Object.fromEntries(Object.entries(SHARE).map(([k, v]) => [v, k]));
 const list = (f) => (typeof f === "function" ? f() : f ?? []);
@@ -122,6 +122,7 @@ export function exportModes(m, chRef, note, frequencyText) {
 			}
 		}
 		if (c.acceptBadCrc) b.acceptInvalidCrc = true;
+		if (c.altRx && c.mode !== "dmr") b.altRx = true;
 		return Object.keys(b).length ? flow(b) : undefined;
 	};
 	return { top, channel };
@@ -136,7 +137,9 @@ export function exportModes(m, chRef, note, frequencyText) {
 export function importModes(m, top, chans, chById, note, values) {
 	const { untag } = values;
 	const ref = (r) => (r == null ? null : chById.get(String(untag(r))) ?? null);
-	const any = (top && typeof top === "object") || chans.some(([, b]) => b);
+	// a block with altRx alone says nothing about systems
+	const any = (top && typeof top === "object") || chans.some(([, b]) => b && Object.keys(b).some((k) => k !== "altRx"));
+	for (const [c, b] of chans) if (b && b.altRx === true) c.altRx = c.mode !== "dmr";
 	for (const [c, b] of chans) if (b && b.acceptInvalidCrc === true) c.acceptBadCrc = c.mode === "dmr";
 	if (!any) {
 		// the systems stay; a fallback to a channel the file replaced can't

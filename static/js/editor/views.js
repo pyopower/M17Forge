@@ -4,16 +4,16 @@
 // membership editor for zones and RX group lists. Setters parse what was typed and return an error text, or
 // nothing when the value was taken.
 
-import { h, button } from "../flasher/dom.js?v=c52b1618eb";
-import { parseFreq, parseTone, mhz, TONES } from "../codeplug/fields.js?v=c52b1618eb";
-import { LIMITS, POWER_NAMES } from "../codeplug/records.js?v=c52b1618eb";
-import { refNumber, listenBand, followListen } from "../codeplug/model.js?v=c52b1618eb";
-import { keyValid } from "../codeplug/kv.js?v=c52b1618eb";
-import { parseGroups, TETRA_LIMITS } from "../codeplug/tetra.js?v=c52b1618eb";
-import { kindRow, kindName, offeredKinds } from "../codeplug/modes.js?v=c52b1618eb";
-import { setKind } from "../codeplug/channelmodes.js?v=c52b1618eb";
-import { specField } from "./modefields.js?v=c52b1618eb";
-import { combo, comboText } from "./combo.js?v=c52b1618eb";
+import { h, button } from "../flasher/dom.js?v=e7e77489f4";
+import { parseFreq, parseTone, mhz, TONES } from "../codeplug/fields.js?v=e7e77489f4";
+import { LIMITS, POWER_NAMES } from "../codeplug/records.js?v=e7e77489f4";
+import { refNumber, listenBand, followListen } from "../codeplug/model.js?v=e7e77489f4";
+import { keyValid } from "../codeplug/kv.js?v=e7e77489f4";
+import { parseGroups, TETRA_LIMITS } from "../codeplug/tetra.js?v=e7e77489f4";
+import { kindRow, kindName, offeredKinds } from "../codeplug/modes.js?v=e7e77489f4";
+import { setKind } from "../codeplug/channelmodes.js?v=e7e77489f4";
+import { specField } from "./modefields.js?v=e7e77489f4";
+import { combo, comboText } from "./combo.js?v=e7e77489f4";
 
 // --- Parsers shared by the columns and the forms ---
 

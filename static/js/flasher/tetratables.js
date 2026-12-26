@@ -5,10 +5,10 @@
 // is sent anywhere. The filled block stays in this browser, so the next update needs no file. The same rules as
 // tools/tetra_tables.py; the layout is tetra_tables_t's (core/tetra/tetra_acelp.h).
 
-import { concat, crc32, le32, sha256, u32le } from "./bytes.js?v=c52b1618eb";
-import { unzip } from "./zip.js?v=c52b1618eb";
-import { getBlob, putBlob } from "./codecsave.js?v=c52b1618eb";
-import { h, t, notice, filePicker, button, panel } from "./dom.js?v=c52b1618eb";
+import { concat, crc32, le32, sha256, u32le } from "./bytes.js?v=e7e77489f4";
+import { unzip } from "./zip.js?v=e7e77489f4";
+import { getBlob, putBlob } from "./codecsave.js?v=e7e77489f4";
+import { h, t, notice, filePicker, button, panel } from "./dom.js?v=e7e77489f4";
 
 export const URL_ETSI = "https://www.etsi.org/deliver/etsi_en/300300_300399/30039502/01.03.03_60/en_30039502v010303p0.zip";
 // The archives whose tables are known to be the right ones, V1.3.1 and V1.3.3 (both hold the same)

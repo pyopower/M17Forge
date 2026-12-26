@@ -4,7 +4,7 @@
 // a network's carrier (TMO). Receive only, no system and no parameter block: the record's RX frequency is all there is.
 // System type 14: a network's air interface encryption keys, by its MCC and MNC (docs/spec/tetra.md, "Air interface
 // encryption"): the radio takes them for any cell of that network, from a channel, a memory or Tools > TETRA
-import { grow, hex, unhex, u16, put16 } from "./modebytes.js?v=c52b1618eb";
+import { grow, hex, unhex, u16, put16 } from "./modebytes.js?v=e7e77489f4";
 
 export const TETRA_SYSTEM = 14, TETRA_KEY_BYTES = 10;
 const RECORD_LEN = 5 + TETRA_KEY_BYTES;
