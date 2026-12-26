@@ -15,6 +15,9 @@
 #include "modem/hrc7000/hrc7000.h"
 #include "fm_rx_audio.h"
 #include "hrc_afsk.h"
+#if CONFIG_OOK
+#include "hrc_ook.h"
+#endif
 #include "radio/ref_trim.h"
 #include "radio/pa_keyup.h"
 
@@ -219,6 +222,9 @@ static void pa_ramp(bool up, uint8_t pct, uint16_t crawl, uint16_t crawl_us, uin
 
 static void fm_key_down(void)
 {
+#if CONFIG_OOK
+	hrc_ook_stop();		// never a remote control's frame past the transmission
+#endif
 	if (transmitting && mode == RADIO_MODE_FM) {
 		pa_ramp(false, DM32_DOWN_END_PCT, DM32_DOWN_CRAWL_STEPS, DM32_DOWN_CRAWL_US, DM32_DOWN_RISE_STEPS,
 			DM32_DOWN_RISE_US);
@@ -1087,6 +1093,54 @@ bool dm32_chip_reg(uint8_t chip, uint8_t page, uint8_t reg, uint32_t *val, bool 
 // 16-bit PCM at -31 dBFS still has 60 dB and more over its quantization, so the analogue gain buys nothing audible
 #define MIC_PCM_DB		12
 
+#if CONFIG_OOK
+// OOK remote controls (hal_radio_t.ook_start, docs/spec/ook.md): the band's PA select keys the carrier, the drive and
+// the exciter left as the transmission has them. How much later the PA falls than it rises is not measured yet
+static void ook_key(bool on)
+{
+	hrc_pin_write(tx_uhf ? PIN_UHF_PA : PIN_VHF_PA, on);
+}
+
+static const hrc_ook_board_t ook_board = { .key = ook_key, .fall_us = 0u };
+
+static bool ook_start(const uint8_t *chips, uint16_t nchips, uint16_t te_us)
+{
+	return transmitting && mode == RADIO_MODE_FM && hrc_ook_start(&ook_board, chips, nchips, te_us);
+}
+
+// The bench test (hal_radio_t.tx_ook), to choose the switch: 1 the PA select, 2 the FD6818's TX state, 4 the drive
+static void ook_level(uint8_t how, bool on)
+{
+	if (how & 1u)
+		ook_key(on);
+	if (how & 2u)
+		fd6818_set_state(&fd, on ? FD6818_STATE_TX : FD6818_STATE_IDLE);
+	if (how & 4u)
+		DAC_DATA_B = on ? tx_drive : 0u;
+}
+
+static bool tx_ook(const uint8_t *bits, uint16_t nbits, uint16_t te_us, uint8_t how, uint8_t repeats, uint16_t gap_us)
+{
+	uint8_t sw = how & 7u;
+
+	if (!transmitting || mode != RADIO_MODE_FM || hrc_ook_running() || sw == 0u || nbits == 0u || te_us < 20u)
+		return false;
+	for (uint8_t rep = 0; rep < repeats; rep++) {
+		uint32_t t = hrc_cycles();
+		for (uint16_t i = 0; i < nbits; i++) {
+			ook_level(sw, ((bits[i >> 3] >> (7u - (i & 7u))) & 1u) != 0u);
+			t += te_us * 84u;
+			while ((int32_t)(hrc_cycles() - t) < 0) {
+			}
+		}
+		ook_level(sw, false);
+		hal_delay_us(gap_us);
+	}
+	ook_level(sw, true);
+	return true;
+}
+#endif
+
 const hal_radio_t dm32_radio = {
 	.mic_pcm_db = MIC_PCM_DB,
 	.init = init,
@@ -1114,6 +1168,11 @@ const hal_radio_t dm32_radio = {
 #endif
 	.tx_drive_level = drive_level,
 	.tx_drive = drive_set,
+#if CONFIG_OOK
+	.tx_ook = tx_ook,
+	.ook_start = ook_start,
+	.ook_stop = hrc_ook_stop,
+#endif
 };
 
 // The shared PTT line's gate trusts no new press while this is set (drivers/input/sharedptt)

@@ -358,7 +358,7 @@ CONFIG_YSF ?= n
 # About 50 KB of flash; its memory is P25's while P25 is idle
 CONFIG_M17 ?= n
 # OOK remote controls (core/ook, docs/spec/ook.md): fixed-code 433 MHz remotes (EV1527, PT2262, plain binary) sent
-# from stored memories, Tools > OOK remote; needs the board's ook_start (the UV380 family). About 4 KB
+# from stored memories, Tools > OOK remote; needs the board's ook_start (hal_radio_t). About 4 KB
 CONFIG_OOK ?= n
 # RF panorama, Tools > Panorama (core/pano, docs/spec/panorama.md): the channel receiver swept around its frequency,
 # the levels as a spectrum and a waterfall. Its rows live in the air modes' idle memory

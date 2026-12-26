@@ -1631,6 +1631,12 @@ TESTS   += hrc7000RfburstTest
 hrc7000RfburstTest: hrc7000RfburstTest.c $(ROOT)/platform/hrc7000/dmr_rfburst_timing.h
 	$(CC) $(CFLAGS) -Wshadow -o $@ hrc7000RfburstTest.c
 
+# OOK remote controls stepped from a timer (platform/hrc7000/hrc_ook.c, docs/spec/ook.md)
+TESTS   += hrc7000OokTest
+
+hrc7000OokTest: hrc7000OokTest.c $(ROOT)/platform/hrc7000/hrc_ook.c $(ROOT)/platform/hrc7000/hrc_ook.h
+	$(CC) $(CFLAGS) -Wshadow -DCONFIG_OOK=1 -o $@ hrc7000OokTest.c
+
 # The GPIO interrupt watch's lost-interrupt test (platform/hrc7000/irq_stall.h)
 TESTS   += hrc7000IrqStallTest
 
@@ -1646,7 +1652,7 @@ hrc7000CodecSlotTest: hrc7000CodecSlotTest.c $(ROOT)/platform/hrc7000/codec_slot
 
 run: run-platform
 run-platform: bk4819Test at1141Test fd6818shTest superhetTest rfbusI2cTest hrc7000ClockTest hrc7000UartFormatTest hrc7000CodecSlotTest \
-		hrc7000IrqStallTest hrc7000UartIdleTest hrc7000RfburstTest
+		hrc7000IrqStallTest hrc7000UartIdleTest hrc7000RfburstTest hrc7000OokTest
 	./bk4819Test
 	./at1141Test
 	./fd6818shTest
@@ -1657,6 +1663,7 @@ run-platform: bk4819Test at1141Test fd6818shTest superhetTest rfbusI2cTest hrc70
 	./hrc7000UartIdleTest
 	./hrc7000IrqStallTest
 	./hrc7000RfburstTest
+	./hrc7000OokTest
 	python3 -I $(ROOT)/tools/hrc7000_codec.py --test-slot hrc7000_test_slot.bin
 	./hrc7000CodecSlotTest hrc7000_test_slot.bin
 .PHONY: run-platform

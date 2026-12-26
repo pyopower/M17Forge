@@ -53,6 +53,10 @@ CONFIG_YSF ?= y
 CONFIG_TETRA ?= y
 # POCSAG paging and Tools > Pager (docs/spec/pocsag.md), in the DMR vocoder's memory
 CONFIG_POCSAG ?= y
+# OOK remote controls (Tools > OOK remote, docs/spec/ook.md): the PA select keys the carrier. Their flash is mDNS's: over
+# the cable's PPP link the radio is reached by its address
+CONFIG_OOK ?= y
+CONFIG_MDNS ?= n
 CONFIG_NET_HTTP ?= n
 CONFIG_NET_HTTP_GZIP ?= n
 CONFIG_NET_WEBCTL ?= n

@@ -222,7 +222,7 @@ CONTROLREG: bit 0 enable, bit 1 user-defined (periodic reload) mode, bit 2 inter
 | 1 (0x14000000) | 33 | RTOS tick (`TIMER_TICK`, started by the FreeRTOS port) |
 | 2 (0x14000014) | 34 | Free-running system clock (`TIMER_CLOCK`) |
 | 3 (0x14000028) | 35 | DMR PA one-shot (`TIMER_PA`) |
-| 4 (0x1400003C) | 36 | APRS AFSK: tops up the prompt FIFO (`TIMER_AFSK`) |
+| 4 (0x1400003C) | 36 | APRS AFSK: tops up the prompt FIFO (`TIMER_AFSK`); an OOK remote's chips |
 | 5 (0x14000050) | 37 | Board sequence waits (`TIMER_BOARD`), including DMR RF burst timing |
 | 6 (0x14000064) | 38 | Speaker PCM FIFO readiness and deferred settling/write (`TIMER_PCM`) |
 
@@ -1028,6 +1028,11 @@ Band for PA/LNA purposes: VHF below 280 MHz, UHF from 280 MHz (the 220 MHz range
 
 TX data advance (`hrc7000_t.tx_pre_on`, RF_CONTROL b20:16): the chip's 0.4 ms. The inbound burst's offset against the
 outbound through a repeater is not measured on this radio yet ([modem-hrc7000.md](modem-hrc7000.md) 2.1).
+
+**OOK remotes.** An OOK remote's frame ([ook.md](ook.md)) keys the band's PA select (0x23 or 0x37) from timer 4
+(`platform/hrc7000/hrc_ook.c`), with DAC B and the FD6818 left as the FM transmission has them. Not measured yet: the
+edges' length, how much later the carrier falls than it rises (`fall_us`, 0 until then) and the carrier left with the
+PA off. RADIO op 45 (`hal_radio_t.tx_ook`) compares the switches: 1 the PA select, 2 the FD6818's TX state, 4 DAC B.
 
 ### 8.6 DMR PA timer
 

@@ -84,7 +84,7 @@
 #define TIMER_TICK		1
 #define TIMER_CLOCK		2
 #define TIMER_PA		3
-#define TIMER_AFSK		4	// APRS AFSK transmit: tops up the prompt FIFO (hrc_afsk.c)
+#define TIMER_AFSK		4	// APRS AFSK transmit: tops up the prompt FIFO (hrc_afsk.c); OOK remotes' chips (hrc_ook.c)
 #define TIMER_BOARD		5	// a board's one-shot (e.g. the waits of a board's own DMR burst sequence)
 #define TIMER_PCM		6	// speaker FIFO check / settled write, independent of blocking voice decoders
 

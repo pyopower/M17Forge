@@ -33,7 +33,6 @@ static volatile bool busy;
 static bool routed;
 static bool done;
 static uint8_t drain;
-static bool irq_set;
 
 // Generate and push chunks while the FIFO has room (interrupt context, or task level before the timer starts). A chunk
 // the full FIFO refused waits in chunk[] for the next tick: the modulator's phase has moved past it
@@ -116,11 +115,8 @@ static bool tx_start(const uint8_t *t, uint16_t n, uint16_t baud, uint16_t mark,
 	done = false;
 	pending = false;
 	drain = 0;
-	if (!irq_set) {
-		hrc_irq_register(IRQ_TIMER4, tick);
-		hrc_irq_enable(IRQ_TIMER4, true);
-		irq_set = true;
-	}
+	hrc_irq_register(IRQ_TIMER4, tick);	// every time: OOK remotes share the timer (hrc_ook.c)
+	hrc_irq_enable(IRQ_TIMER4, true);
 	fill();
 	busy = true;
 	hrc_timer_periodic(TIMER_AFSK, TICK_US);

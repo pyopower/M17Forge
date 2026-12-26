@@ -42,7 +42,7 @@ Your files never leave your computer: the installer and the tools send nothing t
 | TYT MD-UV390 Plus (10 W) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | same firmware as the 5 W radio |
 | Baofeng DM-1701 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | ⚠️ partly: users report D-STAR and YSF receive; transmit on stored channels fixed in v26.12.9 |
 | TYT MD-9600 | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ⚠️ not yet: built and checked only |
-| Baofeng DM-32UV | ✅ | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ DMR, M17 (to an echo and back), YSF and D-STAR through MMDVM hotspots. TETRA: a real network with voice, and direct mode against an SDR, on one radio. P25 and NXDN too, once the radio and the hotspot agree on the frequency (below) |
+| Baofeng DM-32UV | ✅ | ✅ | ✅ | ✅ | ✅ | ⚠️ not tried on air | ✅ | ✅ DMR, M17 (to an echo and back), YSF and D-STAR through MMDVM hotspots. TETRA: a real network with voice, and direct mode against an SDR, on one radio. P25 and NXDN too, once the radio and the hotspot agree on the frequency (below) |
 
 Other RadioFoundry radios get the rest of RadioFoundry, without M17. If you try a DM-1701, an MD-9600 or a DM-32UV,
 please tell us how it went in [Issues](https://github.com/pyopower/M17Forge/issues).
