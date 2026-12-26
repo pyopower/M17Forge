@@ -101,6 +101,7 @@
 #include "codeplug/codeplug_tag.h"
 #if CONFIG_P25
 #include "p25/p25_codeplug.h"
+#include "radio/radio_am.h"
 #include "radio/radio_p25.h"
 #endif
 #if CONFIG_DMR_TRUNK
@@ -2259,7 +2260,12 @@ bool ui_svc_mode(uint8_t mode)
 	if (mode == UI_MODE_DPMR)
 		mode = RADIO_MODE_NXDN;
 #endif
+	view.ch.alt_rx = mode == UI_MODE_ALT;
+	if (mode == UI_MODE_ALT)
+		mode = RADIO_MODE_FM;
 	view.ch.mode = mode;
+	view.am = radio_am_channel(&view.ch);
+	view.bcast = view.bcast && !view.ch.alt_rx;
 	view.dmr.active = mode == RADIO_MODE_DMR;
 	if (view.vfo) {
 		vfo_mode = mode;

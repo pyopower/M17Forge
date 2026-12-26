@@ -203,6 +203,23 @@ test("a channel's Accept invalid CRC is bits 5-4 of byte 0x2A = 2; 0xFF and 0xBF
 	assert.equal(encodeChannel(c, on.slice())[0x2A], 0x8F);
 });
 
+test("an FM channel's AM or narrow FM is bits 5-4 of byte 0x2A = 1, never on a DMR channel", () => {
+	const m = empty();
+	m.channels.push(newChannel({ name: "CB 19", rxHz: 27185000, txHz: 27185000, rxOnly: true }));
+	const c = { ...m.channels[0], altRx: true };
+	const r = encodeChannel(c, blankChannel());
+	assert.equal(r[0x2A] & 0x30, 0x10);
+	assert.deepEqual([decodeChannel(r).altRx, decodeChannel(r).acceptBadCrc], [true, false]);
+	for (const b of [0xFF, 0xBF, 0x30, 0x20, 0x00]) {
+		r[0x2A] = b;
+		assert.equal(decodeChannel(r).altRx, false, b.toString(16));
+	}
+	const d = encodeChannel({ ...c, mode: "dmr" }, blankChannel());
+	assert.equal(d[0x2A] & 0x30, 0);
+	d[0x2A] = 0x10;
+	assert.equal(decodeChannel(d).altRx, false);
+});
+
 test("an edit rewrites only what changed", () => {
 	const img = encode(rich());
 	const m = decode(img);

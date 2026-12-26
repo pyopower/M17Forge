@@ -281,7 +281,7 @@ what you typed as you go.
 ### Stepping
 
 **Up**, **Down** and the channel knob change the VFO frequency by its step. The step is **Settings > Talk > VFO step**. Its
-default, **Auto**, follows the width: 25 kHz at 25K (and in AM) and 12.5 kHz at 12.5K. In the broadcast band the step
+default, **Auto**, follows the width: 25 kHz at 25K (and in AM) and 12.5 kHz at 12.5K; on CB (26 to 28 MHz), 10 kHz. In the broadcast band the step
 is always the FM broadcast step, whatever the VFO step. The step is in the status strip.
 
 ### Split (repeater offset)
@@ -581,7 +581,8 @@ or a side key set to "VFO/Channel" goes back to the channel you came from.
 ## Air band and FM broadcast
 
 Some radios also receive the aircraft band in AM and FM broadcast stations ([Radio reference](23-radios.md)). There is
-no mode to pick: the frequency decides. FM stations also have [a screen of their own](#fm-radio).
+no mode to pick: the frequency decides. AM on other frequencies, and narrow FM between 65 and 108 MHz, are
+[a mode you pick](#am-and-narrow-fm-on-other-frequencies). FM stations also have [a screen of their own](#fm-radio).
 
 | Tune to | You hear |
 |---|---|
@@ -613,6 +614,18 @@ listen > FM broadcast step** to 200 kHz: it lands on the odd tenths (88.1, 88.3 
 Hold **Up** or **Down** to open the [FM radio](#fm-radio) and search the next station.
 Either way you can type any frequency, 90.2 for example. In the air band **Auto** steps 25 kHz; set the VFO step to
 8.33 kHz for the narrow channels.
+
+### AM and narrow FM on other frequencies
+
+On a radio that receives AM, the VFO's **Mode** tile has **AM** after FM: for CB (27 MHz), or military aircraft (138 to
+144 and 225 to 380 MHz). Between 65 and 108 MHz the same step is **NFM**, narrow FM, for the two-way radios that some
+countries have below 88 MHz: without it you hear that band as broadcast FM. In both the radio only receives.
+
+- In a channel, pick it on the **Mode** row of the channel editor.
+- In the Codeplug Editor, tick **AM (65-108 MHz: Narrow FM)** on an FM channel.
+- The VFO goes back to FM when you tune into or out of the broadcast band or the air band.
+- These frequencies are outside most radios' rated bands: reception depends on the antenna, and is weaker than on 2 m
+  or 70 cm.
 
 ### FM radio
 

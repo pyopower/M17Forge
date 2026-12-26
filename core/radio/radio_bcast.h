@@ -2,7 +2,8 @@
 // Copyright (c) 2026 The RadioFoundry Authors
 // Broadcast FM receive (CONFIG_BCAST_FM; docs/spec/airband-and-broadcast.md 4). Like the air band, it is not stored in
 // the codeplug: an FM channel or the VFO tuned inside the broadcast receiver's range (board.bcast, CAP_BCAST_FM) is
-// heard on that receiver instead of the channel receiver, and never transmits. The helpers are pure (the board
+// heard on that receiver instead of the channel receiver, and never transmits; set to narrow FM (channel_t.alt_rx) the
+// channel receiver hears it, for the two-way services below 88 MHz. The helpers are pure (the board
 // descriptor aside) so the radio core and its tests share them.
 #ifndef RADIO_BCAST_H
 #define RADIO_BCAST_H
@@ -29,7 +30,8 @@
 bool radio_bcast_capable(void);
 // hz is in the broadcast receiver's range on this radio (false when there is none)
 bool radio_bcast_band(uint32_t hz);
-// The channel (or the VFO's settings) is heard on the broadcast receiver: an FM channel in its range
+// The channel (or the VFO's settings) is heard on the broadcast receiver: an FM channel in its range,
+// not set to narrow FM
 bool radio_bcast_channel(const channel_t *ch);
 // Transmitting on hz is refused because it is in the broadcast receiver's range
 bool radio_bcast_tx_refused(uint32_t hz);

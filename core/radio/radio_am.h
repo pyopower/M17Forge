@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
-// Air band AM receive (CONFIG_AM_RX; docs/spec/airband-and-broadcast.md 3). AM is not stored in the codeplug: an FM
+// Air band AM receive (CONFIG_AM_RX; docs/spec/airband-and-broadcast.md 3). An FM
 // channel or the VFO tuned inside the aeronautical band is received in AM on a radio that can (CAP_AM_RX and
-// board.radio->rx_am), and it never transmits there. The helpers are pure (the board descriptor aside) so the radio
+// board.radio->rx_am), and it never transmits there; elsewhere a channel or
+// the VFO is received in AM when it says so (channel_t.alt_rx). The helpers are pure (the board descriptor aside) so the radio
 // core and its tests share them.
 #ifndef RADIO_AM_H
 #define RADIO_AM_H
@@ -25,7 +26,8 @@
 bool radio_am_band(uint32_t hz);
 // This radio receives AM (CAP_AM_RX and board.radio->rx_am)
 bool radio_am_capable(void);
-// The channel (or the VFO's settings) is received in AM here: an FM channel in the air band on a radio that can
+// The channel (or the VFO's settings) is received in AM here, on a radio that can: an FM channel in the air band, or one
+// set to AM (alt_rx) outside the broadcast band
 bool radio_am_channel(const channel_t *ch);
 // Transmitting on hz is refused because it is in the air band of a radio that receives AM there
 bool radio_am_tx_refused(uint32_t hz);

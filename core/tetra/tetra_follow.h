@@ -7,7 +7,7 @@
 
 #include "tetra_dl.h"
 
-#define TETRA_GROUPS_MAX	32
+#define TETRA_GROUPS_MAX	48
 #define TETRA_CALLS_MAX		8
 #define TETRA_MEMBERS_MAX	32
 #define TETRA_SETUPS_MAX	4

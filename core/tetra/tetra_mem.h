@@ -9,7 +9,7 @@
 
 #define TETRA_MEMS		16u
 #define TETRA_MEM_NAME		12u	// without the terminator
-#define TETRA_MEM_GROUPS	32u	// TETRA_HEARD_MAX
+#define TETRA_MEM_GROUPS	48u	// TETRA_HEARD_MAX
 
 typedef struct {
 	char name[TETRA_MEM_NAME + 1];

@@ -65,7 +65,7 @@ const kindText = (id, t) => {
 // A kind's variant (its module's variant: dPMR in the NXDN one) is a mode of its own in the list: "k<kind>v"
 const variantOf = (id) => kindRow(id)?.module.variant ?? null;
 const isVariant = (r) => !!(r.kind && variantOf(r.kind) && r.params?.[variantOf(r.kind).key]);
-const modeText = (r, t) => (isVariant(r) ? variantOf(r.kind).name : r.kind ? kindText(r.kind, t) : r.mode === "dmr" ? "DMR" : listenBand(r.rxHz) ? t(`editor.mode.${listenBand(r.rxHz)}`) : "FM");
+const modeText = (r, t) => (isVariant(r) ? variantOf(r.kind).name : r.kind ? kindText(r.kind, t) : r.mode === "dmr" ? "DMR" : r.altRx && listenBand(r.rxHz) !== "air" ? (listenBand(r.rxHz) ? "NFM" : "AM") : listenBand(r.rxHz) ? t(`editor.mode.${listenBand(r.rxHz)}`) : "FM");
 
 // A channel's Mode, in its form and in the table: FM, DMR and the kinds offered (modes.js), the channel's own kind too.
 // The value is "fm", "dmr", "k<kind>" or, its variant, "k<kind>v"
@@ -396,6 +396,7 @@ export function channelForm(m, t, { features = null } = {}) {
 		fm({ ...txt("txTone", "editor.col.tx_tone", tone(t), (v) => v), combo: toneCombo(t), disabled: noTx }),
 		fm(sel("squelch", "editor.col.squelch", () => [[0, t("editor.squelch.default")], ...[...Array(21).keys()].map((n) => [n + 1, String(n + 1)])])),
 		fm({ ...chk("vox", "editor.col.vox"), disabled: noTx }),
+		fm({ ...chk("altRx", "editor.col.alt_rx"), disabled: (r, value) => listenBand(parseFreq(value("rxHz"))) === "air" }),
 		fm({ ...chk("toneBurst", "editor.col.tone_burst"), disabled: noTx }),
 		dmr({ group: t("editor.form.digital") }),
 		dmr(sel("colorCode", "editor.col.cc", () => [...Array(16).keys()].map((n) => [n, String(n)]))),

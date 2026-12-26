@@ -102,7 +102,7 @@ static void core_section(const radio_view_t *v, dl_text_t *t)
 			l.block ? "block" : l.n != 0 ? "list" : "off", l.n, (unsigned)l.refused, (unsigned)l.last_hz);
 	}
 	dl_text(t, "mode=%s\n", mode_key(v->ch.mode));
-	dl_text(t, "am=%u\nbcast=%u\nbcast_fault=%u\nbcast_khz=%u\n", v->am, v->bcast, v->bcast_fault, (unsigned)v->bcast_khz);
+	dl_text(t, "am=%u\nnfm=%u\nbcast=%u\nbcast_fault=%u\nbcast_khz=%u\n", v->am, v->nfm, v->bcast, v->bcast_fault, (unsigned)v->bcast_khz);
 #if CONFIG_FM_RADIO
 	if (v->bcast) {
 		radio_fmr_view_t f;
@@ -226,7 +226,7 @@ static void channel_section(const radio_view_t *v, dl_text_t *t)
 	dl_text(t, "ch.color_code=%u\nch.timeslot=%u\n", c->color_code, c->timeslot);
 	dl_text(t, "ch.contact=%u\nch.listen_list=%u\n", c->contact, c->listen_list);
 	dl_text(t, "ch.dmr_id=%u\nch.dmo=%u\n", (unsigned)c->dmr_id, c->dmo);
-	dl_text(t, "ch.tone_burst=%u\n", c->tone_burst);
+	dl_text(t, "ch.alt_rx=%u\nch.tone_burst=%u\n", c->alt_rx, c->tone_burst);
 	// The SFR bytes A and B as stored (sfr.h; 0,0 = none); dmr.sfr_role is the role in force
 	dl_text(t, "ch.sfr=%u,%u\n", c->sfr_flag1 ? c->sfr_a : 0u, c->sfr_flag1 ? c->sfr_b : 0u);
 }

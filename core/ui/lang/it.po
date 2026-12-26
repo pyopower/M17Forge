@@ -5733,6 +5733,11 @@ msgid "No DMR ID in codeplug"
 msgstr "Nessun ID DMR nel codeplug"
 
 #: core/ui/ui_screens.c
+msgctxt "WHY_AM_RX_ONLY"
+msgid "AM: receive only"
+msgstr "AM: solo RX"
+
+#: core/ui/ui_screens.c
 msgctxt "DENY_WHY_REPEATER_CHANNEL"
 msgid "Repeater channel: PTT off"
 msgstr "Canale ripetitore: PTT off"
@@ -5866,6 +5871,11 @@ msgstr "OK ferma hotspot"
 msgctxt "DENY_FIX_SET_DMR_ID"
 msgid "Set your DMR ID in qdmr"
 msgstr "Imposta il tuo ID DMR in qdmr"
+
+#: core/ui/ui_screens.c
+msgctxt "DENY_FIX_SET_FM"
+msgid "Set the VFO to FM"
+msgstr "Metti il VFO in FM"
 
 #: core/ui/ui_screens.c
 msgctxt "DENY_FIX_TUNE_OUT_OF_BAND"

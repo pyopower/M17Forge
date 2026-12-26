@@ -305,11 +305,11 @@ static void test_direct(void)
 
 static void test_mem(void)
 {
-	tetra_mem_t a = { .name = "Doce letras!", .hz = 390725000, .filter = true, .private_calls = true, .n = 32 }, b;
+	tetra_mem_t a = { .name = "Doce letras!", .hz = 390725000, .filter = true, .private_calls = true, .n = TETRA_MEM_GROUPS }, b;
 	uint8_t r[TETRA_MEM_REC];
 	int n;
 
-	for (unsigned i = 0; i < 32; i++)
+	for (unsigned i = 0; i < TETRA_MEM_GROUPS; i++)
 		a.group[i] = 0xFFFFFFu - i;
 	n = tetra_mem_encode(&a, r);
 	CHECK(n == TETRA_MEM_REC && tetra_mem_decode(r, n, &b) && !memcmp(&a, &b, sizeof a), "a full one");

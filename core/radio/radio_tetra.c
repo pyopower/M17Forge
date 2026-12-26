@@ -96,14 +96,15 @@ static bool at_off;			// saving at power off: only then does the blob say that i
 
 // The blob: version, flags (bit 0 direct, 1 filter, 2 private calls, 3 by hand, 4 VFO's frequency, 5 open at power off,
 // 6 stays on its cell), the count, the band; the two frequencies,
-// the marked groups and the cells used, 32 bits little endian. After the marked groups the ones only heard, up to 32
-// in all: bits 24 and 25 tell them and an encrypted one. The cells were appended: an older one ends before them
+// the marked groups and the cells used, 32 bits little endian. After the marked groups the ones only heard, up to 48
+// in all (32 before v26.12.25: the cells are the last ones of the record): bits 24 and 25 tell them and an encrypted one. The cells were appended: an older one ends before them
 #define BLOB_VERSION	1u
 #define HEARD_ONLY	0x01000000u
 #define HEARD_ENC	0x02000000u
 #define SSI(x)		((x) & 0xFFFFFFu)
 #define BLOB_HEAD	12u
 #define BLOB_KNOWN	(BLOB_HEAD + 4u * TETRA_HEARD_MAX)
+#define BLOB_KNOWN_32	(BLOB_HEAD + 4u * 32u)
 #define BLOB_LEN	(BLOB_KNOWN + 4u * TETRA_SCAN_KNOWN)
 _Static_assert(BLOB_LEN <= SETTINGS_PAGE_BYTES, "TETRA's blob fits a record");
 
@@ -170,8 +171,9 @@ static void blob_parse(const uint8_t *p, uint16_t len, void *ctx)
 		else
 			keep.mark[keep.n++] = g;
 	}
-	for (unsigned i = 0; i < TETRA_SCAN_KNOWN && len >= BLOB_LEN; i++)
-		keep.known[i] = get32(p + BLOB_KNOWN + 4u * i);
+	unsigned at = len >= BLOB_LEN ? BLOB_KNOWN : len >= BLOB_KNOWN_32 + 4u * TETRA_SCAN_KNOWN ? BLOB_KNOWN_32 : 0;
+	for (unsigned i = 0; i < TETRA_SCAN_KNOWN && at != 0; i++)
+		keep.known[i] = get32(p + at + 4u * i);
 }
 
 void radio_tetra_load(void) { (void)settings_blob_load(SETTINGS_BLOB_TETRA, blob_parse, NULL); }

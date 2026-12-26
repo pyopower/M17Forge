@@ -15,6 +15,7 @@
 // (information-architecture.md 7.5).
 #include <string.h>
 #include "board.h"
+#include "radio/radio_bands.h"
 #include "ui_app.h"
 #include "ui_nav.h"
 #include "ui_svc.h"
@@ -1782,15 +1783,23 @@ static void quick_activate(int tile)
 			break;
 		}
 #endif
+		// FM, then the band's other way to receive it, AM or narrow FM, before the digital modes
+		bool alt = m == RADIO_MODE_FM && view->ch.alt_rx, listen = view->bcast || radio_listen_band(view->ch.rx_hz);
+		if (m == RADIO_MODE_FM && !alt && view->auto_mode == RADIO_AUTO_OFF && radio_alt_rx(view->ch.rx_hz))
+			to = UI_MODE_ALT;
+		else if (alt && listen)
+			to = RADIO_MODE_FM;
 #if CONFIG_TETRA
 		tetra_view_t tb;
-		if (view->bcast && ui_svc_tetra_view(&tb)) {	// a station has no other mode: TETRA is next, on its own frequency
+		if (to != UI_MODE_ALT && listen && !view->am && ui_svc_tetra_view(&tb)) {	// a station has no other mode: TETRA is next, on its own frequency
+			if (alt)
+				(void)ui_svc_mode(RADIO_MODE_FM);
 			ui_st.vfo_tetra = true;
 			ui_toast("VFO: TETRA");
 			break;
 		}
 #endif
-		if (to != RADIO_MODE_FM && (view->am || view->bcast)) {
+		if (to != RADIO_MODE_FM && to != UI_MODE_ALT && listen) {
 			ui_toast(view->am ? TR(QUICK_WHY_AM_ONLY_AIR_BAND, "AM only in the air band") :
 				TR(QUICK_WHY_FM_ONLY_BROADCAST, "FM only in the broadcast band"));
 			break;
@@ -1810,7 +1819,7 @@ static void quick_activate(int tile)
 #endif
 		sb_init(&b, msg, sizeof msg);
 		sb_str(&b, "VFO: ");	// the VFO keeps its mode; a mode's name is never translated
-		sb_str(&b, ui_mode_name(to));
+		sb_str(&b, to == UI_MODE_ALT ? radio_alt_name(view->ch.rx_hz) : ui_mode_name(to));
 		ui_toast(msg);
 		break;
 	}

@@ -3,6 +3,7 @@
 // Air band AM receive helpers (radio_am.h; docs/spec/airband-and-broadcast.md 3)
 #include "board.h"
 #include "radio/radio_am.h"
+#include "radio/radio_bcast.h"
 #include "config.h"
 
 bool radio_am_band(uint32_t hz)
@@ -17,7 +18,8 @@ bool radio_am_capable(void)
 
 bool radio_am_channel(const channel_t *ch)
 {
-	return radio_am_capable() && ch->mode == RADIO_MODE_FM && radio_am_band(ch->rx_hz);
+	return radio_am_capable() && ch->mode == RADIO_MODE_FM &&
+	       (radio_am_band(ch->rx_hz) || (ch->alt_rx && !radio_bcast_band(ch->rx_hz)));
 }
 
 bool radio_am_tx_refused(uint32_t hz)

@@ -11,6 +11,7 @@
 #include "radio/radio_sm.h"
 #include "radio/radio_am.h"
 #include "radio/radio_bcast.h"
+#include "radio/radio_bands.h"
 #include "radio/radio_fmr.h"
 #include "dmr/ambe/ambeVoice.h"
 #include "sim/dmr_sim_modem.h"
@@ -829,6 +830,84 @@ static void test_fmr(void)
 }
 #endif
 
+// AM out of the air band and narrow FM in the broadcast band, chosen (channel_t.alt_rx)
+static void test_alt_rx(void)
+{
+	CHECK(radio_alt_rx(27185000) && radio_alt_rx(146520000) && radio_alt_rx(80000000) && !radio_alt_rx(121500000));
+	channel_t ch = { .rx_hz = 80000000, .mode = RADIO_MODE_FM, .alt_rx = true };
+	CHECK(!radio_bcast_channel(&ch) && !radio_am_channel(&ch) && !strcmp(radio_fm_name(&ch), "NFM"));
+	ch.rx_hz = 146520000;
+	CHECK(radio_am_channel(&ch) && !strcmp(radio_fm_name(&ch), "AM"));
+	ch.mode = RADIO_MODE_DMR;
+	CHECK(!radio_am_channel(&ch));
+
+	start();
+	// The VFO on 2 m in AM: heard in AM, never transmits; FM again does
+	req(RREQ_VFO_SET, 146520000);
+	run(50);
+	CHECK(sm.view.vfo && !sm.view.am && !hw.am);
+	req(RREQ_MODE, RADIO_REQ_MODE_ALT);
+	run(50);
+	CHECK(sm.view.am && hw.am && hw.rx_hz == 146520000 && sm.view.ch.mode == RADIO_MODE_FM);
+	ptt(true);
+	CHECK(sm.view.tx_deny == TXDENY_AM && hw.tx_calls == 0);
+	ptt(false);
+	req(RREQ_VFO_SET, 147000000);
+	run(50);
+	CHECK(sm.view.am && hw.am);		// stays while tuning
+	// ... across a restart
+	run(10000);
+	radio_sm_init(&sm, now);
+	run(100);
+	CHECK(sm.view.vfo && sm.view.am && hw.am && hw.rx_hz == 147000000);
+	req(RREQ_MODE, RADIO_MODE_FM);
+	run(50);
+	CHECK(!sm.view.am && !hw.am && !sm.vfo_ch.alt_rx);
+	ptt(true);
+	CHECK(sm.view.state == RS_TX && hw.tx_calls == 1);
+	ptt(false);
+	// Broadcast band: the station's receiver, then the channel receiver in narrow FM, never a transmitter
+	req(RREQ_VFO_SET, 80000000);
+	run(50);
+	CHECK(sm.view.bcast && bc.on);
+	int rx = hw.rx_calls;
+	req(RREQ_MODE, RADIO_REQ_MODE_ALT);
+	run(50);
+	CHECK(sm.view.nfm && !sm.view.bcast && !bc.on && !sm.view.am && hw.rx_hz == 80000000 && hw.rx_calls > rx);
+	CHECK(sm.view.vfo_step_hz == 25000 || sm.view.vfo_step_hz == RADIO_VFO_STEP_HZ);
+	hw.sig_hz = 80000000;
+	hw.sig_rssi = -90;
+	run(100);
+	CHECK(sm.view.state == RS_RX && hw.audio);
+	hw.sig_hz = 0;
+	run(100);
+	ptt(true);
+	CHECK(sm.view.tx_deny == TXDENY_BCAST && hw.tx_calls == 1);
+	ptt(false);
+	req(RREQ_MODE, RADIO_MODE_DMR);
+	run(50);
+	CHECK(sm.view.ch.mode == RADIO_MODE_FM && sm.view.ch.alt_rx);	// no DMR there
+	// Out of the band it is plain FM again, not AM, and stations play when it comes back
+	req(RREQ_VFO_SET, 146520000);
+	run(50);
+	CHECK(!sm.view.am && !hw.am && !sm.view.ch.alt_rx);
+	req(RREQ_VFO_SET, 98000000);
+	run(50);
+	CHECK(sm.view.bcast);
+	// A digital mode ends AM
+	req(RREQ_VFO_SET, 146520000);
+	req(RREQ_MODE, RADIO_REQ_MODE_ALT);
+	req(RREQ_MODE, RADIO_MODE_DMR);
+	run(50);
+	CHECK(sm.view.ch.mode == RADIO_MODE_DMR && !sm.view.ch.alt_rx && !sm.view.am);
+	// A stored channel says it itself
+	chans[3].alt_rx = true;
+	req(RREQ_VFO, 0);
+	req(RREQ_ZONE_POS, 2);
+	run(50);
+	CHECK(!sm.view.vfo && sm.view.ch.rx_hz == 146520000 && sm.view.am && hw.am);
+}
+
 int main(void)
 {
 	test_helpers();
@@ -841,6 +920,7 @@ int main(void)
 	test_bcast_dead();
 	test_bcast_step();
 	test_bcast_vfo();
+	test_alt_rx();
 #if CONFIG_FM_RADIO
 	test_fmr();
 #endif

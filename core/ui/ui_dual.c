@@ -1399,7 +1399,7 @@ static void pick_item(uint16_t i, ui_item_t *it)
 	sb_freq(&b, ch.rx_hz);
 	sb_chr(&b, ' ');
 	uint8_t mode = shown_mode(&ch);
-	sb_str(&b, mode == RADIO_MODE_FM && radio_am_channel(&ch) ? "AM" : ui_mode_name(mode));
+	sb_str(&b, mode == RADIO_MODE_FM ? radio_fm_name(&ch) : ui_mode_name(mode));
 	sb_str(&b, TEXT_ALT_NEXT);
 	sb_freq(&b, ch.rx_hz);
 	sb_str(&b, TEXT_ALT_CLOSE);

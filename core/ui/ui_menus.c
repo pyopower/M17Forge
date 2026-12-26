@@ -1448,7 +1448,7 @@ static bool sb_channel_row(sbuf_t *b, uint16_t num, const channel_t *ch)
 	} else if (ch->kind != CODEPLUG_KIND_NONE) {
 		sb_str(&wb, codeplug_kind_name(ch->kind));	// another kind (docs/spec/channel-modes.md): its short name
 	} else {
-		sb_str(&wb, ch->mode == RADIO_MODE_FM && radio_am_channel(ch) ? "AM" : ui_mode_name(ch->mode));
+		sb_str(&wb, ch->mode == RADIO_MODE_FM ? radio_fm_name(ch) : ui_mode_name(ch->mode));
 	}
 #if CONFIG_DMR_TRUNK
 	bool usable;
@@ -2779,7 +2779,7 @@ static const struct { uint8_t off, len, bit; } ced_fields[CE_ZONES] = {
 // The Mode row's steps, in the order OK goes through them (channel-modes.md 2.4): the plain modes, the air modes, then
 // a kind of its own (a trunked channel). Each is offered where it can run; the step back to the one the channel was
 // opened with restores it as stored (its system, its NAC or RAN), so a slip never costs a channel its mode
-enum { CED_FM, CED_DMR, CED_P25, CED_NXDN, CED_DPMR, CED_YSF, CED_POCSAG, CED_TETRA_TMO, CED_TETRA_DMO, CED_KIND, CED_STEPS };
+enum { CED_FM, CED_ALT, CED_DMR, CED_P25, CED_NXDN, CED_DPMR, CED_YSF, CED_POCSAG, CED_TETRA_TMO, CED_TETRA_DMO, CED_KIND, CED_STEPS };
 
 // The copy (or what is stored, ced_orig) is dPMR: an NXDN channel whose block says so (docs/spec/dpmr.md 4)
 static bool ced_is_dpmr(const channel_t *ch)
@@ -2806,7 +2806,7 @@ static uint8_t ced_step_of(const channel_t *ch)
 		return ch->kind == CODEPLUG_KIND_TETRA_DMO ? CED_TETRA_DMO : CED_TETRA_TMO;
 	if (ch->kind != CODEPLUG_KIND_NONE)
 		return CED_KIND;
-	return CONFIG_DMR && ch->mode == RADIO_MODE_DMR ? CED_DMR : CED_FM;
+	return CONFIG_DMR && ch->mode == RADIO_MODE_DMR ? CED_DMR : ch->alt_rx && radio_alt_rx(ch->rx_hz) ? CED_ALT : CED_FM;
 }
 
 // Whether OK may step to s. A listen band is FM (AM) only. P25 and NXDN where the board runs them, as the VFO's mode
@@ -2821,6 +2821,8 @@ static bool ced_step_ok(uint8_t s, bool listen)
 	switch (s) {
 	case CED_FM:
 		return true;
+	case CED_ALT:	// AM, or narrow FM in the broadcast band
+		return radio_alt_rx(ced_ch.rx_hz);
 	case CED_DMR:
 		return CONFIG_DMR && !listen;
 	case CED_P25:
@@ -2853,6 +2855,7 @@ static void ced_step_set(channel_t *c, uint8_t s)
 		c->kind = ced_orig.kind;
 		c->system = ced_orig.system;
 		c->mode = ced_orig.mode;
+		c->alt_rx = s == CED_ALT;
 #if UI_AIR_CONV
 		ced_air = ced_air_orig;
 #endif
@@ -2861,6 +2864,7 @@ static void ced_step_set(channel_t *c, uint8_t s)
 	c->kind = CODEPLUG_KIND_NONE;
 	c->system = CODEPLUG_SYSTEM_NONE;
 	c->mode = s == CED_DMR ? RADIO_MODE_DMR : RADIO_MODE_FM;
+	c->alt_rx = s == CED_ALT;
 #if CONFIG_P25
 	if (s == CED_P25) {
 		c->kind = CODEPLUG_KIND_P25;
@@ -2958,7 +2962,7 @@ static bool ced_changed(uint8_t r)
 #endif
 	const uint8_t *a = (const uint8_t *)&ced_ch + ced_fields[r].off, *b = (const uint8_t *)&ced_orig + ced_fields[r].off;
 	// The Mode row shows the kind: a kind's channel made plain is a change also where the record's mode is the same
-	if (r == CE_MODE && (ced_ch.kind != ced_orig.kind || ced_ch.system != ced_orig.system ||
+	if (r == CE_MODE && (ced_ch.alt_rx != ced_orig.alt_rx || ced_ch.kind != ced_orig.kind || ced_ch.system != ced_orig.system ||
 			     ced_is_dpmr(&ced_ch) != ced_is_dpmr(&ced_orig)))
 		return true;
 	if (r == CE_NAME)
@@ -3384,10 +3388,10 @@ static void chinfo_item(uint16_t i, ui_item_t *it)
 			sb_str(&b, "YSF");
 		else if (ch->kind != CODEPLUG_KIND_NONE)
 			sb_str(&b, codeplug_kind_name(ch->kind));
-		else if (radio_am_tx_refused(ch->rx_hz))
-			sb_str(&b, "AM");
+		else if (ch->mode == RADIO_MODE_DMR && !radio_listen_band(ch->rx_hz))
+			sb_str(&b, "DMR");
 		else
-			sb_str(&b, ch->mode == RADIO_MODE_DMR && !radio_listen_band(ch->rx_hz) ? "DMR" : "FM");
+			sb_str(&b, radio_am_tx_refused(ch->rx_hz) ? "AM" : radio_fm_name(ch));
 		break;
 #if UI_AIR_CONV
 	case CE_CODE:
@@ -3825,6 +3829,8 @@ static void ced_commit(void)
 			// channel with no TX frequency) makes TX RX
 			uint32_t tx = c->tx_hz - c->rx_hz + hz;
 			c->tx_hz = board_offset_carries(c->rx_hz, hz, tx) ? tx : hz;
+			if (!radio_same_rx(c->rx_hz, hz))
+				c->alt_rx = false;	// it meant something else there
 			c->rx_hz = hz;
 			ced_rx_band(c);
 		} else {
@@ -3967,7 +3973,7 @@ static void chinfo_select(uint16_t i, bool hold)
 		do
 			s = (uint8_t)((s + 1) % CED_STEPS);
 		while (!ced_step_ok(s, listen));
-		if (listen && ced_step_of(c) <= CED_DMR)	// a plain channel: OK can't change it there
+		if (listen && s == ced_step_of(c))	// a plain channel: OK can't change it there
 			ui_toast(radio_am_tx_refused(c->rx_hz) ? TR(WHY_AIR_BAND_RX_ONLY, "Air band: receive only") :
 				TR(WHY_BROADCAST_RX_ONLY, "Broadcast: receive only"));
 		ced_step_set(c, s);

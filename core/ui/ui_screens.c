@@ -5,6 +5,7 @@
 // docs/ux/wireframes). Regions top to bottom: status strip, place, talk target, activity, hint row.
 #include <string.h>
 #include "board.h"
+#include "radio/radio_am.h"
 #include "ui_screens.h"
 #include "ui_nav.h"		// ui_recent_get, ui_tetra_on
 #include "hs_history.h"		// the hotspot screen's recent callers (CONFIG_HOTSPOT_HISTORY)
@@ -314,6 +315,12 @@ static uint8_t rssi_bars(int16_t dbm, bool bcast)
 	return 0;
 }
 
+// In the air band, where AM is all there is
+static bool air_band(uint32_t hz)
+{
+	return hz >= RADIO_AM_LO_HZ && hz < RADIO_AM_HI_HZ;
+}
+
 // The mode word: AM where an FM channel or the VFO is received in AM (the air band); a channel of another kind
 // (docs/spec/channel-modes.md) its kind's short name
 static const char *mode_word(const radio_view_t *v)
@@ -340,7 +347,8 @@ static const char *mode_word(const radio_view_t *v)
 		return ui_mode_name(UI_MODE_DPMR);	// dPMR runs on NXDN's engine
 	}
 #endif
-	return v->ch.mode == RADIO_MODE_FM && v->am ? "AM" : ui_mode_name(v->ch.mode);
+	return v->ch.mode == RADIO_MODE_FM && v->am ? "AM" : v->ch.mode == RADIO_MODE_FM && v->nfm ?
+		"NFM" : ui_mode_name(v->ch.mode);
 }
 
 #if CONFIG_DUAL_WATCH
@@ -1346,7 +1354,7 @@ static void draw_chips(const radio_view_t *v, const ui_state_t *s)
 #endif
 	if (v->am || v->bcast) {
 		// No tone, width or power here: the receiver is fixed. The air band squelch is real, the broadcast one isn't used
-		x = gfx_text(f, x, y, v->am ? TR(HOME_CHIP_AIR_BAND_AM, "Air Band AM") :
+		x = gfx_text(f, x, y, v->am ? (air_band(v->ch.rx_hz) ? TR(HOME_CHIP_AIR_BAND_AM, "Air Band AM") : "AM") :
 			TR(HOME_CHIP_BROADCAST_FM, "Broadcast FM"), ui_col.fg) + f->w;
 		if (v->am) {
 			sb_init(&b, buf, sizeof buf);
@@ -1517,7 +1525,10 @@ const char *ui_deny_text(const radio_view_t *v, uint8_t why, char *buf, size_t l
 	case TXDENY_REJECTED: sb_str(&b, TR(DENY_WHY_MODEM_REFUSED, "Modem refused to send")); break;
 	case TXDENY_HOTSPOT: sb_str(&b, TR(DENY_WHY_HOTSPOT_MODE, "Hotspot mode: PTT off")); break;
 	case TXDENY_NO_ID: sb_str(&b, TR(DENY_WHY_NO_DMR_ID, "No DMR ID in codeplug")); break;
-	case TXDENY_AM: sb_str(&b, TR(WHY_AIR_BAND_RX_ONLY, "Air band: receive only")); break;
+	case TXDENY_AM:
+		sb_str(&b, v->am && !air_band(v->ch.rx_hz) ? TR(WHY_AM_RX_ONLY, "AM: receive only") :
+			TR(WHY_AIR_BAND_RX_ONLY, "Air band: receive only"));
+		break;
 	case TXDENY_BCAST: sb_str(&b, TR(WHY_BROADCAST_RX_ONLY, "Broadcast: receive only")); break;
 	case TXDENY_SFR_RPT: sb_str(&b, TR(DENY_WHY_REPEATER_CHANNEL, "Repeater channel: PTT off")); break;
 	case TXDENY_HWOPT: hwopt_needed(&b); break;
@@ -1584,6 +1595,9 @@ static const char *deny_action(const radio_view_t *v)
 	case TXDENY_HOTSPOT: return TR(HOTSPOT_HINT_OK_STOPS, "OK stop hotspot");
 	case TXDENY_NO_ID: return TR(DENY_FIX_SET_DMR_ID, "Set your DMR ID in qdmr");
 	case TXDENY_AM:
+		if (v->am && !air_band(v->ch.rx_hz) && v->vfo)
+			return TR(DENY_FIX_SET_FM, "Set the VFO to FM");
+		// fall through
 	case TXDENY_BCAST: return v->vfo ? TR(DENY_FIX_TUNE_OUT_OF_BAND, "Tune out of the band") :
 		TR(DENY_FIX_PICK_ANOTHER_CHANNEL, "Pick another channel");
 	case TXDENY_SFR_RPT: return TR(DENY_FIX_PICK_USER_CHANNEL, "Pick a user channel to talk");

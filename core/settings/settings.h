@@ -307,6 +307,8 @@ static inline bool settings_zs_accept(const settings_t *s) { return settings_zs_
 // ID bits 0-7 vfo_talk_lo, 8-11 vfo_mode bits 4-7, 12-15 vfo_bw bits 4-7, 16-19 vfo_cc bits 4-7, 20-23 vfo_ts bits
 // 2-5; vfo_ts bit 7 = private call. Use these accessors: vfo_mode, vfo_bw, vfo_cc and vfo_ts are not plain numbers
 // any more
+// A VFO's mode byte for FM received the band's other way (channel_t.alt_rx); a build without it reads its default mode
+#define SETTINGS_VFO_FM_ALT	0x0Fu
 static inline uint8_t settings_vfo_mode(const settings_t *s) { return s->vfo_mode & 0x0Fu; }
 static inline uint8_t settings_vfo_bw(const settings_t *s) { return s->vfo_bw & 0x0Fu; }
 static inline uint8_t settings_vfo_cc(const settings_t *s) { return s->vfo_cc & 0x0Fu; }

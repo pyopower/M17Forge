@@ -5,7 +5,8 @@
 Status: written, not yet tested on a radio (2026-10-22). What the radios RadioFoundry supports can do on the aeronautical
 VHF band (AM, 108-137 MHz) and FM broadcast (65-108 MHz), and how RadioFoundry does it on any radio that has the hardware.
 Both are receive only and need no menu: the frequency decides. An FM channel or the VFO in the air band is received
-in AM; one in the broadcast band plays on the broadcast receiver.
+in AM; one in the broadcast band plays on the broadcast receiver. A channel or the VFO can also be set to AM elsewhere,
+and to narrow FM in the broadcast band (3.4).
 
 ## 1. Which radios
 
@@ -37,8 +38,7 @@ most radios with an air band behave, it needs no CPS change, and qdmr can progra
 channels in that range). The band is an ITU allocation, the same everywhere, so the range is a core constant
 (`RADIO_AM_LO_HZ` / `RADIO_AM_HI_HZ` in `core/radio/radio_am.h`), not a board value. A DMR channel in the range is
 received in AM too: `tune()` sets `view.ch.mode` to FM in the air band and the broadcast range (`radio_listen_band()` in
-`core/radio/radio_bands.h`), the VFO's own mode with it, and RREQ_MODE refuses DMR there. The codeplug keeps the stored mode. Against a stored AM flag: it would need the native codeplug first, and an AM
-channel outside the air band has no use on these radios.
+`core/radio/radio_bands.h`), the VFO's own mode with it, and RREQ_MODE refuses DMR there. The codeplug keeps the stored mode. AM anywhere else is a choice (3.4).
 
 The Codeplug Editor follows the same rule (`listenBand()` in `site/static/js/codeplug/model.js`, with the air band and
 65-108 MHz for broadcast): a channel with its RX frequency in either band is RX Only with TX on RX, whether RX was
@@ -93,6 +93,27 @@ Why the squelch stays on noise_sq: the chip's own squelch (programming guide, sq
 noise_sq tells them apart: on the bench it read 59 to 72 on empty channels and fell as a carrier rose (about 61, 53,
 45 and 31 for carriers 5 dB apart, 14 to 19 for a strong one). Level 1 opens where the chip's own squelch does
 (under 0x4F's noise_sq_th_in).
+
+### 3.4 The band's other way: AM elsewhere, narrow FM in the broadcast band
+
+`channel_t.alt_rx` on an FM channel, and on each VFO: received the other way its band can be (`radio_alt_rx()` in
+`core/radio/radio_bands.h`).
+
+| RX frequency | FM | With `alt_rx` |
+|---|---|---|
+| The broadcast receiver's range | broadcast FM (4) | "NFM": the channel receiver, at the channel's width, with its squelch and tones. For the two-way services below 88 MHz |
+| 108-137 MHz, on a radio with AM | AM | no difference: there is only AM |
+| Anywhere else, on a radio with AM | FM | AM, as in the air band (3.2, 3.3): CB, the military air bands |
+
+- **Transmit**: none in either. In AM `view.am` refuses it (`TXDENY_AM`, "AM: receive only"); in the broadcast range the
+  frequency does (`TXDENY_BCAST`).
+- **Choosing it**: the VFO's mode tile, after FM and before DMR (`RADIO_REQ_MODE_ALT`), and the channel editor's Mode row
+  (`CED_ALT`). The VFO goes back to plain FM when it enters or leaves the broadcast range or the air band, where the flag
+  means something else (`radio_same_rx()`); so does a channel whose RX is typed to there.
+- **Stored**: channel record byte 0x2A bits 5-4 = 1 ([open-firmware-cps.md](open-firmware-cps.md) 7.3.3), the VFO's mode
+  byte 15 ([settings-store.md](settings-store.md)). The Codeplug Editor has it as a check box, its CSV as "AM or Narrow FM".
+- **Step**: the VFO's Auto step is 10 kHz from 26 to 28 MHz (the CB channels), in FM too.
+- A board that refuses `rx_am()` (the DM-32's RF set-up B) receives FM.
 
 ## 4. Broadcast FM
 

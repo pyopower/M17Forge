@@ -243,7 +243,9 @@ radio_roam_detail_t radio_roamd;	// roaming's detail (view.roam is its brief), o
 static void step_update(radio_sm_t *sm)
 {
 	uint32_t hz = sm->vfo_step_set;
-	if (hz == 0)
+	if (hz == 0 && sm->view.ch.rx_hz >= 26000000u && sm->view.ch.rx_hz < 28000000u)
+		hz = 10000u;	// the CB channels, 10 kHz apart
+	else if (hz == 0)
 		hz = sm->view.ch.bw == RADIO_BW_25K || sm->view.am ? 25000u : RADIO_VFO_STEP_HZ;
 #if CONFIG_BCAST_FM
 	if (sm->view.bcast)
@@ -1254,6 +1256,7 @@ static void tune(radio_sm_t *sm, uint32_t now_ms)
 	}
 #endif
 #if CONFIG_BCAST_FM
+	sm->view.nfm = sm->view.ch.mode == RADIO_MODE_FM && sm->view.ch.alt_rx && radio_bcast_band(sm->view.ch.rx_hz);
 	bcast_tune(sm);		// the channel receiver keeps its last frequency, muted, while the broadcast one plays
 #endif
 	if (!sm->view.am && !sm->view.bcast)
@@ -1523,12 +1526,15 @@ static void vfo_set_hz(radio_sm_t *sm, uint32_t hz)
 	uint32_t tx = sm->vfo_ch.tx_hz - sm->vfo_ch.rx_hz + hz;
 	if (!sm->vfo_seeded || !board_offset_carries(sm->vfo_ch.rx_hz, hz, tx))
 		tx = hz;
+	if (!radio_same_rx(sm->vfo_ch.rx_hz, hz))
+		sm->vfo_ch.alt_rx = false;	// it meant something else there
 	sm->vfo_ch.rx_hz = hz;
 	sm->vfo_ch.tx_hz = tx;
 	sm->vfo_seeded = true;
 	if (sm->view.vfo) {
 		sm->view.ch.rx_hz = hz;
 		sm->view.ch.tx_hz = tx;
+		sm->view.ch.alt_rx = sm->vfo_ch.alt_rx;
 	}
 }
 
@@ -1614,6 +1620,7 @@ static void vfo_copy(radio_sm_t *sm, uint32_t now_ms)
 	v->rx_hz = c->rx_hz;
 	v->tx_hz = c->tx_hz != 0 && !c->dmo ? c->tx_hz : c->rx_hz;
 	v->mode = c->mode;
+	v->alt_rx = c->alt_rx;
 	v->bw = c->bw;
 	v->power = sm->temp_power ? sm->view.power : c->power;
 	if (c->mode == RADIO_MODE_DMR) {
@@ -9012,7 +9019,10 @@ static void restore_vfo(radio_sm_t *sm, const settings_t *st, uint8_t idx)
 		v.mode == RADIO_MODE_DSTAR && dstar_ok() ? RADIO_MODE_DSTAR :
 		v.mode == RADIO_MODE_YSF && ysf_ok() ? RADIO_MODE_YSF :
 		VFO_MODE_DEFAULT;
-	if (sm->vfo_ch.mode != v.mode) {
+	sm->vfo_ch.alt_rx = v.mode == SETTINGS_VFO_FM_ALT && CONFIG_VFO_FM && radio_alt_rx(v.rx_hz);
+	if (sm->vfo_ch.alt_rx) {
+		sm->vfo_ch.mode = RADIO_MODE_FM;
+	} else if (sm->vfo_ch.mode != v.mode) {
 		sm->view.vfo_drop = (uint8_t)(v.mode + 1u);	// the debug link's vfo_drop: why the VFO came back changed
 	}
 #if CONFIG_DPMR
@@ -9039,12 +9049,13 @@ static void persist_vfo(const radio_sm_t *sm, settings_t *st, uint8_t idx)
 {
 	const channel_t *v = &sm->vfo_ch;
 	uint8_t power = v->power == CODEPLUG_POWER_DEFAULT ? SETTINGS_UNSET8 : v->power;
+	uint8_t mode = v->mode == RADIO_MODE_FM && v->alt_rx ? SETTINGS_VFO_FM_ALT : v->mode;
 #if CONFIG_DUAL_WATCH
 	if (idx != 0) {
 		if (sm->vfo_seeded) {
 			st->vfo2_rx_hz = v->rx_hz;
 			st->vfo2_tx_hz = v->tx_hz;
-			st->vfo2_mode = v->mode;	// P25 and NXDN too: a build without them reads its default
+			st->vfo2_mode = mode;	// P25 and NXDN too: a build without them reads its default
 			st->vfo2_bw = v->bw;
 			st->vfo2_power = power;
 			st->vfo2_cc = v->color_code;
@@ -9065,7 +9076,7 @@ static void persist_vfo(const radio_sm_t *sm, settings_t *st, uint8_t idx)
 	if (sm->vfo_seeded) {
 		st->vfo_rx_hz = v->rx_hz;
 		st->vfo_tx_hz = v->tx_hz;
-		settings_set_vfo_mode_bw(st, v->mode, v->bw);
+		settings_set_vfo_mode_bw(st, mode, v->bw);
 		st->vfo_power = power;
 		settings_set_vfo_cc_ts(st, v->color_code, v->timeslot);
 		st->vfo_rx_tone_type = v->rx_tone.type;
@@ -10588,10 +10599,13 @@ static void vfo_sfr_request(radio_sm_t *sm, const radio_req_t *req, bool busy, u
 // A temporary mode change is allowed (a channel of a kind keeps the kind's mode, channel-modes.md 6)
 static bool mode_allowed(const radio_sm_t *sm, int32_t mode)
 {
-	if (sm->view.ch.kind != CODEPLUG_KIND_NONE || mode == sm->view.ch.mode) {
+	bool alt = sm->view.ch.mode == RADIO_MODE_FM && sm->view.ch.alt_rx;
+	if (sm->view.ch.kind != CODEPLUG_KIND_NONE || (mode == sm->view.ch.mode && !alt)) {
 		return false;
 	}
 	switch (mode) {
+	case RADIO_REQ_MODE_ALT:
+		return !alt && radio_alt_rx(sm->view.ch.rx_hz) && (sm->view.vfo ? CONFIG_VFO_FM : CONFIG_FM);
 	case RADIO_MODE_FM:
 		return sm->view.vfo ? CONFIG_VFO_FM : CONFIG_FM;
 	case RADIO_MODE_DMR:
@@ -10628,13 +10642,15 @@ static void mode_request(radio_sm_t *sm, const radio_req_t *req, bool busy, uint
 	if (busy || !mode_allowed(sm, req->arg)) {
 		return;
 	}
-	sm->view.ch.mode = (uint8_t)req->arg;
+	sm->view.ch.alt_rx = req->arg == (int32_t)RADIO_REQ_MODE_ALT;
+	sm->view.ch.mode = sm->view.ch.alt_rx ? RADIO_MODE_FM : (uint8_t)req->arg;
 	if (sm->view.ch.mode == RADIO_MODE_DMR && sm->view.ch.timeslot != 2) {
 		sm->view.ch.timeslot = 1;
 	}
 	split_dmr(sm);
 	if (sm->view.vfo) {
 		sm->vfo_ch.mode = sm->view.ch.mode;	// the VFO's own mode, not a temporary change
+		sm->vfo_ch.alt_rx = sm->view.ch.alt_rx;
 		sm->vfo_ch.timeslot = sm->view.ch.timeslot;
 	}
 	set_temporary(sm);

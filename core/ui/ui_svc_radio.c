@@ -165,10 +165,11 @@ bool ui_svc_vfo_sfr(uint8_t a)
 }
 
 _Static_assert(UI_MODE_AUTO == RADIO_REQ_MODE_AUTO, "the screens' AUTO is the radio core's");
+_Static_assert(UI_MODE_ALT == RADIO_REQ_MODE_ALT, "the screens' AM is the radio core's");
 #if CONFIG_FM
 bool ui_svc_mode(uint8_t mode)
 {
-	if (mode != RADIO_MODE_FM && mode != RADIO_MODE_DMR && !(mode == RADIO_MODE_P25 && CONFIG_P25) &&
+	if (mode != RADIO_MODE_FM && mode != UI_MODE_ALT && mode != RADIO_MODE_DMR && !(mode == RADIO_MODE_P25 && CONFIG_P25) &&
 	    !(mode == RADIO_MODE_NXDN && CONFIG_NXDN) && !(mode == RADIO_MODE_M17 && CONFIG_M17) && !(mode == RADIO_MODE_DSTAR && CONFIG_DSTAR) &&
 	    !(mode == RADIO_MODE_YSF && CONFIG_YSF) &&
 	    !(mode == UI_MODE_DPMR && CONFIG_DPMR) && !(mode == UI_MODE_AUTO && CONFIG_AUTO_MODE)) {

@@ -13,7 +13,7 @@
 #include "tetra_speech.h"
 
 #define TETRA_TRAIL	40u
-#define TETRA_HEARD_MAX	32
+#define TETRA_HEARD_MAX	48
 #define TETRA_EV	8u		// speech timeslots not right, at a fair level, kept for the debug link
 #define TETRA_EV_QUALITY 80u		// ... from this quality on
 // One of them: what the burst and the tap looked like

@@ -26,4 +26,31 @@ static inline bool radio_listen_band(uint32_t hz)
 	return false;
 }
 
+// An FM channel or VFO on hz can be received another way here (channel_t.alt_rx): narrow FM in the broadcast band, on
+// the channel receiver, and AM elsewhere. The air band has only AM
+static inline bool radio_alt_rx(uint32_t hz)
+{
+	if (!CONFIG_AM_RX && !CONFIG_BCAST_FM)
+		return false;
+	return radio_bcast_band(hz) || (radio_am_capable() && !radio_am_band(hz));
+}
+
+// The name of that other way
+static inline const char *radio_alt_name(uint32_t hz)
+{
+	return radio_bcast_band(hz) ? "NFM" : "AM";
+}
+
+// What an FM channel is received in, a name never translated
+static inline const char *radio_fm_name(const channel_t *ch)
+{
+	return radio_am_channel(ch) ? "AM" : ch->alt_rx && radio_bcast_band(ch->rx_hz) ? "NFM" : "FM";
+}
+
+// Two frequencies whose FM channels are received alike: alt_rx means the same on both
+static inline bool radio_same_rx(uint32_t a, uint32_t b)
+{
+	return radio_bcast_band(a) == radio_bcast_band(b) && radio_am_tx_refused(a) == radio_am_tx_refused(b);
+}
+
 #endif

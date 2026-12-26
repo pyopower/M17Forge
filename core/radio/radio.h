@@ -562,6 +562,7 @@ typedef struct {
 	// VFO frequency (an FM channel in 108-137 MHz on a radio that can); receive only. noise then holds the AM
 	// squelch's value from the RSSI (radio/radio_am.h)
 	bool am;
+	bool nfm;		// in the broadcast band, on the channel receiver in narrow FM (channel_t.alt_rx)
 	// Broadcast FM (CONFIG_BCAST_FM; airband-and-broadcast.md 4): an FM channel or the VFO in the broadcast
 	// receiver's range plays on that receiver; receive only. noise and rssi_dbm then come from it (radio_bcast.h).
 	// bcast_fault: the receiver didn't answer or refused the frequency
@@ -741,6 +742,8 @@ void radio_req_tone(uint8_t which, subtone_t tone);	// which: RADIO_TONE_TX, RAD
 // ... or RADIO_REQ_MODE_AUTO, in the VFO: each digital mode in turn until one decodes what is heard (radio-features.md
 // 2.3). Any other mode asked for ends it
 #define RADIO_REQ_MODE_AUTO	0x40u
+// ... or RADIO_REQ_MODE_ALT: FM received the band's other way, AM or narrow FM (radio_alt_rx)
+#define RADIO_REQ_MODE_ALT	0x20u
 enum { RADIO_AUTO_OFF, RADIO_AUTO_SEARCH, RADIO_AUTO_FOUND };
 void radio_req_mode(uint8_t mode);
 #endif

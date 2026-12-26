@@ -22,7 +22,7 @@ bool radio_bcast_band(uint32_t hz)
 
 bool radio_bcast_channel(const channel_t *ch)
 {
-	return ch->mode == RADIO_MODE_FM && radio_bcast_band(ch->rx_hz);
+	return ch->mode == RADIO_MODE_FM && !ch->alt_rx && radio_bcast_band(ch->rx_hz);
 }
 
 bool radio_bcast_tx_refused(uint32_t hz)

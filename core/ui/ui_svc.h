@@ -98,6 +98,8 @@ bool ui_svc_mode(uint8_t mode);			// radio_mode_t: the VFO's mode (a channel's g
 #define UI_MODE_DPMR	0x80u
 // ... and AUTO (CONFIG_AUTO_MODE; radio_view_t auto_mode)
 #define UI_MODE_AUTO	0x40u	// RADIO_REQ_MODE_AUTO
+// ... and FM received the band's other way, AM or narrow FM (radio_bands.h radio_alt_name)
+#define UI_MODE_ALT	0x20u	// RADIO_REQ_MODE_ALT
 // A channel mode's name as the screens show it (radio_mode_t). A name, never translated
 static inline const char *ui_mode_name(uint8_t mode)
 {

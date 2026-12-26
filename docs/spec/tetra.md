@@ -224,7 +224,7 @@ round each band twice (the levels, then the strong channels) before the next. A 
 
 16, in the codeplug's keys 0x1E10-0x1E1F ([codeplug-settings.md](codeplug-settings.md)), so they go with its backups.
 `tetra_mem_encode`, little endian: version 1, flags (bit 0 direct mode, 1 marked groups only, 2 private calls), the
-frequency (32 bits), the name (12 bytes), the count, then up to 32 marked groups of 24 bits.
+frequency (32 bits), the name (12 bytes), the count, then up to 48 marked groups of 24 bits.
 
 ## Channels
 
@@ -303,7 +303,7 @@ heard as blinks.
 | Tools > TETRA | Network, carrier, share of blocks received right in the last second, the group talking and who, else why a call isn't heard (encrypted, private, not marked), the last group heard, the filter |
 | Digits | A frequency to go to, in either mode |
 | VFO, quick menu, Mode | After the last mode: TETRA, opened by Back (as any mode is accepted) on the VFO's frequency. Back is the VFO, in FM |
-| OK: options | Network or direct mode, the search or scan, the memories, hear all or only the marked ones, private calls, then up to 32 groups: marked ones by number, the rest latest first. OK marks one, digits add one not heard yet. The groups heard are remembered, dim until heard again |
+| OK: options | Network or direct mode, the search or scan, the memories, hear all or only the marked ones, private calls, then up to 48 groups: marked ones by number, the rest latest first. OK marks one, digits add one not heard yet. The groups heard are remembered, dim until heard again |
 | PTT | "TETRA: receive only" |
 | Context key: info | Color code, area, carriers, level, offset, air interface encryption, neighbors. Direct mode: the repeater or gateway, the caller's network, carrier, level, offset |
 

@@ -126,6 +126,10 @@ static bool vfo_from_settings(channel_t *ch)
 	ch->rx_hz = st.vfo_rx_hz;
 	ch->tx_hz = st.vfo_tx_hz != 0 ? st.vfo_tx_hz : st.vfo_rx_hz;
 	ch->mode = settings_vfo_mode(&st);
+	if (ch->mode == SETTINGS_VFO_FM_ALT) {
+		ch->mode = RADIO_MODE_FM;
+		ch->alt_rx = true;
+	}
 	ch->bw = settings_vfo_bw(&st);
 	ch->rx_tone = (subtone_t){ st.vfo_rx_tone_type, st.vfo_rx_tone };
 	ch->tx_tone = (subtone_t){ st.vfo_tx_tone_type, st.vfo_tx_tone };
@@ -185,7 +189,7 @@ void cps_openfw_vfo_written(uint32_t addr, const uint8_t *data, uint32_t now_ms)
 	st->vfo_rx_hz = ch.rx_hz;
 	st->vfo_tx_hz = ch.tx_hz;
 	settings_set_vfo_mode_bw(st, ch.mode == RADIO_MODE_DMR && CONFIG_VFO_DMR ? RADIO_MODE_DMR :
-				 CONFIG_VFO_FM ? RADIO_MODE_FM : RADIO_MODE_DMR, ch.bw);
+				 CONFIG_VFO_FM ? (ch.alt_rx ? SETTINGS_VFO_FM_ALT : RADIO_MODE_FM) : RADIO_MODE_DMR, ch.bw);
 	st->vfo_rx_tone_type = ch.rx_tone.type;
 	st->vfo_rx_tone = ch.rx_tone.value;
 	st->vfo_tx_tone_type = ch.tx_tone.type;

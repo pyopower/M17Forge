@@ -944,6 +944,12 @@ static const flow_t flows[] = {
 	  "shows=121.500 shows=AM hides=Color_code", 8, false },
 	{ "E on a radio with AM: an air band RX makes the Mode AM", "am ok 5 up up ok down down down", "ok 1 2 1 5 0 0 ok",
 	  "shows=121.500 shows=AM hides=FM", 8, false },
+	{ "E on a radio with AM: Mode steps to AM outside the air band", "am ok 5 up up ok down down", "ok", "focus=Mode shows=AM hides=FM", 1, false },
+	{ "E on a radio with AM: past AM, DMR", "am ok 5 up up ok down down", "ok ok", "focus=Mode shows=DMR", 2, false },
+	{ "E on a radio with AM: an AM channel saved", "am ok 5 up up ok down down", "ok long:ok", "writes=1", 2, true },
+	{ "S VFO mode: AM after FM on a radio with AM", "am ok 4 up ok", "quick 4", "toast=VFO:_AM mode=fm shows=AM", 2, false },
+	{ "S VFO mode: DMR after AM", "am ok 4 up ok quick 4 back", "quick 4", "toast=VFO:_DMR mode=dmr", 2, false },
+	{ "S VFO in AM: Home's chip", "am ok 4 up ok quick 4 back", "", "screen=home shows=AM hides=Air_Band_AM hides=No_tone", 0, false },
 	{ "E on a radio with AM: OK on the Mode row keeps it AM", "am ok 5 up up ok down down down ok 1 2 1 5 0 0 ok up",
 	  "ok", "toast=Air_band:_receive_only shows=AM hides=FM hides=Color_code hides=RX_CTCSS", 1, false },
 #endif

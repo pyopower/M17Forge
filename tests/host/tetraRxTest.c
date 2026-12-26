@@ -258,8 +258,8 @@ static void testGroups(void)
 	}
 	CHECK(tetra_rx_group(&m, 0, &g) && g.ssi == 1, "the mark stayed");
 	CHECK(tetra_rx_group(&m, 1, &g) && g.ssi == 1059, "latest %u", g.ssi);
-	CHECK(tetra_rx_group(&m, 31, &g) && g.ssi == 1029 && !tetra_rx_group(&m, 32, &g), "oldest %u", g.ssi);
-	for (uint32_t i = 0; i < 31; i++)
+	CHECK(tetra_rx_group(&m, TETRA_HEARD_MAX - 1u, &g) && g.ssi == 1061u - TETRA_HEARD_MAX && !tetra_rx_group(&m, TETRA_HEARD_MAX, &g), "oldest %u", g.ssi);
+	for (uint32_t i = 0; i < TETRA_HEARD_MAX - 1u; i++)
 		CHECK(tetra_rx_mark(&m, 5000 + i, true), "mark %u", i);
 	CHECK(!tetra_rx_mark(&m, 6000, true), "full of marks");
 }
