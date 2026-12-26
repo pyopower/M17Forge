@@ -146,7 +146,7 @@
  "tools.satellite.status.limit": "Seleziona al massimo 10 satelliti.",
  "tools.satellite.status.fetching": "Download del bollettino giornaliero AMSAT…",
  "tools.satellite.status.fetch_failed": "Impossibile scaricare il bollettino AMSAT: {status}",
- "tools.satellite.status.api_not_found": "Percorso API AMSAT non trovato. Per un'anteprima locale, esegui site/build.py --serve; un server statico semplice non può scaricare il bollettino.",
+ "tools.satellite.status.api_not_found": "Il bollettino AMSAT non è su questo sito al momento. Scaricalo dall'indirizzo qui sotto e aprilo con Sfoglia file TLE.",
  "tools.satellite.status.too_large": "La sorgente TLE supera il limite di 1 MB.",
  "tools.satellite.status.missing": "Nel bollettino mancano gli ID selezionati: {ids}.",
  "tools.satellite.status.invalid": "I dati TLE selezionati non sono validi: {error}",

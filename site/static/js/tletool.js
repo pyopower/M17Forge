@@ -127,17 +127,25 @@ function loadText(text, provider, fromAmsat) {
 	showReadyState();
 }
 
+// The site's own copy of the bulletin (site/amsat_bulletin.py, renewed every day), else the proxy a server may have
+const AMSAT_COPIES = [new URL("../../data/amsat-tle.txt", import.meta.url).href, "/api/amsat-tle"];
+
 async function fetchAmsatText() {
-	let response;
-	try {
-		response = await fetch("/api/amsat-tle", { cache: "no-store", headers: { Accept: "text/plain" } });
-	} catch (error) {
-		throw new Error(t("tools.satellite.status.fetch_failed", { status: error.message }));
+	let response, failure;
+	for (const url of AMSAT_COPIES) {
+		try {
+			response = await fetch(url, { cache: "no-store", headers: { Accept: "text/plain" } });
+			if (response.ok) break;
+			failure = response.status;
+		} catch (error) {
+			failure = error.message;
+		}
+		response = null;
 	}
-	if (!response.ok) {
-		throw new Error(response.status === 404
+	if (!response) {
+		throw new Error(failure === 404
 			? t("tools.satellite.status.api_not_found")
-			: t("tools.satellite.status.fetch_failed", { status: response.status }));
+			: t("tools.satellite.status.fetch_failed", { status: failure }));
 	}
 	const text = await response.text();
 	if (new TextEncoder().encode(text).length > 1000000)

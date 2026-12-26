@@ -146,7 +146,7 @@
  "tools.satellite.status.limit": "Selecciona como máximo 10 satélites.",
  "tools.satellite.status.fetching": "Descargando el boletín diario de AMSAT…",
  "tools.satellite.status.fetch_failed": "No se pudo descargar el boletín de AMSAT: {status}",
- "tools.satellite.status.api_not_found": "No se encontró la ruta de la API de AMSAT. Para una vista previa local, ejecuta site/build.py --serve; un servidor estático simple no puede descargar el boletín.",
+ "tools.satellite.status.api_not_found": "El boletín de AMSAT no está en esta web ahora mismo. Descárgalo de la dirección de abajo y ábrelo con Buscar archivo TLE.",
  "tools.satellite.status.too_large": "La fuente TLE supera el límite de 1 MB.",
  "tools.satellite.status.missing": "Faltan estos ID de catálogo seleccionados: {ids}.",
  "tools.satellite.status.invalid": "Los datos TLE seleccionados no son válidos: {error}",

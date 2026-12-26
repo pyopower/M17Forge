@@ -44,6 +44,27 @@ test("AMSAT proxy requests and serves uncached bulletins", async () => {
 	}
 });
 
+test("the bulletin comes from the site's copy, else from a server's proxy", async () => {
+	const source = await readFile(new URL("../static/js/tletool.js", import.meta.url), "utf8");
+	const body = source.slice(source.indexOf("const AMSAT_COPIES"), source.indexOf("async function refreshAmsat"))
+		.replace("import.meta.url", '"https://example.org/M17Forge/static/js/tletool.js?v=1"');
+	const fetchText = (fetch) => new Function("fetch", "t", `${body}; return fetchAmsatText;`)(fetch, (k, v) => `${k} ${v?.status ?? ""}`);
+	const asked = [];
+	const answers = (...list) => async (url) => {
+		asked.push(url);
+		const a = list.shift();
+		if (a instanceof Error) throw a;
+		return a;
+	};
+	assert.equal(await fetchText(answers(new Response(SAMPLE)))(), SAMPLE);
+	assert.deepEqual(asked, ["https://example.org/M17Forge/data/amsat-tle.txt"]);
+	asked.length = 0;
+	assert.equal(await fetchText(answers(new Response("", { status: 404 }), new Response(SAMPLE)))(), SAMPLE);
+	assert.equal(asked[1], "/api/amsat-tle");
+	await assert.rejects(fetchText(answers(new Response("", { status: 404 }), new Response("", { status: 404 })))(), /api_not_found/);
+	await assert.rejects(fetchText(answers(new Response("", { status: 404 }), new Error("offline")))(), /fetch_failed offline/);
+});
+
 test("the page refreshes AMSAT before export and retains checked satellites through search", async () => {
 	class Element {
 		constructor() { this.children = []; this.listeners = {}; this.value = ""; this.dataset = {}; }
@@ -185,10 +206,10 @@ test("the page refreshes AMSAT before export and retains checked satellites thro
 		globalThis.fetch = async () => new Response("", { status: 404 });
 		await elements["satellite-tle-build"].fire("click");
 		assert.equal(downloads.length, 1);
-		assert.match(elements["satellite-tle-status"].textContent, /AMSAT API route was not found/);
+		assert.match(elements["satellite-tle-status"].textContent, /AMSAT bulletin isn't on this site/);
 		await elements["satellite-tle-push"].fire("click");
 		assert.equal(opened, 1);
-		assert.match(elements["satellite-tle-status"].textContent, /AMSAT API route was not found/);
+		assert.match(elements["satellite-tle-status"].textContent, /AMSAT bulletin isn't on this site/);
 		const fileText = catalogAt(1);
 		elements["satellite-tle-file"].files = [{ size: fileText.length, text: async () => fileText }];
 		await elements["satellite-tle-file"].fire("change");

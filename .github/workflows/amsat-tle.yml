@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (c) 2026 M17Forge contributors
+#
+# AMSAT's daily TLE bulletin into the published site (gh-pages, data/amsat-tle.txt) for the Satellite TLE Update page:
+# amsat.org doesn't let another site's page read it (site/amsat_bulletin.py). A bulletin that fails its checks leaves
+# the site as it was. A release replaces the whole branch, with a fresh copy in it: if one lands while this runs, the
+# push here is refused and the release's copy stays.
+name: AMSAT bulletin
+
+on:
+  schedule:
+    - cron: "37 3 * * *"   # AMSAT writes it a little after 00:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write   # the gh-pages branch
+
+concurrency:
+  group: amsat-tle
+  cancel-in-progress: false
+
+jobs:
+  bulletin:
+    if: github.repository == 'pyopower/M17Forge'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+          sparse-checkout: |
+            site
+            tools
+      - name: Fetch, check, publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git clone -q --depth 1 --filter=blob:none --no-checkout -b gh-pages \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/pages"
+          cd "$RUNNER_TEMP/pages"
+          git sparse-checkout set --no-cone /data/amsat-tle.txt
+          git checkout -q gh-pages
+          python3 "$GITHUB_WORKSPACE/site/amsat_bulletin.py" data/amsat-tle.txt
+          git add --sparse data/amsat-tle.txt
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "AMSAT bulletin of $(date -u +%F)"
+          git push -q origin gh-pages

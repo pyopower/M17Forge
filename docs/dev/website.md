@@ -16,7 +16,10 @@ python3 site/build.py --strict              # any warning fails (CI)
 site/tests/run.sh                           # the flasher's and the editor's tests (Node 20+)
 ```
 
-Use `--serve` to test the Satellite TLE Update page locally. A plain static server cannot provide its `/api/amsat-tle` proxy.
+The Satellite TLE Update page reads AMSAT's daily bulletin from the site, `data/amsat-tle.txt`: amsat.org doesn't let
+another site's page read it. `site/amsat_bulletin.py` fetches and checks it; M17Forge's site gets it every day from
+`.github/workflows/amsat-tle.yml` and with each release. Without that file the page tries `/api/amsat-tle`, the proxy
+Cloudflare Pages and `--serve` have; `--serve` is the way to test the page locally.
 
 The generator needs two Python packages, markdown-it-py and resvg_py (`pip install -r site/requirements.txt`, or prefix the
 command with `uv run --no-project --with-requirements site/requirements.txt`). The pages need no build step and no

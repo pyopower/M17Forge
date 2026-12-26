@@ -168,6 +168,7 @@ jobs:
             gh release download "$tag" -D "$F" -p 'rfoundry-*' --clobber || true
           done
           python site/build.py --strict --out build/site-m17 --firmware "$F"
+          python site/amsat_bulletin.py build/site-m17/data/amsat-tle.txt || true   # amsat-tle.yml tries again daily
           cd build/site-m17
           git init -q -b gh-pages
           git config user.name "github-actions[bot]"

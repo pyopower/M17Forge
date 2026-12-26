@@ -319,7 +319,7 @@ for f in sys.argv[1:]:
 	# stack check have their own steps below (a WAV from the host tests, numpy)
 	selftests=""
 	python3 -W ignore -m unittest discover -s tools/rfoundry/tests > "$OUT/rfoundry-tests.log" 2>&1 && st_ok=1 || st_ok=""
-	for t in $(grep -l -e '"--self-test"' tools/*.py tools/*/*.py stub/*.py | grep -v -e aprs_afsk_check -e stack_check); do
+	for t in $(grep -l -e '"--self-test"' tools/*.py tools/*/*.py stub/*.py site/*.py | grep -v -e aprs_afsk_check -e stack_check); do
 		[ -n "$st_ok" ] || break
 		echo "== $t --self-test" >> "$OUT/rfoundry-tests.log"
 		python3 "$t" --self-test >> "$OUT/rfoundry-tests.log" 2>&1 || { st_ok=""; echo "FAILED: $t" >> "$OUT/rfoundry-tests.log"; }
