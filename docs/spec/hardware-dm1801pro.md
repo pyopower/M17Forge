@@ -865,4 +865,4 @@ after RF on. Fixed by switching the FD6818 straight between RX and TX per burst 
 
 ## Receive past the rated bands
 
-16-65, 174-400 and 470-740 MHz: the FD6818 band table. Receive only, FM, off by default ([radio-features.md](radio-features.md) 6.2). Not measured on the radio.
+16-65, 174-400 and 470-740 MHz: the FD6818 band table. Receive only, FM, on by default ([radio-features.md](radio-features.md) 6.2). Not measured on the radio.

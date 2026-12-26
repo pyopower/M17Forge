@@ -6959,6 +6959,7 @@ static void test_dmr_data_glue(void)
 static void test_rx_ext(void)
 {
 	setup_codeplug();
+	board_rx_ext_set(false);	// the app's start turns it on, as the settings say
 	start();
 	req(RREQ_VFO, 1);
 	run(20);

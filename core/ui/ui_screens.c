@@ -276,14 +276,30 @@ void ui_bands_text(char *out, size_t len, bool tx)
 {
 	sbuf_t b;
 	sb_init(&b, out, len);
-	for (int i = 0; i < board_band_count(); i++) {
-		if (tx && !board.bands[i].tx)
-			continue;	// a TX refusal lists only where it can transmit, not the receive-only ranges
+	for (uint32_t at = 0;;) {
+		uint32_t lo = UINT32_MAX, hi = 0;
+		bool more = true;
+
+		// The lowest band not listed yet, and those that go on where it ends: receive has many, side by side
+		for (int i = 0; i < board_band_count(); i++)
+			if ((board.bands[i].tx || !tx) && board.bands[i].hi_hz > at && board.bands[i].lo_hz < lo)
+				lo = board.bands[i].lo_hz;
+		if (lo == UINT32_MAX)
+			break;
+		for (hi = lo; more;) {
+			more = false;
+			for (int i = 0; i < board_band_count(); i++)
+				if ((board.bands[i].tx || !tx) && board.bands[i].lo_hz <= hi && board.bands[i].hi_hz > hi) {
+					hi = board.bands[i].hi_hz;
+					more = true;
+				}
+		}
 		if (b.p != out)
 			sb_chr(&b, ' ');
-		sb_u32(&b, board.bands[i].lo_hz / 1000000u, 1);
+		sb_u32(&b, lo / 1000000u, 1);
 		sb_chr(&b, '-');
-		sb_u32(&b, board.bands[i].hi_hz / 1000000u, 1);
+		sb_u32(&b, hi / 1000000u, 1);
+		at = hi;
 	}
 }
 

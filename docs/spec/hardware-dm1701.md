@@ -2192,4 +2192,4 @@ at the DMR rate while the copy runs) and its sensitivity.
 
 ## Receive past the rated bands
 
-134-136, 200-260 and 480-520 MHz: the AT1846S data sheet. Receive only, FM, off by default ([radio-features.md](radio-features.md) 6.2). Not measured on the radio.
+134-136, 200-260 and 480-520 MHz: the AT1846S data sheet. Receive only, FM, on by default ([radio-features.md](radio-features.md) 6.2). Not measured on the radio.

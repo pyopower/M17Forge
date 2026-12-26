@@ -75,7 +75,7 @@ typedef struct {
 	const band_t *bands;
 	uint8_t band_count;
 	// Optional: the last rx_ext_count entries of bands are a receive-only range past the radio's rated bands, in force
-	// only while *rx_ext_on (Settings > Advanced, off by default; docs/spec/radio-features.md). Read the table through
+	// only while *rx_ext_on (Settings > Advanced, on by default; docs/spec/radio-features.md). Read the table through
 	// board_band_count(), and never set tx on these entries
 	uint8_t rx_ext_count;
 	bool *rx_ext_on;

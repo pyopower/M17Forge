@@ -167,7 +167,7 @@
  "feature.VOX.title": "FM VOX",
  "feature.VOX.help": "FM VOX：按麦克风电平触发发射（需要 FM；台架上尚未验证）",
  "feature.RX_EXT.title": "接收超出额定频段的范围，Settings > Advanced",
- "feature.RX_EXT.help": "接收超出频段表的范围：board.bands 中的一段范围（rx_ext_count），仅在 Settings > Advanced 允许时接收，默认关闭，绝不发射（docs/spec/radio-features.md）。芯片文档未给出范围的地方关闭",
+ "feature.RX_EXT.help": "接收超出频段表的范围：board.bands 中的一段范围（rx_ext_count），仅在 Settings > Advanced 允许时接收，默认开启，绝不发射（docs/spec/radio-features.md）。芯片文档未给出范围的地方关闭",
  "feature.REF_TRIM.title": "频率微调，Settings > Advanced",
  "feature.REF_TRIM.help": "参考振荡器微调：Settings > Advanced > Freq trim 同时移动收发频率（需要板子的 hal_radio_t.ref_trim；docs/spec/radio-features.md 6.1）",
  "feature.BATTERY_SAVE.title": "接收机省电",

@@ -1110,4 +1110,4 @@ carrier: try `DB25D_DMR_TX_INVERT=1`. Low deviation: compare the page's modulati
 
 ## Receive past the rated bands
 
-18-136, 174-400 and 480-660 MHz: what both fitted chips cover, the BK4819 (18-660 MHz in its data sheet) and the FD6818. Receive only, FM, off by default ([radio-features.md](radio-features.md) 6.2). Not measured on the radio.
+18-136, 174-400 and 480-660 MHz: what both fitted chips cover, the BK4819 (18-660 MHz in its data sheet) and the FD6818. Receive only, FM, on by default ([radio-features.md](radio-features.md) 6.2). Not measured on the radio.

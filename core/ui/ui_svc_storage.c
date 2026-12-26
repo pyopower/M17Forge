@@ -284,7 +284,7 @@ static __attribute__((noinline)) int32_t setting_get_flash(uint8_t id)
 	}
 #if CONFIG_RX_EXT
 	case UI_SET_RX_EXT:
-		return (SETTINGS_FIELD(cp_flags) & SETTINGS_CP_RX_EXT) != 0;
+		return (SETTINGS_FIELD(cp_flags) & SETTINGS_CP_RX_EXT_OFF) == 0;
 #endif
 	case UI_SET_HOTSPOT_AUTO:
 		return SETTINGS_FIELD(hotspot_allowed) != 0;
@@ -657,7 +657,7 @@ bool ui_svc_setting_set(uint8_t id, int32_t value)
 #if CONFIG_RX_EXT
 	case UI_SET_RX_EXT:
 		st = settings_begin();
-		st->cp_flags = (uint8_t)(value != 0 ? (st->cp_flags | SETTINGS_CP_RX_EXT) : (st->cp_flags & ~SETTINGS_CP_RX_EXT));
+		st->cp_flags = (uint8_t)(value != 0 ? (st->cp_flags & ~SETTINGS_CP_RX_EXT_OFF) : (st->cp_flags | SETTINGS_CP_RX_EXT_OFF));
 		settings_end(hal_millis());
 		board_rx_ext_set(value != 0);
 		radio_req_reload();	// a VFO past the table goes back in band when this goes off
@@ -1592,7 +1592,7 @@ static void factory_reset_job(void *ctx)
 	(void)ctx;
 	settings_t *st = settings_begin();
 	settings_defaults(st);	// cp_flags too: "Use anyway" doesn't outlive a reset
-	board_rx_ext_set(false);
+	board_rx_ext_set(true);
 	settings_end(hal_millis());
 	codeplug_accept(false);
 	bool saved = settings_flush();
