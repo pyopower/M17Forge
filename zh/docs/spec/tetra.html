@@ -1,0 +1,707 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="zh" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TETRA receive · M17Forge</title>
+<meta name="description" content="适用于数字电台的开源多模固件。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="M17Forge">
+<meta property="og:title" content="TETRA receive · M17Forge">
+<meta property="og:description" content="适用于数字电台的开源多模固件。">
+<meta property="og:url" content="https://pyopower.github.io/M17Forge/zh/docs/spec/tetra.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://pyopower.github.io/M17Forge/static/img/social.png?v=c52b1618eb">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="运行 RadioFoundry 的各款电台，每台显示不同的屏幕。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py 6ddebf09">
+<link rel="alternate" hreflang="en" href="https://pyopower.github.io/M17Forge/docs/spec/tetra.html">
+<link rel="alternate" hreflang="es" href="https://pyopower.github.io/M17Forge/es/docs/spec/tetra.html">
+<link rel="alternate" hreflang="it" href="https://pyopower.github.io/M17Forge/it/docs/spec/tetra.html">
+<link rel="alternate" hreflang="zh" href="https://pyopower.github.io/M17Forge/zh/docs/spec/tetra.html">
+<link rel="alternate" hreflang="x-default" href="https://pyopower.github.io/M17Forge/docs/spec/tetra.html">
+<link rel="icon" href="../../../static/img/icon.svg?v=c52b1618eb" type="image/svg+xml">
+<link rel="icon" href="../../../static/img/icon-32.png?v=c52b1618eb" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/apple-touch-icon.png?v=c52b1618eb">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=c52b1618eb">
+<link rel="stylesheet" href="../../../static/css/site.css?v=c52b1618eb">
+<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-doc" data-root="../../../" data-home="../../../zh/" data-gl-more="更多">
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../../zh/index.html">
+			<img src="../../../static/img/icon.svg?v=c52b1618eb" alt="" width="28" height="28">
+			<span>M<b style="color:#e60000">17</b>Forge <small class="muted">· based on RadioFoundry</small></span>
+		</a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">菜单</button>
+		<nav id="site-nav" class="site-nav" aria-label="主导航"><a href="../../../zh/radios/index.html">电台</a><a href="../../../zh/features/index.html">功能</a><a href="../../../zh/flash/index.html">安装</a><a href="../../../zh/codeplug/index.html">电台频率</a><a href="../../../zh/docs/index.html" aria-current="page">文档</a><a href="../../../zh/screenshots/index.html">屏幕截图</a><a href="../../../zh/tools/index.html">工具</a><a href="../../../zh/support/index.html">支持</a></nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="语言" title="语言">ZH</summary><nav aria-label="语言"><a href="../../../docs/spec/tetra.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../../es/docs/spec/tetra.html" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../../it/docs/spec/tetra.html" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../../zh/docs/spec/tetra.html" aria-current="true" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="切换浅色和深色" title="切换浅色和深色">◐</button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="规范">
+		<p class="eyebrow"><a href="../../../zh/docs/index.html">文档</a> / 规范</p>
+		<ul><li><a href="index.html">Specifications</a></li><li><a href="air-interface.html">Air interface</a></li><li><a href="airband-and-broadcast.html">Air band AM receive and broadcast FM receive</a></li><li><a href="aprs.html">APRS</a></li><li><a href="capabilities.html">Capabilities</a></li><li><a href="channel-modes.html">Channel modes</a></li><li><a href="clock.html">The clock</a></li><li><a href="codec-dm1701.html">DM-1701: hosting the AMBE+2 codec</a></li><li><a href="codec-dm1801pro.html">DM-1801 Pro: the AMBE+2 codec and how it is called</a></li><li><a href="codec-dm32.html">DM-32UV: hosting the AMBE+2 codec</a></li><li><a href="codec-md380.html">MD-380: hosting the AMBE+2 codec</a></li><li><a href="codec-md9600.html">MD-9600: hosting the AMBE+2 codec</a></li><li><a href="codec-mduv380.html">MD-UV380 / MD-UV390: hosting the AMBE+2 codec</a></li><li><a href="codec-placement.html">Codec placement: moving the stock codec to where RadioFoundry wants it</a></li><li><a href="codeplug-native.html">Native codeplug (draft)</a></li><li><a href="codeplug-port.html">Codeplug port: vendor codeplug to RadioFoundry</a></li><li><a href="codeplug-settings.html">Codeplug settings area</a></li><li><a href="codeplug-stock-tyt.html">Stock TYT-family codeplugs</a></li><li><a href="cps-fast.html">Fast codeplug protocol</a></li><li><a href="cps-protocol.html">CPS protocol</a></li><li><a href="crash-log.html">Crash log</a></li><li><a href="data9600.html">9600 bit/s data receive: AX.25 packet and AIS</a></li><li><a href="debuglink.html">USB debug link</a></li><li><a href="dm32-migration.html">DM-32UV flashing and migration from the vendor firmware</a></li><li><a href="dm32-stock-codeplug.html">DM-32UV stock codeplug</a></li><li><a href="dm32-stock-cps.html">DM-32UV vendor programming protocol (interop facts)</a></li><li><a href="dmr-data.html">DMR data services</a></li><li><a href="dmr-emergency.html">DMR emergency</a></li><li><a href="dmr-modem.html">DMR modem behavior and the `dmr_modem` HAL contract</a></li><li><a href="dmr-roaming.html">DMR repeater roaming</a></li><li><a href="dmr-trunking-codeplug.html">DMR Tier III in the codeplug</a></li><li><a href="dmr-trunking.html">DMR Tier III trunking (mobile station)</a></li><li><a href="dmr-voice.html">DMR voice calls</a></li><li><a href="dpmr.html">dPMR</a></li><li><a href="dstar.html">D-STAR</a></li><li><a href="gotchas.html">Gotchas: DMR modem and radio bring-up</a></li><li><a href="ham-trunking.html">Recommended ham trunked systems</a></li><li><a href="hardware-anytone.html">Anytone AT-D868UV / AT-D878UV / AT-D578UV hardware</a></li><li><a href="hardware-db25d.html">Radioddity DB25-D PRO hardware</a></li><li><a href="hardware-dm1701.html">Baofeng DM-1701 hardware (and its STM32 siblings)</a></li><li><a href="hardware-dm1801pro.html">Baofeng DM-1801 Pro hardware</a></li><li><a href="hardware-dm32.html">Baofeng DM-32UV hardware</a></li><li><a href="hardware-gd88.html">Radioddity GD-88 (Kydera DR-880UV) hardware</a></li><li><a href="hardware-md380.html">TYT MD-380 hardware (MD-390, Retevis RT3, and the &quot;G&quot; GPS models)</a></li><li><a href="hardware-md9600.html">TYT MD-9600 / Retevis RT90 hardware (mobile)</a></li><li><a href="hardware-mduv380.html">TYT MD-UV380 hardware (MD-UV390, Retevis RT3S, MD-UV390 Plus 10 W)</a></li><li><a href="hardware-rt10.html">Retevis RT10 hardware</a></li><li><a href="hardware-uv5r-chirp-image.html">CHIRP image of the Baofeng UV-5R</a></li><li><a href="hrc6000-registers.html">HR_C6000 register reference</a></li><li><a href="iddb-compact.html">Compact DMR ID database (format C)</a></li><li><a href="m17.html">M17</a></li><li><a href="mbe-2400.html">The 2400 bit/s MBE codec</a></li><li><a href="mbe.html">The MBE voice core</a></li><li><a href="md380-migration.html">MD-380 migration from stock firmware</a></li><li><a href="mdns.html">mDNS and DNS-SD on the USB network link</a></li><li><a href="mmdvm-protocol.html">The MMDVM modem protocol, as a DMR-only radio must speak it</a></li><li><a href="modem-hrc6000.html">HR_C6000 as a DMR modem</a></li><li><a href="modem-hrc7000.html">HR_C7000 as a DMR modem</a></li><li><a href="nand-sectors.html">NOR-like sectors over NAND</a></li><li><a href="nxdn-codeplug.html">NXDN in the codeplug</a></li><li><a href="nxdn.html">NXDN</a></li><li><a href="ook.html">OOK remote controls</a></li><li><a href="open-firmware-cps.html">Open-firmware CPS interoperability</a></li><li><a href="p25-aes.html">P25 AES-256 voice</a></li><li><a href="p25-codeplug.html">P25 in the codeplug</a></li><li><a href="p25-phase2.html">P25 Phase 2 receive</a></li><li><a href="p25-trunking.html">P25 trunking</a></li><li><a href="p25.html">P25</a></li><li><a href="pa-keyup.html">DMR PA key-up</a></li><li><a href="panorama.html">RF panorama</a></li><li><a href="pocsag.html">POCSAG</a></li><li><a href="position.html">Position</a></li><li><a href="ppp.html">PPP on the serial host link</a></li><li><a href="qdmr-yaml.html">qdmr YAML codeplug</a></li><li><a href="radio-features.html">Everyday radio features</a></li><li><a href="radios.html">Radios: hardware survey and port plan</a></li><li><a href="rx-level.html">Receive voice leveling</a></li><li><a href="rx2-link.html">The second receiver&#x27;s link</a></li><li><a href="satellite.html">Satellite Tracking</a></li><li><a href="settings-store.html">Settings store and safe flash writes</a></li><li><a href="sfr.html">Single frequency repeater (SFR)</a></li><li><a href="snmp.html">SNMP agent</a></li><li><a href="split-duplex.html">Split duplex repeater (two radios as one duplex MMDVM modem)</a></li><li><a href="sstv.html">SSTV receive</a></li><li><a href="stub-entry.html">Stub entry</a></li><li><a href="stub-stm32f4.html">STM32F4 flash stub</a></li><li><a href="support-info.html">Support info</a></li><li><a href="tcp-services.html">TCP services on the USB network link</a></li><li><a href="tetra.html" aria-current="page">TETRA receive</a></li><li><a href="tftp.html">TFTP codeplug access on the USB network link</a></li><li><a href="ui.html">The user interface</a></li><li><a href="usb-audio.html">Analog and DMR voice over USB: feasibility and design</a></li><li><a href="usb-network.html">USB network personality and the IP gateway</a></li><li><a href="watchdog.html">Hardware watchdog</a></li><li><a href="ysf-codeplug.html">YSF in the codeplug</a></li><li><a href="ysf.html">YSF (Yaesu System Fusion) / C4FM</a></li><li><a href="zone-share.html">Zone sharing over DMR data</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		<p class="notice">本页尚未翻译，目前显示英文。</p>
+		<div lang="en"><!-- SPDX-License-Identifier: MIT -->
+<h1 id="tetra-receive">TETRA receive</h1>
+<p>Status: runs on the boards with the <abbr class="gl" tabindex="0" title="The HRC7000 family: the baseband chip of the C-SKY class radios. The radios that use it are in the radio survey." data-more="../dev/glossary.html#t-hr-c7000">HR_C7000</abbr> wide tap (<a href="../feature-matrix.html">the matrix</a>; <a href="#on-the-wide-tap">On the wide tap</a>), behind <code>CONFIG_TETRA</code>, on by default there only. No other board
+feeds it samples (the screens say &quot;Not on this radio&quot;). <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">Receive</abbr> only. Voice needs <abbr class="gl" tabindex="0" title="European Telecommunications Standards Institute, which publishes the DMR standard." data-more="../dev/glossary.html#t-etsi">ETSI</abbr>'s tables, which are not in this repository nor in any image it publishes (<a href="#voice">Voice</a>).</p>
+<p>Encrypted calls are shown, never followed or played, unless the network's key is put in (<a href="#air-interface-encryption">Air interface
+encryption</a>). Private (individual) calls are off until turned on. Message contents and
+positions are not read.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Does</th>
+<th>State (Arm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>core/tetra/tetra_fm.c</code></td>
+<td>Symbols from an FM discriminator</td>
+<td>212 B</td>
+</tr>
+<tr>
+<td><code>core/tetra/tetra_iq.c</code></td>
+<td>Symbols from one mixer branch, where the discriminator can't give them (<a href="#one-branch-of-the-signal">One branch</a>)</td>
+<td>about 2.4 <abbr class="gl" tabindex="0" title="Kilobytes (1024 bytes)." data-more="../dev/glossary.html#t-kb">KB</abbr>, 1.8 KB of it tables</td>
+</tr>
+<tr>
+<td><code>core/tetra/tetra_dl.c</code></td>
+<td>Trunked downlink: bursts, cell, time, clear signaling</td>
+<td>1104 B</td>
+</tr>
+<tr>
+<td><code>core/tetra/tetra_burst.c</code></td>
+<td><abbr class="gl" tabindex="0" title="DMR radio to radio on one frequency, with no repeater. The standard calls it DMO." data-more="../dev/glossary.html#t-direct-mode">Direct mode</abbr>: single bursts from the discriminator</td>
+<td>1148 B</td>
+</tr>
+<tr>
+<td><code>core/tetra/tetra_dmo.c</code></td>
+<td>Direct mode: channel, calls, clear signaling</td>
+<td>1208 B</td>
+</tr>
+<tr>
+<td><code>core/tetra/tetra_code.c</code></td>
+<td>Channel decoding both modes use</td>
+<td></td>
+</tr>
+<tr>
+<td><code>core/tetra/tetra_tea.c</code></td>
+<td>TEA1, TEA2, TEA3 key streams, the mixing of a key the user has (TB5, TB6), the encrypted addresses (TA61)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>core/tetra/tetra_follow.c</code></td>
+<td>Group filter, <abbr class="gl" tabindex="0" title="A DMR call to one radio." data-more="../user/22-glossary.html#t-private-call">private calls</abbr>, call following, roaming</td>
+<td>632 B</td>
+</tr>
+<tr>
+<td><code>core/tetra/tetra_speech.c</code></td>
+<td>Speech channel: a traffic <abbr class="gl" tabindex="0" title="One of the two time slots of a DMR channel, TS1 and TS2." data-more="../user/22-glossary.html#t-timeslot">timeslot</abbr> to two speech frames</td>
+<td>(the parser's 368 B of survivors)</td>
+</tr>
+<tr>
+<td><code>core/tetra/tetra_acelp.c</code></td>
+<td>Speech decoder, 137 bits to 240 samples</td>
+<td>528 B</td>
+</tr>
+<tr>
+<td><code>core/tetra/tetra_tables.c</code></td>
+<td>The image's room for ETSI's codebooks</td>
+<td>8976 B of flash</td>
+</tr>
+<tr>
+<td><code>core/tetra/tetra_rx.c</code></td>
+<td>All of these as one receiver, what the screens show, the groups heard</td>
+<td>4.2 KB with them, one mode at a time</td>
+</tr>
+<tr>
+<td><code>core/radio/radio_tetra.c</code></td>
+<td>On the radio: the session, its task, the speaker, what is kept across power off</td>
+<td>In M17's, D-STAR's and YSF's shared block</td>
+</tr>
+<tr>
+<td><code>core/ui/ui_tetra.c</code></td>
+<td>Tools &gt; TETRA (<code>CONFIG_TETRA</code>)</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Together about 20 KB of flash, 9 KB for the codebooks and 4 KB for the screens (C-SKY).</p>
+<h2 id="air-interface-encryption">Air interface encryption</h2>
+<p>A network's, with a key the user has: the cell's static cipher key (class 2) or common cipher key (class 3), and which
+of TEA1, TEA2 and TEA3 the network uses (EN 300 392-7). Nothing here finds a key. <abbr class="gl" tabindex="0" title="DMR radio to radio on one frequency, with no repeater. The standard calls it DMO." data-more="../dev/glossary.html#t-direct-mode">Direct mode</abbr>'s (EN 300 396-6) is
+not there yet.</p>
+<p>The key is put in on the radio (below) or with the <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">Codeplug</abbr> Editor: a system of type 14, TETRA (<a href="channel-modes.html">channel-modes.md</a> 4),
+whose identity is the network's MCC and MNC (4 octets: two 16-bit little endian numbers, 10 and 14 bits used), with
+a traffic key (5.4) for the cipher the network uses: algorithm 1 TEA1, 2 TEA2, 3 TEA3, key ID 0, 10 key octets. No
+channel names it: when the receiver reads a cell's MCC and MNC the housekeeping task looks for such a system and gives
+its key to the receiver (<code>tetra_rx_key</code>); none, none is used. Tools &gt; TETRA's info page shows it in its Encryption
+row: &quot;Key TEA2&quot;, &quot;Wrong key&quot; while what it decrypts makes no sense, else whether the cell offers encryption. Keys are
+secrets as every traffic key is (channel-modes.md 8).</p>
+<p>On the radio, OK &gt; Encryption key (<code>tetra-key</code>) takes 20 hexadecimal digits for the network received when the first was
+typed. <code>tetra_netkey_store</code> writes the same records in one write of the settings area: the network's system when there
+is one, else a new one in a free number of the 8 a radio runs (&quot;TETRA 214/300&quot;, listen only, not shared), and one
+traffic key, in place of all the system had. Deleting removes the keys and leaves the system. Then the key is looked up
+again, so the receiver has it without leaving the network. The screen never shows a stored key.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Key stream</td>
+<td>A new one for each <abbr class="gl" tabindex="0" title="One of the two time slots of a DMR channel, TS1 and TS2." data-more="../user/22-glossary.html#t-timeslot">timeslot</abbr>: the key changed by TB5 for the carrier, location area and <abbr class="gl" tabindex="0" title="A number from 0 to 15 a DMR channel uses. Radios only hear calls with their color code." data-more="../user/22-glossary.html#t-color-code">color code</abbr>; the timeslot, frame, multiframe and hyperframe as the initial value. Only as many bits as are used</td>
+</tr>
+<tr>
+<td>Hyperframe</td>
+<td>From SYSINFO, counted on at each multiframe 60. Until the first SYSINFO with it, nothing is decrypted</td>
+</tr>
+<tr>
+<td>Signaling</td>
+<td>MAC-RESOURCE from after its channel allocation flag, MAC-FRAG whole, MAC-END from after its flag, but the fill bits; the key stream starts again with each TM-SDU, at bit 216 in a second half slot (6.4.2.2)</td>
+</tr>
+<tr>
+<td>Addresses</td>
+<td>An encrypted <abbr class="gl" tabindex="0" title="Protocol data unit: one packet or message of a protocol, as the standard defines its fields." data-more="../dev/glossary.html#t-pdu">PDU</abbr>'s SSI is its ESI: TA61 with the same key gives it back, for the group filter and the screen</td>
+</tr>
+<tr>
+<td>Speech</td>
+<td>Encrypted before the channel coding: the two frames take KSS 0 to 273, B1 of the first first; the second alone takes 216 to 352 when the first half slot is stolen. A call's traffic is encrypted when the PDU that gave its usage marker was</td>
+</tr>
+<tr>
+<td>A key put in</td>
+<td>Judged first: until enough TM-SDUs in a row make sense (5 CMCE ones, or 20 of any) nothing it decrypts is acted on, neither calls, channel allocations nor speech. The verdict, good or bad, stays through carrier and cell changes. Clear calls never depend on the key</td>
+</tr>
+<tr>
+<td>The wrong key</td>
+<td>Seen in what it decrypts: an MLE protocol discriminator or a CMCE PDU there isn't. After about 20 such PDUs the key is taken as not the cell's (the view's <code>key_bad</code>), and the receiver goes on as without one until what it decrypts makes sense again for a while</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>53 % of a 168 MHz CK803S, measured, <code>-O2</code>. Work every state shares is done once a sample, and the symbol instant is steered every 4th symbol once locked. The carrier's and the pulse's tables are in the borrowed <abbr class="gl" tabindex="0" title="Random access memory: working memory that loses its content at power off." data-more="../dev/glossary.html#t-ram">RAM</abbr>: from flash they push the code out of its cache (90 %), as <code>-O3</code> does (230 %)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Checked on a computer (tetraTest, tetraVoiceTest, tetraTeaTest): the ciphers and TA61 as TETRA_crypto's on 20 000
+keys and its vectors; a made-up encrypted cell with each of the three ciphers, its signaling, fragments, addresses
+and key streams, and with no key, the wrong cipher and a key a bit off. No encrypted network has been received yet:
+the order of the speech bits under the key stream is the standard's as read here, not yet checked against one.</p>
+<h2 id="what-a-radio-has-to-give">What a radio has to give</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Needed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IF filter</td>
+<td>25 kHz. 12.5 kHz doesn't work</td>
+</tr>
+<tr>
+<td>Samples</td>
+<td>The discriminator at 24 to 48 kHz, 32 kHz tested. 8 kHz can't carry 18000 symbols/s</td>
+</tr>
+<tr>
+<td>Band</td>
+<td>Flat to about 9 kHz, or to about 6 kHz with the board's inverse as <code>eq</code> (16 taps, noise 45 dB down)</td>
+</tr>
+<tr>
+<td>Low end</td>
+<td>A high-pass at 20 Hz costs little, 50 Hz some blocks, 100 Hz most</td>
+</tr>
+<tr>
+<td>Scale</td>
+<td>Counts per kHz known to within 10 %</td>
+</tr>
+<tr>
+<td>Carrier offset</td>
+<td>Up to 2 kHz. A lock that starts on noise can settle 4.5 kHz (a quarter turn a symbol) off, with the eye as open and every symbol wrong: an offset tracked past 2.5 kHz is brought back by that much</td>
+</tr>
+</tbody>
+</table></div>
+<p><abbr class="gl" tabindex="0" title="DMR radio to radio on one frequency, with no repeater. The standard calls it DMO." data-more="../dev/glossary.html#t-direct-mode">Direct mode</abbr> takes 24 to 36 kHz (its ring of samples holds no more).</p>
+<p>Measured on a recorded cell turned into discriminator samples on a computer. The scale has to be known because the
+phase is kept modulo one turn: where the envelope passes next to zero, a discriminator counts a whole turn too many
+(7 % of the symbols in the recording), and only a known scale makes that vanish.</p>
+<h2 id="one-branch-of-the-signal">One branch of the signal</h2>
+<p>An <abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="../user/22-glossary.html#t-rf">RF</abbr> chip's discriminator can fold the largest phase steps, and then no equalizer brings the symbols back. If the chip
+gives the zero-IF signal before the discriminator on the same output, one mixer branch (I or Q) of it is enough
+(<code>hal_baseband_t.rx_wide_raw</code>).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tuning</td>
+<td><code>off_hz</code> below the carrier, at 32 kHz about 3400 Hz. The branch alone can't tell above the carrier from below, so what is within 12 kHz less that offset of it folds onto itself: 2250 Hz is worse, 1125 Hz doesn't work</td>
+</tr>
+<tr>
+<td>The path</td>
+<td><code>pulse</code>: one symbol as the chip gives it, fitted on a real carrier, complex (its filter isn't the same on both sides)</td>
+</tr>
+<tr>
+<td>Detector</td>
+<td>Viterbi with 8 states, the last symbol's phase and half of the one before; the pulse's next symbol from each state's path, its two oldest from the best path. The best path steers the carrier's phase and offset and the symbol instant, on the samples of two symbols ago</td>
+</tr>
+<tr>
+<td>Search</td>
+<td>8 instants and 8 phases, first at the offset known, then at 7 offsets 150 Hz apart; a likely one is tried twice as long before it is taken. A lock lost within 400 symbols was a wrong guess near the offset known: the 7 offsets are tried next, and if none fits, the ones around 0. A start on another carrier forgets the offset</td>
+</tr>
+<tr>
+<td><code>TETRA_SURE</code></td>
+<td>Along the best path, two symbols late: how far apart it and the next best path into the same state were, for the steps they differ in</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td><code>make</code> builds it <code>-O3</code>. Work every state shares is done once a sample, and the symbol instant is steered every 4th symbol once locked</td>
+</tr>
+</tbody>
+</table></div>
+<p>Symbols wrong, on a computer with a measured pulse, the signal's noise in 16 kHz:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Signal to noise</th>
+<th>26 dB</th>
+<th>20 dB</th>
+<th>16 dB</th>
+<th>13 dB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wrong</td>
+<td>0.3 %</td>
+<td>1.3 %</td>
+<td>4 %</td>
+<td>10 %</td>
+</tr>
+</tbody>
+</table></div>
+<p>Nearly all of them come out as unsure ones. <abbr class="gl" tabindex="0" title="DMR radio to radio on one frequency, with no repeater. The standard calls it DMO." data-more="../dev/glossary.html#t-direct-mode">Direct mode</abbr> is not there yet with it: the mode row says &quot;Not on this radio&quot;.</p>
+<h2 id="on-the-wide-tap">On the wide tap</h2>
+<p>The samples are the <abbr class="gl" tabindex="0" title="The HRC7000 family: the baseband chip of the C-SKY class radios. The radios that use it are in the radio survey." data-more="../dev/glossary.html#t-hr-c7000">HR_C7000</abbr>'s wide tap (<a href="modem-hrc7000.html">modem-hrc7000.md</a> 10.5). Its path turns the discriminator
+upside down and loses 9 dB at 9 to 10 kHz; the board's <code>wide_eq</code> (16 taps, fitted on recordings of two
+carriers of a real network) undoes both and leaves 1200 counts/kHz.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>radio_tetra</code> borrows the memory block of M17, D-STAR and YSF, its task's working stack included (<code>on_stack.h</code>)</td>
+<td>The <abbr class="gl" tabindex="0" title="Real-time operating system: the scheduler that runs the firmware&#x27;s tasks." data-more="../dev/glossary.html#t-rtos">RTOS</abbr> heap has about 13 <abbr class="gl" tabindex="0" title="Kilobytes (1024 bytes)." data-more="../dev/glossary.html#t-kb">KB</abbr> left. None of those modes runs meanwhile</td>
+</tr>
+<tr>
+<td>The radio core holds the channel and refuses PTT</td>
+<td><abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">Receive</abbr> only, and the modem's clocks are changed</td>
+</tr>
+<tr>
+<td>Task priority 4, above the input task</td>
+<td>The keypad shares the display's bus: a key scan waiting for it lends the UI its priority for a whole redraw. Below it, the receiver stopped for 80 ms, longer than its queue of 64</td>
+</tr>
+<tr>
+<td>No 64-bit products in <code>tetra_fm.c</code>'s filter and interpolator</td>
+<td>The demodulator took 41 % of the processor with them, 17 % without</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Measured on one radio</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A real network at about -60 dBm, 90 s</td>
+<td>3069 blocks with a right <abbr class="gl" tabindex="0" title="Cyclic redundancy check: a checksum that detects damaged data." data-more="../dev/glossary.html#t-crc">CRC</abbr>, 1 wrong; no samples lost; moves to the main carrier by itself</td>
+</tr>
+<tr>
+<td>A recorded cell with noise added, through a model of the tap (on a computer), 12 and 10 dB</td>
+<td>98 and 84 % of the blocks with soft decisions (73 and 32 % before them), 95 and 92 % of the speech</td>
+</tr>
+<tr>
+<td>Direct mode at 433.5 MHz from a signal generator (an SDR), one call with two overs</td>
+<td>404 speech frames, as many as on a computer. Through a repeater, a gateway and both: 400, 404, 400</td>
+</tr>
+<tr>
+<td>Processor</td>
+<td>A third with no call, about half with one</td>
+</tr>
+<tr>
+<td>After leaving</td>
+<td>FM receives, and the audio clock divider is back</td>
+</tr>
+</tbody>
+</table></div>
+<p>Not checked: how the voice sounds, the carrier offset it takes, other units, <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr>, M17 and beeps after a session.</p>
+<h2 id="direct-mode-dmo">Direct mode (DMO)</h2>
+<p>Radios that talk to each other without a network, on one channel (EN 300 396-2 and -3). Tools &gt; TETRA has the choice,
+<code>tetra_rx_start_direct</code> starts it. The group filter, the <abbr class="gl" tabindex="0" title="A DMR call to one radio." data-more="../user/22-glossary.html#t-private-call">private calls</abbr> and the voice are the network's.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Finding it</td>
+<td>Each transmitter keys up for a <abbr class="gl" tabindex="0" title="One of the two time slots of a DMR channel, TS1 and TS2." data-more="../user/22-glossary.html#t-timeslot">timeslot</abbr> at a time with its own offset, so there is no loop to keep locked. A synchronization burst has 32 symbols at one steady frequency: that gives the timeslots and the offset. Then every timeslot is tried until 4 s of nothing</td>
+</tr>
+<tr>
+<td>Late entry</td>
+<td>From the synchronization bursts in frames 6, 12 and 18: up to 0.4 s late</td>
+</tr>
+<tr>
+<td>Repeater, gateway</td>
+<td>Shown with its address. The call is read on its master link only, so the speech isn't heard twice</td>
+</tr>
+<tr>
+<td>Encrypted</td>
+<td>Shown, not played. With the signaling encrypted whole there is no group: &quot;Hidden call&quot;</td>
+</tr>
+<tr>
+<td>A network's channel</td>
+<td>Said on the screen: nothing to hear there in this mode</td>
+</tr>
+<tr>
+<td>Not read</td>
+<td>Messages, fragments</td>
+</tr>
+</tbody>
+</table></div>
+<p>Against an independent generator (libtetra), five set-ups (direct, repeater types 1A and 1B, gateway, gateway and
+repeater), about 200 traffic timeslots each, on a computer:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Signal to noise in 25 kHz</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>25 and 15 dB</td>
+<td>As portapack-tetra, which works on I/Q</td>
+</tr>
+<tr>
+<td>10 dB</td>
+<td>Direct: 94 % of the timeslots (I/Q 98 %). The others 97 % or more. Soft decisions, and more errors taken in the training sequence where a burst is due</td>
+</tr>
+<tr>
+<td>8 dB</td>
+<td>Much worse than I/Q: a discriminator costs 2 to 3 dB</td>
+</tr>
+<tr>
+<td>Noise alone for 2 minutes, a network's recordings</td>
+<td>No call</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="following">Following</h2>
+<ul>
+<li>
+<p><strong>Groups</strong>: up to 32, none means all. A call being heard isn't cut by another one: with several on the carrier's
+<abbr class="gl" tabindex="0" title="One of the two time slots of a DMR channel, TS1 and TS2." data-more="../user/22-glossary.html#t-timeslot">timeslots</abbr>, the others wait until it has been gone for 1.2 s. The screen stays with one call the same way.</p>
+</li>
+<li>
+<p><strong><abbr class="gl" tabindex="0" title="A DMR call to one radio." data-more="../user/22-glossary.html#t-private-call">Private calls</abbr></strong>: off at first. On, with no groups set, every clear one. With groups, only when one of its two radios
+has talked in one of them since they were set: the call itself names no group. The last 32 such radios are kept, in
+memory only. One announced before it has a channel (it rings first) is known as private from the announcement.</p>
+</li>
+<li>
+<p><strong>Calls on another carrier</strong>: the receiver goes to the carrier of a wanted call and comes back 3 s after its usage
+marker last shows. A call just left isn't followed again for 8 s.</p>
+</li>
+<li>
+<p><strong>Main carrier</strong>: started on another carrier of the cell, it moves to the main one, where calls are announced.</p>
+</li>
+<li>
+<p><strong>Neighbors</strong>: those of each D-NWRK-BROADCAST (a cell names up to 7 at a time, some names more over several) are
+kept, the last broadcast's first, up to 12 (<code>tetra_dl_neighbors</code>); another cell starts the list again.</p>
+</li>
+<li>
+<p><strong>Roaming</strong>: it measures the neighbors when many blocks fail (at most every 20 s, 10 s when a third fail), and
+every 3 minutes otherwise. During a call, its pauses between turns too (10 s after the last), only when the cell is
+being lost: not a block good for 2 s in a row (a few good ones, 13 % for 3 s indoors, come and go within a call).
+While none is good it measures every 3 s, in a call too, with the fast reselection's margin. It moves if the best
+one beats this cell by the network's own hysteresis, or 6 dB when the network sends none.</p>
+</li>
+<li>
+<p><strong>In a call</strong> (on its carrier or the main one), the neighbors are measured too when:</p>
+<ul>
+<li>the user asks: the knob on the TETRA screen while a call plays (<code>tetra_follow_reselect</code>, <abbr class="gl" tabindex="0" title="RadioFoundry&#x27;s USB serial protocol for reading state and driving the radio from a computer." data-more="../dev/debug-link.html">debug link</abbr>
+<code>tetra.asked</code>);</li>
+<li>the call's speech is bad: a third of its frames lost or in error for about 3 s (<code>tetra_follow_speech</code>, from
+<code>tetra_rx</code>; stolen halves aren't counted). At most every 10 s, doubled by each measurement that found nothing
+better (<code>tetra.speech_asked</code>, <code>tetra.speech_weak</code>).</li>
+</ul>
+<p>The margin is the network's fast reselection one (the weak cell's). With none better it goes back to the call's
+carrier; a neighbor costs about 100 ms of the call. A long call in a car never leaves the 10 s pause the measurement
+between turns waits for.</p>
+</li>
+<li>
+<p><strong>On another carrier of the cell</strong> (a search can end on one: it sends the cell's SYSINFO but no call is announced
+there): to the main carrier, out of a call; one that didn't answer is tried again every minute.</p>
+</li>
+<li>
+<p><strong>Measurements that find nothing better</strong> double the wait, up to 3 minutes; the cell 10 dB weaker than at the
+last one (its level averaged over about 8 s: indoors it swings 15 dB second by second) starts it again. Indoors a
+weak cell was measured every 10 s, deaf a moment each time.</p>
+</li>
+<li>
+<p><strong>Shown on the screen</strong> (<code>tetra_follow_watch</code>, each time the cells are drawn with the backlight on): the neighbors are
+measured every 10 s, or 2.5 s for each of them when that is more (4 % of the time), only for their levels
+(<code>tetra.looks</code>). Not with a call heard in the last 10 s, nor with a block failing in a third or more. Two in a row
+that find the same neighbor better by the margin move there, without waiting for the 3 minutes.</p>
+</li>
+<li>
+<p><strong>What a neighbor sends while it is measured is dropped</strong>, and the first 40 ms after a retune: its SYSINFO, taken for
+this cell's, named another main carrier and the receiver went to it, 20 dB weaker (seen on the air).</p>
+</li>
+<li>
+<p><strong>Cell lost</strong>, no burst or no good block for 6 s: the neighbors in turn, the strongest at the last measurement
+first, then the last cell, then <code>TETRA_LOST</code>: the owner searches the band.</p>
+</li>
+<li>
+<p><strong>Roaming off</strong> (<code>tetra_follow_roam</code>, the <strong>Change cell</strong> row of the options, kept in flag bit 6 of the TETRA
+settings; a blob from before it has 0 there and roams), for networks whose cells carry different calls:</p>
+<ul>
+<li>the receiver never moves to a neighbor: not on a weak cell, not for bad speech, not with the knob;</li>
+<li>the neighbors are measured only while the screen shows them, on a poor cell too;</li>
+<li>a cell with bursts and no good block is kept. After 6 s without a burst it is <code>TETRA_LOST</code>, no neighbor is tried,
+and the owner tunes the same carrier again every 5 s: it searches by itself no more than for a channel;</li>
+<li>a call is still followed to its carrier and back, and the cell's main carrier is still taken from another of its own.</li>
+</ul>
+</li>
+</ul>
+<h2 id="searching">Searching</h2>
+<p><code>core/tetra/tetra_scan.c</code> runs over the receiver: its owner calls <code>tetra_scan_tick</code> in place of <code>tetra_rx_tick</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Search</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A network</td>
+<td>The six cells used last that lie in the band (a cell of a band used before is not tried), then the band: every channel's level, then the ones 8 dB over the floor, the strongest first. It stays on the first that says who it is; from there the follower roams as the cell says (above). Automatic (the default): when TETRA opens, and again when the cell is lost</td>
+</tr>
+<tr>
+<td>The list</td>
+<td>The same, the whole band, keeping each cell found: network, carrier, level</td>
+</tr>
+<tr>
+<td>Direct mode</td>
+<td>Memories or the band, round and round. It holds on a <abbr class="gl" tabindex="0" title="DMR radio to radio on one frequency, with no repeater. The standard calls it DMO." data-more="../dev/glossary.html#t-direct-mode">direct mode</abbr> burst until 4 s after the last; networks' carriers are left out. Up and Down go on</td>
+</tr>
+</tbody>
+</table></div>
+<p>The bands are <abbr class="gl" tabindex="0" title="European Telecommunications Standards Institute, which publishes the DMR standard." data-more="../dev/glossary.html#t-etsi">ETSI</abbr>'s pairs, where the radio tunes them, every 25 kHz. Before a strong channel is tried, it is measured
+6.25 and 12.5 kHz either side (a cell's carrier offset) and tried on the strongest of the five. The
+<abbr class="gl" tabindex="0" title="Base station: the repeater or modem side of a DMR link, as opposed to the radio (MS)." data-more="../dev/glossary.html#t-bs">base stations</abbr>' (downlinks): 390-395, 395-400, 390-400, 420-430, 460-470 and 915-921 MHz. The terminals' (uplinks:
+direct mode channels and the terminals' side of a call, never a cell): 380-385, 385-390, 380-390, 410-420, 450-460 and
+870-876 MHz. The choice goes through them by frequency. The stored choice keeps the numbers of the first six (as
+portapack-tetra's); 870-876 and 915-921 MHz need a radio that tunes them, or its <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr> past the rated bands. <strong>All</strong> (<code>TETRA_BAND_ALL</code>, after them; never the default) is every band the
+radio tunes except one inside another (390-395 and 395-400 inside 390-400), one after another
+(<code>tetra_scan_set_bands</code>): a network search and the list leave the uplinks out (unless only uplinks are left); a network search tries the cells used last whatever their band, then each band in turn
+until one answers, and the known cells again each time round; the list goes through every band; a direct mode scan goes
+round each band twice (the levels, then the strong channels) before the next. A frequency typed, recalled or taken from the <abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="../user/22-glossary.html#t-vfo">VFO</abbr> stops the search, and there is none by itself until a cell was kept there.</p>
+<h2 id="memories">Memories</h2>
+<p>16, in the <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">codeplug</abbr>'s keys 0x1E10-0x1E1F (<a href="codeplug-settings.html">codeplug-settings.md</a>), so they go with its backups.
+<code>tetra_mem_encode</code>, little endian: version 1, flags (bit 0 <abbr class="gl" tabindex="0" title="DMR radio to radio on one frequency, with no repeater. The standard calls it DMO." data-more="../dev/glossary.html#t-direct-mode">direct mode</abbr>, 1 marked groups only, 2 <abbr class="gl" tabindex="0" title="A DMR call to one radio." data-more="../user/22-glossary.html#t-private-call">private calls</abbr>), the
+frequency (32 bits), the name (12 bytes), the count, then up to 48 marked groups of 24 bits.</p>
+<h2 id="channels">Channels</h2>
+<p>Kinds 13 (<abbr class="gl" tabindex="0" title="DMR radio to radio on one frequency, with no repeater. The standard calls it DMO." data-more="../dev/glossary.html#t-direct-mode">direct mode</abbr>) and 14 (a network's carrier) of <a href="channel-modes.html">channel-modes.md</a> 4 are the radio core's mode
+<code>RADIO_MODE_TETRA</code>, run as the other modes on the air interface: tuning the channel opens the receiver on its frequency
+and leaving it closes it (<code>radio_tetra_channel</code>, <code>radio_tetra_end</code>). The record's <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">RX</abbr> frequency is all it holds. It is
+receive only, never a scan stop nor a <abbr class="gl" tabindex="0" title="Listening on two channels, A and B, and talking on the selected one. With one receiver the radio alternates between them." data-more="../user/22-glossary.html#t-dual-watch">dual watch</abbr> channel. A network channel doesn't search; it follows a call to its
+carrier and moves to a neighbor cell as the tool does. The filter, the marked groups and <abbr class="gl" tabindex="0" title="A DMR call to one radio." data-more="../user/22-glossary.html#t-private-call">private calls</abbr> are the tool's.
+Tools &gt; TETRA on such a channel shows the channel's receiver; when it closes the channel is tuned again as stored. The
+tool's own mode and frequencies are kept apart meanwhile and are what is saved.</p>
+<h2 id="bursts-not-seen">Bursts not seen</h2>
+<p>The downlink sends a burst every <abbr class="gl" tabindex="0" title="One of the two time slots of a DMR channel, TS1 and TS2." data-more="../user/22-glossary.html#t-timeslot">timeslot</abbr>. A training sequence lost in noise doesn't stop the count: up to 4 in a row,
+the burst is read where the cadence puts it, the CRCs saying whether it was one, and such a burst's bad block doesn't
+count against the reception. Measured on a recorded cell with noise added, through the model of the wide tap: at 8 dB,
+59 good speech frames instead of 43, as many blocks; at 10 dB and above the same.</p>
+<p>Past 4 the count goes on for a multiframe (72 timeslots, 1 s), the call's timeslots filled in as they come. A training
+sequence found again within 16 bits of it keeps the time; one further off gives it up until a sync burst. Before, the
+time went with the fifth burst lost: no timeslot was filled in after it and the call's were known again only at a sync
+burst, up to a second later, a hole in the speech that ran the queue to the speaker dry.</p>
+<h2 id="voice">Voice</h2>
+<p>The decoder is mbelib-neo's (GPL-2.0-or-later), made smaller. It needs two codebooks (8960 bytes: line spectral pairs
+and gains) that exist only as data in the archive <abbr class="gl" tabindex="0" title="European Telecommunications Standards Institute, which publishes the DMR standard." data-more="../dev/glossary.html#t-etsi">ETSI</abbr> attaches to EN 300 395-2. They are ETSI's and nobody has given
+leave to pass them on, so:</p>
+<ul>
+<li>The repository and the published images have an empty room for them (<code>tetra_tables_room</code>). Without them calls are
+shown, not heard, and the radio says why: a page each time Tools &gt; TETRA is opened (what is missing, how to add it),
+&quot;No sound: no tables&quot; under a call that would be heard, and the Voice row of the network page, which opens the page.</li>
+<li>You download the archive from ETSI, under ETSI's terms, and <code>tools/tetra_tables.py</code> copies the numbers into your image:</li>
+</ul>
+<pre><code class="language-sh">tools/tetra_tables.py en_30039502v010303p0.zip --image rfoundry.bin -o rfoundry_tetra.bin
+</code></pre>
+<p>The web flasher does the same in the browser (<code>site/static/js/flasher/tetratables.js</code>): when the image has the room, a
+step before the install one asks for ETSI's .zip, or to go on without the voice. Nothing is uploaded, and the browser keeps the tables, so an update fills its image
+without asking. While no board plays the
+voice the linker drops the room, so no image has it and nothing is asked. Tested with an image linked with the room
+kept (the same output as the Python tool), not in a browser with a radio.</p>
+<p>A filled image is for your own radio. Its hash on the About page is not the release's.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Checked against</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>mbelib-neo, which decodes ETSI's conformance stream bit for bit</td>
+<td>200,000 made-up frames, with and without losses: the same samples</td>
+</tr>
+<tr>
+<td>portapack-tetra's speech channel decoder</td>
+<td>200,000 made-up <abbr class="gl" tabindex="0" title="One of the two time slots of a DMR channel, TS1 and TS2." data-more="../user/22-glossary.html#t-timeslot">timeslots</abbr> and a recorded cell's: the same</td>
+</tr>
+</tbody>
+</table></div>
+<p>Frames with a wrong <abbr class="gl" tabindex="0" title="Cyclic redundancy check: a checksum that detects damaged data." data-more="../dev/glossary.html#t-crc">CRC</abbr> carry the last good one on and fade. Work is a guess from a faster processor: a fifth of an
+84 MHz one at worst. On the <abbr class="gl" tabindex="0" title="The HRC7000 family: the baseband chip of the C-SKY class radios. The radios that use it are in the radio survey." data-more="../dev/glossary.html#t-hr-c7000">HR_C7000</abbr>'s CK803S a frame takes about 3.3 ms, a tenth.</p>
+<p>The receiver's task runs above the user interface. When the idle task gets no turn for 1 s, the samples waiting are
+given up and the task rests 20 ms, until it does: the watchdog's hang check would restart the radio after 3 s
+(<a href="crash-log.html">crash-log.md</a> 1.1). The <abbr class="gl" tabindex="0" title="RadioFoundry&#x27;s USB serial protocol for reading state and driving the radio from a computer." data-more="../dev/debug-link.html">debug link</abbr> counts it as <code>tetra.rests</code>; it should stay 0.</p>
+<p>A timeslot of the call that brings no speech (its burst not seen, both halves signaling, an access assignment with
+errors) is filled in: two bad frames, that keep the sound's timing, three timeslots in a row at most
+(<code>tetra_dl.c</code>, <code>fill</code>). The assignment's code corrects three errors; past them, one of
+the last eight seen whole is taken when it is nearer to what came. An access assignment with errors on the call's own timeslot is taken as the call's; the speech's
+CRC decides. Without this the 60 ms are missing in the queue to the speaker, which runs dry later in the call. The queue
+starts two audio blocks after it has two timeslots, since frame 18 brings none. The debug link's <code>tetra</code> section counts
+frames made up (<code>voice_bad</code>), timeslots filled (<code>voice_fill</code>) and holes heard within a call (<code>voice_cut</code>), and
+<code>trail</code> has a character a timeslot (<code>tetra_rx.h</code>). Speech frames without their bits before a turn's first good one don't
+play; after it one is carried over at half the level, and the rest of a run are silent. A run that begins in speech, not
+stolen, fades out instead: two frames whole (the decoder's own fading), then half and a quarter of the level, then
+silence. At a good level a wide tap (an FM discriminator) loses a timeslot or two now and then; silenced, they were holes of 30 to 90 ms,
+heard as blinks.</p>
+<h2 id="screens">Screens</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Screen</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tools &gt; TETRA</td>
+<td>Network, carrier, share of blocks received right in the last second, the group talking and who, else why a call isn't heard (encrypted, private, not marked), the last group heard, the filter</td>
+</tr>
+<tr>
+<td>Digits</td>
+<td>A frequency to go to, in either mode</td>
+</tr>
+<tr>
+<td>VFO, quick menu, Mode</td>
+<td>After the last mode: TETRA, opened by Back (as any mode is accepted) on the <abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="../user/22-glossary.html#t-vfo">VFO</abbr>'s frequency. Back is the VFO, in FM</td>
+</tr>
+<tr>
+<td>OK: options</td>
+<td>Network or <abbr class="gl" tabindex="0" title="DMR radio to radio on one frequency, with no repeater. The standard calls it DMO." data-more="../dev/glossary.html#t-direct-mode">direct mode</abbr>, the search or scan, the memories, hear all or only the marked ones, <abbr class="gl" tabindex="0" title="A DMR call to one radio." data-more="../user/22-glossary.html#t-private-call">private calls</abbr>, then up to 48 groups: marked ones by number, the rest latest first. OK marks one, digits add one not heard yet. The groups heard are remembered, dim until heard again</td>
+</tr>
+<tr>
+<td>PTT</td>
+<td>&quot;TETRA: <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr> only&quot;</td>
+</tr>
+<tr>
+<td>Context key: info</td>
+<td><abbr class="gl" tabindex="0" title="A number from 0 to 15 a DMR channel uses. Radios only hear calls with their color code." data-more="../user/22-glossary.html#t-color-code">Color code</abbr>, area, carriers, level, offset, air interface encryption, neighbors. Direct mode: the repeater or gateway, the caller's network, carrier, level, offset</td>
+</tr>
+</tbody>
+</table></div>
+<p>An open TETRA screen is noted at power off only and opens again at start-up, which clears the note: a restart TETRA
+itself caused ends on the channel. The mode, a frequency for each, the filter, the private calls choice and the marked groups are kept across power off
+(<a href="settings-store.html">settings-store.md</a> 2.2). With no mark left, the filter goes off. <code>tetra_rx_view</code> fills everything from the receiver's task; a board's part is
+<code>rx_wide_start</code> (<code>hal/hal_baseband.h</code>) with its scale and inverse; without <code>CONFIG_TETRA</code> the screens' calls are <abbr class="gl" tabindex="0" title="A small program that runs on the radio in place of the firmware so the computer can read or write flash without the stock bootloader." data-more="../dev/glossary.html#t-stub">stubs</abbr>.</p>
+<h2 id="tests">Tests</h2>
+<p><code>make -C tests/host run-tetra</code>: <code>tetraTest</code> codes, modulates and <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receives</abbr> a made-up cell and feeds the parser blocks of
+noise with a right <abbr class="gl" tabindex="0" title="Cyclic redundancy check: a checksum that detects damaged data." data-more="../dev/glossary.html#t-crc">CRC</abbr>. <code>tetraFollowTest</code> drives the follower over made-up cells, <code>tetraScanTest</code> the searches and the memories' stored form, <code>tetraRxTest</code>
+the view and the list of groups, <code>tetraDmoTest</code> made-up <abbr class="gl" tabindex="0" title="DMR radio to radio on one frequency, with no repeater. The standard calls it DMO." data-more="../dev/glossary.html#t-direct-mode">direct mode</abbr> calls on the air and through the receiver,
+<code>tetraVoiceTest</code> the speech channel and the decoder with made-up codebooks. The screens are in the simulator's gallery (<code>tetra_*</code>).
+<code>make -C tests/host run-tetrach</code> (<code>radioCoreTetraTest</code>): the radio core on TETRA channels, over a <abbr class="gl" tabindex="0" title="A small program that runs on the radio in place of the firmware so the computer can read or write flash without the stock bootloader." data-more="../dev/glossary.html#t-stub">stub</abbr> of the receiver.</p>
+</div>
+		<nav class="prev-next"></nav>
+		<p class="muted small"><a href="https://github.com/pyopower/M17Forge/blob/main/docs/spec/tetra.md">查看本页源码</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="本页内容">
+		<p class="eyebrow">本页内容</p>
+		<ul><li class="l2"><a href="#air-interface-encryption">Air interface encryption</a></li><li class="l2"><a href="#what-a-radio-has-to-give">What a radio has to give</a></li><li class="l2"><a href="#one-branch-of-the-signal">One branch of the signal</a></li><li class="l2"><a href="#on-the-wide-tap">On the wide tap</a></li><li class="l2"><a href="#direct-mode-dmo">Direct mode (DMO)</a></li><li class="l2"><a href="#following">Following</a></li><li class="l2"><a href="#searching">Searching</a></li><li class="l2"><a href="#memories">Memories</a></li><li class="l2"><a href="#channels">Channels</a></li><li class="l2"><a href="#bursts-not-seen">Bursts not seen</a></li><li class="l2"><a href="#voice">Voice</a></li><li class="l2"><a href="#screens">Screens</a></li><li class="l2"><a href="#tests">Tests</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer">
+	<div class="wrap footer-help">
+		<a class="help-card" href="https://t.me/+LKcCbWGRnoU4ODg0" target="_blank" rel="noopener">
+			<span class="icon icon-telegram help-card-icon" aria-hidden="true"></span>
+			<span><strong>加入 M17Forge 社区</strong><span class="small muted">在 Telegram 上提问、获取电台使用帮助和最新消息。</span></span>
+		</a>
+		<a class="help-card" href="https://github.com/pyopower/M17Forge/issues/new/choose" target="_blank" rel="noopener">
+			<span class="icon icon-github help-card-icon" aria-hidden="true"></span>
+			<span><strong>发现了错误？希望支持您的电台？</strong><span class="small muted">在 GitHub 上提交问题。</span></span>
+		</a>
+		<div class="help-card share-card">
+			<div>
+				<strong>分享 M17Forge</strong>
+				<div class="share-links" data-url="https://pyopower.github.io/M17Forge/zh/">
+					<button type="button" class="share-native" hidden>分享…</button>
+					<a href="https://wa.me/?text=https://pyopower.github.io/M17Forge/zh/" target="_blank" rel="noopener">WhatsApp</a>
+					<a href="https://t.me/share/url?url=https://pyopower.github.io/M17Forge/zh/" target="_blank" rel="noopener">Telegram</a>
+					<a href="https://www.facebook.com/sharer/sharer.php?u=https://pyopower.github.io/M17Forge/zh/" target="_blank" rel="noopener">Facebook</a>
+					<a href="https://x.com/intent/post?url=https://pyopower.github.io/M17Forge/zh/" target="_blank" rel="noopener">X</a>
+					<button type="button" class="share-copy" data-done="已复制" hidden>复制链接</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+	<div class="wrap footer-row">
+		<p>RadioFoundry 采用 MIT 许可证 · <a href="https://github.com/pyopower/M17Forge">源代码</a> · <a href="https://t.me/+LKcCbWGRnoU4ODg0" target="_blank" rel="noopener">社区</a> · <a href="../../../zh/docs/index.html">文档</a></p>
+		<p class="build-stamp"><a href="https://github.com/pyopower/M17Forge/releases/tag/v26.12.25">固件 v26.12.25</a> · <a href="https://github.com/pyopower/M17Forge/releases">更新日志</a> · <a href="https://github.com/pyopower/M17Forge/commit/6ddebf090aa01daa562c4814b3b773f5fa893783">6ddebf09</a> · <time datetime="2026-12-26T12:33Z">2026-12-26 12:33 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../../static/js/site.js?v=c52b1618eb"></script>
+
+</body>
+</html>

@@ -1,0 +1,266 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="zh" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TETRA receive · M17Forge</title>
+<meta name="description" content="适用于数字电台的开源多模固件。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="M17Forge">
+<meta property="og:title" content="TETRA receive · M17Forge">
+<meta property="og:description" content="适用于数字电台的开源多模固件。">
+<meta property="og:url" content="https://pyopower.github.io/M17Forge/zh/docs/user/24-tetra.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://pyopower.github.io/M17Forge/static/img/social.png?v=c52b1618eb">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="运行 RadioFoundry 的各款电台，每台显示不同的屏幕。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py 6ddebf09">
+<link rel="alternate" hreflang="en" href="https://pyopower.github.io/M17Forge/docs/user/24-tetra.html">
+<link rel="alternate" hreflang="es" href="https://pyopower.github.io/M17Forge/es/docs/user/24-tetra.html">
+<link rel="alternate" hreflang="it" href="https://pyopower.github.io/M17Forge/it/docs/user/24-tetra.html">
+<link rel="alternate" hreflang="zh" href="https://pyopower.github.io/M17Forge/zh/docs/user/24-tetra.html">
+<link rel="alternate" hreflang="x-default" href="https://pyopower.github.io/M17Forge/docs/user/24-tetra.html">
+<link rel="icon" href="../../../static/img/icon.svg?v=c52b1618eb" type="image/svg+xml">
+<link rel="icon" href="../../../static/img/icon-32.png?v=c52b1618eb" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/apple-touch-icon.png?v=c52b1618eb">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=c52b1618eb">
+<link rel="stylesheet" href="../../../static/css/site.css?v=c52b1618eb">
+<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-doc" data-root="../../../" data-home="../../../zh/" data-gl-more="更多">
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../../zh/index.html">
+			<img src="../../../static/img/icon.svg?v=c52b1618eb" alt="" width="28" height="28">
+			<span>M<b style="color:#e60000">17</b>Forge <small class="muted">· based on RadioFoundry</small></span>
+		</a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">菜单</button>
+		<nav id="site-nav" class="site-nav" aria-label="主导航"><a href="../../../zh/radios/index.html">电台</a><a href="../../../zh/features/index.html">功能</a><a href="../../../zh/flash/index.html">安装</a><a href="../../../zh/codeplug/index.html">电台频率</a><a href="../../../zh/docs/index.html" aria-current="page">文档</a><a href="../../../zh/screenshots/index.html">屏幕截图</a><a href="../../../zh/tools/index.html">工具</a><a href="../../../zh/support/index.html">支持</a></nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="语言" title="语言">ZH</summary><nav aria-label="语言"><a href="../../../docs/user/24-tetra.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../../es/docs/user/24-tetra.html" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../../it/docs/user/24-tetra.html" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../../zh/docs/user/24-tetra.html" aria-current="true" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="切换浅色和深色" title="切换浅色和深色">◐</button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="用户手册">
+		<p class="eyebrow"><a href="../../../zh/docs/index.html">文档</a> / 用户手册</p>
+		<ul><li><a href="index.html">RadioFoundry 用户手册</a></li><li><a href="01-introduction.html">简介</a></li><li><a href="02-installing.html">安装</a></li><li><a href="03-first-boot.html">首次启动</a></li><li><a href="04-programming.html">为电台编程</a></li><li><a href="05-keys-and-navigation.html">按键与导航</a></li><li><a href="06-home-screen.html">主屏幕</a></li><li><a href="07-channels-zones-vfo.html">信道、区域与 VFO</a></li><li><a href="08-fm.html">FM</a></li><li><a href="09-dmr.html">DMR</a></li><li><a href="10-messages-and-signaling.html">消息、呼叫提示与电台检查</a></li><li><a href="11-emergency.html">紧急</a></li><li><a href="12-scan.html">扫描与双守候</a></li><li><a href="13-aprs.html">APRS</a></li><li><a href="14-hotspot.html">热点模式</a></li><li><a href="15-usb-network.html">USB 网络模式</a></li><li><a href="16-battery-and-power.html">电池与供电</a></li><li><a href="17-settings.html">设置</a></li><li><a href="18-moving-from-stock-md380.html">从原厂 MD-380 固件迁移</a></li><li><a href="18-ook-remote.html">OOK remote controls</a></li><li><a href="18-pager.html">Pager</a></li><li><a href="18-satellite.html">卫星跟踪</a></li><li><a href="19-moving-from-stock-dm32.html">从原厂 DM-32UV 固件迁移</a></li><li><a href="20-troubleshooting.html">故障排查</a></li><li><a href="21-faq.html">常见问题</a></li><li><a href="22-glossary.html">术语表</a></li><li><a href="23-radios.html">电台参考</a></li><li><a href="24-tetra.html" aria-current="page">TETRA receive</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		<p class="notice">本页尚未翻译，目前显示英文。</p>
+		<div lang="en"><!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (c) 2026 M17Forge contributors -->
+<h1 id="tetra-receive">TETRA receive</h1>
+<p>On radios with <code>CONFIG_TETRA</code> (<a href="23-radios.html">radios</a>) the radio listens to TETRA calls: networks (TMO) and radios that
+talk without one (direct mode, DMO). It only <abbr class="gl" tabindex="0" title="Receive." data-more="22-glossary.html#t-rx">receives</abbr>. Encrypted calls are shown and never played, unless you have the
+network's key (<a href="#encrypted-networks">below</a>).</p>
+<p>Listening to networks that aren't yours may be restricted where you live.</p>
+<h2 id="the-voice">The voice</h2>
+<p>The speech tables belong to ETSI and no image carries them. Before it installs, the web installer has a
+step for them: it links to ETSI's free archive and puts the tables into your image on your own computer (choose the .zip
+as it is, without unpacking it); it remembers them for the next update. You can go on without the voice. Without them the calls show but make no sound, and the radio says so. A filled image is for your own radio: don't pass it on.</p>
+<p>On the command line: <code>tools/tetra_tables.py ETSI.zip --image IMAGE.bin -o FILLED.bin</code>, then install the filled image.</p>
+<h2 id="open-it">Open it</h2>
+<ul>
+<li><strong>Tools &gt; TETRA</strong>, or</li>
+<li>in the <abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="22-glossary.html#t-vfo">VFO</abbr>, the quick settings' <strong>Mode</strong> after the last mode: it says <strong>TETRA</strong>, and Back accepts it. It starts on the
+last cell heard, or on the VFO's frequency where <strong>Search &gt; From the VFO</strong> says so. Back again is the VFO, in FM.</li>
+</ul>
+<p>The screen shows the network (country and network code), the carrier, how well it is received, the group talking and who,
+or why a call isn't heard. Digits type a frequency. The context key shows the cell. PTT does nothing there.</p>
+<p><strong>The cells.</strong> On a tall display the cell and its neighbors are below the call, each with its frequency, a
+bar and its level in dBm, and how long ago the neighbors were measured:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Sign</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>C</strong></td>
+<td>A control carrier. Every neighbor a network names is one</td>
+</tr>
+<tr>
+<td><strong>T</strong></td>
+<td>A traffic carrier: the one a call is heard on, when it isn't the control one</td>
+</tr>
+<tr>
+<td>Green</td>
+<td>What the radio listens to</td>
+</tr>
+<tr>
+<td>Orange</td>
+<td>A neighbor stronger than this cell</td>
+</tr>
+</tbody>
+</table></div>
+<p>The neighbors are measured about every 10 s while the screen is lit, the cell comes in well and nobody talks; each takes
+about 0.1 s of the reception. In a call, and 10 s after it, they stay at their last level (<strong>Neighbors held</strong>) and only
+the carrier heard moves. One clearly better twice in a row is moved to. Direct mode has no cells:
+the line at the top names the repeater or gateway of a call.</p>
+<p>Switched off with TETRA open, the radio starts in TETRA again, on the last cell. Back leads to the channel or VFO.</p>
+<p><strong>Back</strong>, and a long Back from any TETRA page, asks <strong>Leave TETRA?</strong> first: <strong>OK</strong> leaves, <strong>Back</strong> or 8 seconds stay. The
+receiver goes on meanwhile. On a TETRA channel it doesn't ask: the channel goes on receiving.</p>
+<p>The green <abbr class="gl" tabindex="0" title="Light-emitting diode: the radio&#x27;s status light." data-more="22-glossary.html#t-led">LED</abbr> lights while a call plays.</p>
+<p><strong>Cell during a call.</strong> The radio looks for a better cell by itself when a call sounds bad for a few seconds. To ask
+for it at once, turn the knob while the call plays: the screen says <strong>Looking for a better cell</strong>. The radio has one
+receiver, so a moment of the call (about 100 ms a neighbor cell) is lost while it measures. With no better cell it
+goes back to the call.</p>
+<p><strong>Staying on one cell.</strong> In some networks each cell carries different calls, and moving to a stronger one loses those
+you want. In the options, turn <strong>Change cell</strong> off: the radio stays on this cell whatever the neighbors' levels, which
+the screen goes on showing. Calls are still followed to their carrier and back. When the cell is lost the radio waits
+for it, without searching by itself; <strong>Search</strong> still does when you ask. A call that sounds bad isn't changed
+either. To go to another cell, type its frequency.</p>
+<h2 id="encrypted-networks">Encrypted networks</h2>
+<p>A network that encrypts its air interface (TEA1, TEA2 or TEA3) is heard with its key, if you have it: nothing here finds
+one. The key is 20 hexadecimal digits (10 bytes: the cell's SCK or CCK).</p>
+<p><strong>On the radio</strong>, while it <abbr class="gl" tabindex="0" title="Receive." data-more="22-glossary.html#t-rx">receives</abbr> the network: <strong>OK &gt; Encryption key</strong>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>0</strong>-<strong>9</strong></td>
+<td>Type a digit</td>
+</tr>
+<tr>
+<td><strong>Up</strong> / <strong>Down</strong> or the knob</td>
+<td>Change the last digit typed, through 0-9 and A-F: <strong>9</strong> and one up is A, <strong>0</strong> and one down is F</td>
+</tr>
+<tr>
+<td><strong>#</strong></td>
+<td>The cipher: TEA1, TEA2, TEA3</td>
+</tr>
+<tr>
+<td><strong>Back</strong></td>
+<td>Take the last digit away</td>
+</tr>
+<tr>
+<td><strong>OK</strong></td>
+<td>Save, with the 20 digits typed</td>
+</tr>
+</tbody>
+</table></div>
+<p>The key is saved for the network on the screen, in place of the one it had. The <strong>Encryption</strong> row says what the radio
+makes of it: <strong>Key TEA2</strong> (or 1, 3), and <strong>Wrong key</strong> once what it decrypts makes no sense, which takes some traffic.
+The radio never shows a saved key. <strong>Delete key</strong>, <strong>OK</strong> twice, removes it.</p>
+<p><strong>In the web <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">Codeplug</abbr> Editor</strong>: <strong>Systems</strong>, add a <strong>TETRA</strong> system with the network's <strong>MCC</strong> and <strong>MNC</strong>, then <strong>Add
+key</strong> with the cipher (1, 2 or 3) and the key, and write the codeplug to the radio. A key typed on the radio is there
+too, to change or delete.</p>
+<p>The radio picks the key by the network it receives, up to 8 systems of all kinds. Direct mode encryption isn't there
+yet. Not tried on an encrypted network on the air yet.</p>
+<h2 id="channels">Channels</h2>
+<p>A channel can be a TETRA one, in any zone beside FM and <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="22-glossary.html#t-dmr">DMR</abbr>: in the channel editor press <strong>OK</strong> on <strong>Mode</strong> until it
+says <strong>TETRA TMO</strong> (a network's carrier) or <strong>TETRA DMO</strong> (direct mode) and set the <abbr class="gl" tabindex="0" title="Receive." data-more="22-glossary.html#t-rx">RX</abbr> frequency, or pick the mode in
+the web <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">Codeplug</abbr> Editor. The channel's screen shows the carrier, the group talking and who. It hears the groups marked
+in <strong>Tools &gt; TETRA</strong>; opened on such a channel, the tool works on what the channel receives, and on closing it the
+channel is as stored.</p>
+<p>A network channel doesn't search for another network, but follows calls and cells as below. TETRA channels only receive;
+scan and <abbr class="gl" tabindex="0" title="Listening on two channels, A and B, and talking on the selected one. With one receiver the radio alternates between them." data-more="22-glossary.html#t-dual-watch">dual watch</abbr> leave them out. Not tried on the air yet.</p>
+<p>A codeplug from lyra XE1POC's firmware: its direct mode channels work here, its network channels don't (the number it
+uses for them is POCSAG here).</p>
+<h2 id="networks">Networks</h2>
+<p>The radio looks for a network by itself: the cells it used last, then the whole band (about 25 seconds for 5 MHz). Then
+it moves between cells as the network says. Under <strong>OK &gt; Search</strong>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Search now</td>
+<td>Looks again</td>
+</tr>
+<tr>
+<td>Automatic</td>
+<td>On: searches when TETRA opens and when the network is lost</td>
+</tr>
+<tr>
+<td>From the VFO</td>
+<td>Last cell: opening from the <abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="22-glossary.html#t-vfo">VFO</abbr> goes to the last cell heard (or the last direct mode channel). VFO freq.: to the VFO's frequency. A frequency can be typed either way</td>
+</tr>
+<tr>
+<td>Band</td>
+<td>The band to search, by frequency: the base stations' bands (where the networks are) and the terminals' (380-390, 410-420, 450-460 and 870-876 MHz: direct mode and the terminals' side of calls). 380-400 MHz is there without any setting, on a radio whose <abbr class="gl" tabindex="0" title="Receive." data-more="22-glossary.html#t-rx">receive</abbr> reaches it. 870-876 and 915-921 MHz need <strong>RX past bands</strong> on a radio whose receive reaches them (<a href="../feature-matrix.html">feature matrix</a>). <strong>All</strong>, after the bands: every band the radio receives, one after another, until a network answers (the network search skips the terminals' bands) (a few minutes round them all, so pick the band where you know it)</td>
+</tr>
+<tr>
+<td>List the networks</td>
+<td>Every network in the band (with All, in every band) with its level; OK on one goes to it</td>
+</tr>
+</tbody>
+</table></div>
+<p>A frequency you type or recall is kept: it doesn't search by itself until a cell was received there. The search steps
+25 kHz and also tries 6.25 and 12.5 kHz either side of a strong channel, so carriers off the grid are found too.</p>
+<h2 id="direct-mode">Direct mode</h2>
+<p>Not every radio has it: some <abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="22-glossary.html#t-rf">RF</abbr> chips can <abbr class="gl" tabindex="0" title="Receive." data-more="22-glossary.html#t-rx">receive</abbr> networks only, and there <strong>OK &gt; Mode</strong> says &quot;Not on this radio&quot;.</p>
+<p><strong>OK &gt; Mode</strong> changes between network and direct. <strong>Scan</strong> goes round the direct mode memories or the band and stays on a
+call until 4 seconds after it. Up or Down goes on.</p>
+<h2 id="memories">Memories</h2>
+<p><strong>OK &gt; Memories</strong>: 16, each with a name, the frequency, the mode and the marked groups. OK on an empty one saves what
+is on now; on a stored one, goes to it. <strong>#</strong> renames, replaces or deletes.</p>
+<p>The web <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">Codeplug</abbr> Editor has them too, on its <strong>TETRA</strong> tab: name, frequency, mode, and the groups (the pencil of a row).</p>
+<h2 id="groups-and-private-calls">Groups and private calls</h2>
+<p>The options list the groups heard, also from other days (dim until heard again). OK marks
+one, and it stays in the list when unmarked. <strong>Add group</strong>, or just digits, adds one by number, marked. The context key
+removes the one selected; it comes back when heard again.
+<strong>Hear</strong> chooses between all groups and the marked ones. <abbr class="gl" tabindex="0" title="A DMR call to one radio." data-more="22-glossary.html#t-private-call">Private calls</abbr> are off until turned on.</p>
+</div>
+		<nav class="prev-next"><a class="prev" href="23-radios.html">电台参考</a></nav>
+		<p class="muted small"><a href="https://github.com/pyopower/M17Forge/blob/main/docs/user/24-tetra.md">查看本页源码</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="本页内容">
+		<p class="eyebrow">本页内容</p>
+		<ul><li class="l2"><a href="#the-voice">The voice</a></li><li class="l2"><a href="#open-it">Open it</a></li><li class="l2"><a href="#encrypted-networks">Encrypted networks</a></li><li class="l2"><a href="#channels">Channels</a></li><li class="l2"><a href="#networks">Networks</a></li><li class="l2"><a href="#direct-mode">Direct mode</a></li><li class="l2"><a href="#memories">Memories</a></li><li class="l2"><a href="#groups-and-private-calls">Groups and private calls</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer">
+	<div class="wrap footer-help">
+		<a class="help-card" href="https://t.me/+LKcCbWGRnoU4ODg0" target="_blank" rel="noopener">
+			<span class="icon icon-telegram help-card-icon" aria-hidden="true"></span>
+			<span><strong>加入 M17Forge 社区</strong><span class="small muted">在 Telegram 上提问、获取电台使用帮助和最新消息。</span></span>
+		</a>
+		<a class="help-card" href="https://github.com/pyopower/M17Forge/issues/new/choose" target="_blank" rel="noopener">
+			<span class="icon icon-github help-card-icon" aria-hidden="true"></span>
+			<span><strong>发现了错误？希望支持您的电台？</strong><span class="small muted">在 GitHub 上提交问题。</span></span>
+		</a>
+		<div class="help-card share-card">
+			<div>
+				<strong>分享 M17Forge</strong>
+				<div class="share-links" data-url="https://pyopower.github.io/M17Forge/zh/">
+					<button type="button" class="share-native" hidden>分享…</button>
+					<a href="https://wa.me/?text=https://pyopower.github.io/M17Forge/zh/" target="_blank" rel="noopener">WhatsApp</a>
+					<a href="https://t.me/share/url?url=https://pyopower.github.io/M17Forge/zh/" target="_blank" rel="noopener">Telegram</a>
+					<a href="https://www.facebook.com/sharer/sharer.php?u=https://pyopower.github.io/M17Forge/zh/" target="_blank" rel="noopener">Facebook</a>
+					<a href="https://x.com/intent/post?url=https://pyopower.github.io/M17Forge/zh/" target="_blank" rel="noopener">X</a>
+					<button type="button" class="share-copy" data-done="已复制" hidden>复制链接</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+	<div class="wrap footer-row">
+		<p>RadioFoundry 采用 MIT 许可证 · <a href="https://github.com/pyopower/M17Forge">源代码</a> · <a href="https://t.me/+LKcCbWGRnoU4ODg0" target="_blank" rel="noopener">社区</a> · <a href="../../../zh/docs/index.html">文档</a></p>
+		<p class="build-stamp"><a href="https://github.com/pyopower/M17Forge/releases/tag/v26.12.25">固件 v26.12.25</a> · <a href="https://github.com/pyopower/M17Forge/releases">更新日志</a> · <a href="https://github.com/pyopower/M17Forge/commit/6ddebf090aa01daa562c4814b3b773f5fa893783">6ddebf09</a> · <time datetime="2026-12-26T12:33Z">2026-12-26 12:33 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../../static/js/site.js?v=c52b1618eb"></script>
+
+</body>
+</html>

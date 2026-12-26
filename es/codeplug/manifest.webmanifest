@@ -1,0 +1,35 @@
+{
+ "id": "/M17Forge/codeplug/",
+ "name": "M17Forge CPS",
+ "short_name": "M17Forge CPS",
+ "description": "Edite canales, zonas, contactos y la base de datos de ID DMR, y luego escríbalos en la radio o guárdelos en un archivo. Todo se queda en la computadora.",
+ "lang": "es",
+ "start_url": "./",
+ "scope": "../../",
+ "display": "standalone",
+ "background_color": "#121417",
+ "theme_color": "#121417",
+ "launch_handler": {
+  "client_mode": "focus-existing"
+ },
+ "icons": [
+  {
+   "src": "../../static/img/app-192.png?v=c52b1618eb",
+   "type": "image/png",
+   "sizes": "192x192",
+   "purpose": "any"
+  },
+  {
+   "src": "../../static/img/app-512.png?v=c52b1618eb",
+   "type": "image/png",
+   "sizes": "512x512",
+   "purpose": "any"
+  },
+  {
+   "src": "../../static/img/app-maskable-512.png?v=c52b1618eb",
+   "type": "image/png",
+   "sizes": "512x512",
+   "purpose": "maskable"
+  }
+ ]
+}

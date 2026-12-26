@@ -1,0 +1,222 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="es" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9600 bit/s data receive: AX.25 packet and AIS · M17Forge</title>
+<meta name="description" content="Firmware multimodo de código abierto para radios digitales.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="M17Forge">
+<meta property="og:title" content="9600 bit/s data receive: AX.25 packet and AIS · M17Forge">
+<meta property="og:description" content="Firmware multimodo de código abierto para radios digitales.">
+<meta property="og:url" content="https://pyopower.github.io/M17Forge/es/docs/spec/data9600.html">
+<meta property="og:locale" content="es_ES">
+<meta property="og:image" content="https://pyopower.github.io/M17Forge/static/img/social.png?v=c52b1618eb">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="Las radios en las que funciona RadioFoundry, cada una con una pantalla distinta.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py 6ddebf09">
+<link rel="alternate" hreflang="en" href="https://pyopower.github.io/M17Forge/docs/spec/data9600.html">
+<link rel="alternate" hreflang="es" href="https://pyopower.github.io/M17Forge/es/docs/spec/data9600.html">
+<link rel="alternate" hreflang="it" href="https://pyopower.github.io/M17Forge/it/docs/spec/data9600.html">
+<link rel="alternate" hreflang="zh" href="https://pyopower.github.io/M17Forge/zh/docs/spec/data9600.html">
+<link rel="alternate" hreflang="x-default" href="https://pyopower.github.io/M17Forge/docs/spec/data9600.html">
+<link rel="icon" href="../../../static/img/icon.svg?v=c52b1618eb" type="image/svg+xml">
+<link rel="icon" href="../../../static/img/icon-32.png?v=c52b1618eb" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/apple-touch-icon.png?v=c52b1618eb">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=c52b1618eb">
+<link rel="stylesheet" href="../../../static/css/site.css?v=c52b1618eb">
+<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-doc" data-root="../../../" data-home="../../../es/" data-gl-more="Más">
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../../es/index.html">
+			<img src="../../../static/img/icon.svg?v=c52b1618eb" alt="" width="28" height="28">
+			<span>M<b style="color:#e60000">17</b>Forge <small class="muted">· based on RadioFoundry</small></span>
+		</a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menú</button>
+		<nav id="site-nav" class="site-nav" aria-label="Principal"><a href="../../../es/radios/index.html">Radios</a><a href="../../../es/features/index.html">Funciones</a><a href="../../../es/flash/index.html">Instalar</a><a href="../../../es/codeplug/index.html">Codeplug</a><a href="../../../es/docs/index.html" aria-current="page">Documentación</a><a href="../../../es/screenshots/index.html">Capturas</a><a href="../../../es/tools/index.html">Herramientas</a><a href="../../../es/support/index.html">Soporte</a></nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="Idioma" title="Idioma">ES</summary><nav aria-label="Idioma"><a href="../../../docs/spec/data9600.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../../es/docs/spec/data9600.html" aria-current="true" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../../it/docs/spec/data9600.html" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../../zh/docs/spec/data9600.html" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="Cambiar entre claro y oscuro" title="Cambiar entre claro y oscuro">◐</button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="Especificaciones">
+		<p class="eyebrow"><a href="../../../es/docs/index.html">Documentación</a> / Especificaciones</p>
+		<ul><li><a href="index.html">Specifications</a></li><li><a href="air-interface.html">Air interface</a></li><li><a href="airband-and-broadcast.html">Air band AM receive and broadcast FM receive</a></li><li><a href="aprs.html">APRS</a></li><li><a href="capabilities.html">Capabilities</a></li><li><a href="channel-modes.html">Channel modes</a></li><li><a href="clock.html">The clock</a></li><li><a href="codec-dm1701.html">DM-1701: hosting the AMBE+2 codec</a></li><li><a href="codec-dm1801pro.html">DM-1801 Pro: the AMBE+2 codec and how it is called</a></li><li><a href="codec-dm32.html">DM-32UV: hosting the AMBE+2 codec</a></li><li><a href="codec-md380.html">MD-380: hosting the AMBE+2 codec</a></li><li><a href="codec-md9600.html">MD-9600: hosting the AMBE+2 codec</a></li><li><a href="codec-mduv380.html">MD-UV380 / MD-UV390: hosting the AMBE+2 codec</a></li><li><a href="codec-placement.html">Codec placement: moving the stock codec to where RadioFoundry wants it</a></li><li><a href="codeplug-native.html">Native codeplug (draft)</a></li><li><a href="codeplug-port.html">Codeplug port: vendor codeplug to RadioFoundry</a></li><li><a href="codeplug-settings.html">Codeplug settings area</a></li><li><a href="codeplug-stock-tyt.html">Stock TYT-family codeplugs</a></li><li><a href="cps-fast.html">Fast codeplug protocol</a></li><li><a href="cps-protocol.html">CPS protocol</a></li><li><a href="crash-log.html">Crash log</a></li><li><a href="data9600.html" aria-current="page">9600 bit/s data receive: AX.25 packet and AIS</a></li><li><a href="debuglink.html">USB debug link</a></li><li><a href="dm32-migration.html">DM-32UV flashing and migration from the vendor firmware</a></li><li><a href="dm32-stock-codeplug.html">DM-32UV stock codeplug</a></li><li><a href="dm32-stock-cps.html">DM-32UV vendor programming protocol (interop facts)</a></li><li><a href="dmr-data.html">DMR data services</a></li><li><a href="dmr-emergency.html">DMR emergency</a></li><li><a href="dmr-modem.html">DMR modem behavior and the `dmr_modem` HAL contract</a></li><li><a href="dmr-roaming.html">DMR repeater roaming</a></li><li><a href="dmr-trunking-codeplug.html">DMR Tier III in the codeplug</a></li><li><a href="dmr-trunking.html">DMR Tier III trunking (mobile station)</a></li><li><a href="dmr-voice.html">DMR voice calls</a></li><li><a href="dpmr.html">dPMR</a></li><li><a href="dstar.html">D-STAR</a></li><li><a href="gotchas.html">Gotchas: DMR modem and radio bring-up</a></li><li><a href="ham-trunking.html">Recommended ham trunked systems</a></li><li><a href="hardware-anytone.html">Anytone AT-D868UV / AT-D878UV / AT-D578UV hardware</a></li><li><a href="hardware-db25d.html">Radioddity DB25-D PRO hardware</a></li><li><a href="hardware-dm1701.html">Baofeng DM-1701 hardware (and its STM32 siblings)</a></li><li><a href="hardware-dm1801pro.html">Baofeng DM-1801 Pro hardware</a></li><li><a href="hardware-dm32.html">Baofeng DM-32UV hardware</a></li><li><a href="hardware-gd88.html">Radioddity GD-88 (Kydera DR-880UV) hardware</a></li><li><a href="hardware-md380.html">TYT MD-380 hardware (MD-390, Retevis RT3, and the &quot;G&quot; GPS models)</a></li><li><a href="hardware-md9600.html">TYT MD-9600 / Retevis RT90 hardware (mobile)</a></li><li><a href="hardware-mduv380.html">TYT MD-UV380 hardware (MD-UV390, Retevis RT3S, MD-UV390 Plus 10 W)</a></li><li><a href="hardware-rt10.html">Retevis RT10 hardware</a></li><li><a href="hardware-uv5r-chirp-image.html">CHIRP image of the Baofeng UV-5R</a></li><li><a href="hrc6000-registers.html">HR_C6000 register reference</a></li><li><a href="iddb-compact.html">Compact DMR ID database (format C)</a></li><li><a href="m17.html">M17</a></li><li><a href="mbe-2400.html">The 2400 bit/s MBE codec</a></li><li><a href="mbe.html">The MBE voice core</a></li><li><a href="md380-migration.html">MD-380 migration from stock firmware</a></li><li><a href="mdns.html">mDNS and DNS-SD on the USB network link</a></li><li><a href="mmdvm-protocol.html">The MMDVM modem protocol, as a DMR-only radio must speak it</a></li><li><a href="modem-hrc6000.html">HR_C6000 as a DMR modem</a></li><li><a href="modem-hrc7000.html">HR_C7000 as a DMR modem</a></li><li><a href="nand-sectors.html">NOR-like sectors over NAND</a></li><li><a href="nxdn-codeplug.html">NXDN in the codeplug</a></li><li><a href="nxdn.html">NXDN</a></li><li><a href="ook.html">OOK remote controls</a></li><li><a href="open-firmware-cps.html">Open-firmware CPS interoperability</a></li><li><a href="p25-aes.html">P25 AES-256 voice</a></li><li><a href="p25-codeplug.html">P25 in the codeplug</a></li><li><a href="p25-phase2.html">P25 Phase 2 receive</a></li><li><a href="p25-trunking.html">P25 trunking</a></li><li><a href="p25.html">P25</a></li><li><a href="pa-keyup.html">DMR PA key-up</a></li><li><a href="panorama.html">RF panorama</a></li><li><a href="pocsag.html">POCSAG</a></li><li><a href="position.html">Position</a></li><li><a href="ppp.html">PPP on the serial host link</a></li><li><a href="qdmr-yaml.html">qdmr YAML codeplug</a></li><li><a href="radio-features.html">Everyday radio features</a></li><li><a href="radios.html">Radios: hardware survey and port plan</a></li><li><a href="rx-level.html">Receive voice leveling</a></li><li><a href="rx2-link.html">The second receiver&#x27;s link</a></li><li><a href="satellite.html">Satellite Tracking</a></li><li><a href="settings-store.html">Settings store and safe flash writes</a></li><li><a href="sfr.html">Single frequency repeater (SFR)</a></li><li><a href="snmp.html">SNMP agent</a></li><li><a href="split-duplex.html">Split duplex repeater (two radios as one duplex MMDVM modem)</a></li><li><a href="sstv.html">SSTV receive</a></li><li><a href="stub-entry.html">Stub entry</a></li><li><a href="stub-stm32f4.html">STM32F4 flash stub</a></li><li><a href="support-info.html">Support info</a></li><li><a href="tcp-services.html">TCP services on the USB network link</a></li><li><a href="tetra.html">TETRA receive</a></li><li><a href="tftp.html">TFTP codeplug access on the USB network link</a></li><li><a href="ui.html">The user interface</a></li><li><a href="usb-audio.html">Analog and DMR voice over USB: feasibility and design</a></li><li><a href="usb-network.html">USB network personality and the IP gateway</a></li><li><a href="watchdog.html">Hardware watchdog</a></li><li><a href="ysf-codeplug.html">YSF in the codeplug</a></li><li><a href="ysf.html">YSF (Yaesu System Fusion) / C4FM</a></li><li><a href="zone-share.html">Zone sharing over DMR data</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		<p class="notice">Esta página aún no está traducida; se muestra en inglés.</p>
+		<div lang="en"><!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 M17Forge contributors -->
+<h1 id="9600-bits-data-receive-ax25-packet-and-ais">9600 bit/s data receive: AX.25 packet and AIS</h1>
+<p><abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">Receive</abbr> only. The code is in three places:</p>
+<ul>
+<li><code>core/data9600/fsk9600.c</code>: the receiver, from discriminator samples to HDLC frames.</li>
+<li><code>core/ais/ais.c</code>: <abbr class="gl" tabindex="0" title="Air interface specification, the ETSI name for DMR&#x27;s over-the-air rules." data-more="../dev/glossary.html#t-ais">AIS</abbr> messages and the AIVDM sentence.</li>
+<li><code>core/debuglink/debuglink_air.c</code>: the bench that runs it on a radio.</li>
+</ul>
+<p>It is built with <code>CONFIG_DATA9600</code>, off by default, and needs <code>CONFIG_AIR_RAW</code>. So far there is only the bench: no
+screen, no channel mode, and nothing reaches the <abbr class="gl" tabindex="0" title="Automatic Packet Reporting System: positions and short messages shared between amateur stations." data-more="../user/13-aprs.html">APRS</abbr> station list.</p>
+<p>State: <strong>tested on the host only.</strong> Neither the wide tap nor the receiver has run on a radio.</p>
+<h2 id="1-the-tap">1. The tap</h2>
+<p>9600 bit/s needs the discriminator from near 0 Hz to about 5 kHz. The voice taps stop at 3 kHz at best, so it needs
+<code>hal_baseband_t.rx_wide_start</code>. On the <abbr class="gl" tabindex="0" title="The HRC7000 family: the baseband chip of the C-SKY class radios. The radios that use it are in the radio survey." data-more="../dev/glossary.html#t-hr-c7000">HR_C7000</abbr> with an FD6818 that is <a href="modem-hrc7000.html">modem-hrc7000.md</a> 10.5.</p>
+<p><a href="../feature-matrix.html">feature-matrix.md</a> has the radios: one board sets the hook today, unchecked.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>RF section</th>
+<th>Wide tap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HR_C7000 with an FD6818</td>
+<td>Written, not checked</td>
+</tr>
+<tr>
+<td>HR_C6000 with an AT1846S</td>
+<td>None. Open: whether the codec clock divider (0xBA) moves the <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">RX</abbr> <abbr class="gl" tabindex="0" title="Random access memory: working memory that loses its content at power off." data-more="../dev/glossary.html#t-ram">RAM</abbr> copy's 8 kHz, whether the modem's fixed high-pass (about 20 dB down below 300 Hz in the FM set-up, <a href="hrc6000-registers.html">hrc6000-registers.md</a>) can be avoided, and whether the copy's band grows with the rate</td>
+</tr>
+<tr>
+<td>A receive path band-limited before the modem</td>
+<td>None possible</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2-the-receiver">2. The receiver</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Packet (G3RUH)</th>
+<th><abbr class="gl" tabindex="0" title="Air interface specification, the ETSI name for DMR&#x27;s over-the-air rules." data-more="../dev/glossary.html#t-ais">AIS</abbr></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Modulation</td>
+<td>2-level <abbr class="gl" tabindex="0" title="Frequency shift keying: data as frequency steps. DMR uses 4-level FSK." data-more="../dev/glossary.html#t-fsk">FSK</abbr>, ±3 kHz</td>
+<td>GMSK, BT 0.4, ±2.4 kHz</td>
+</tr>
+<tr>
+<td>Coding</td>
+<td>NRZI, then scrambled with 1 + x^12 + x^17</td>
+<td>NRZI</td>
+</tr>
+<tr>
+<td>Framing</td>
+<td>HDLC, FCS-16, bytes least significant bit first</td>
+<td>The same; the message fields are big endian within each byte</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sample rates of 24 to 48 kHz. A 16-tap filter in 16 phases runs only at bit centers and edges, so the cost doesn't
+grow with the rate. The slicing level follows the burst's extremes over 24 bits, which fits inside AIS's lead-in, and
+then moves slowly: a carrier 600 Hz off costs about 1 dB.</p>
+<p>Frames shorter than 18 bytes with the FCS are dropped (<code>HDLC_FRAME_MIN</code>), so AIS acknowledgements (type 7) are not seen.</p>
+<p>Host results (<code>tests/host/data9600Test -s</code>, modeled channel filter, noise and discriminator, 48 kHz):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Eb/N0</th>
+<th>Packet</th>
+<th>AIS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12 dB</td>
+<td>94 %</td>
+<td>52 %</td>
+</tr>
+<tr>
+<td>18 dB</td>
+<td>100 %</td>
+<td>99 %</td>
+</tr>
+</tbody>
+</table></div>
+<p>On the same modeled signals direwolf's <code>atest -B 9600</code> takes 83 of 100 packets at 12 dB, this receiver 97. On direwolf's
+own <code>gen_packets -B 9600 -r 48000 -n 100</code> (noise rising packet by packet) <code>atest</code> takes 66, this receiver 69.</p>
+<h2 id="3-ais-messages">3. AIS messages</h2>
+<p>ITU-R M.1371-5 annex 8. Positions, names and courses are read from types 1 to 5, 11, 18, 19, 21 and 24; from the others
+the MMSI only. Messages longer than 60 characters of payload make several AIVDM sentences.</p>
+<h2 id="4-on-the-bench">4. On the bench</h2>
+<p>The channel or <abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="../user/22-glossary.html#t-vfo">VFO</abbr> on the frequency first (<abbr class="gl" tabindex="0" title="Air interface specification, the ETSI name for DMR&#x27;s over-the-air rules." data-more="../dev/glossary.html#t-ais">AIS</abbr>: 161.975 and 162.025 MHz, 25 kHz channels), then:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rfoundry_debug.py air snap --out F.raw</code></td>
+<td>The tap's samples, runs of 1024 without a hole between their samples: check the spectrum first</td>
+</tr>
+<tr>
+<td><code>rfoundry_debug.py air ais</code></td>
+<td>AIVDM sentences, then the counters and the receiver's share of the <abbr class="gl" tabindex="0" title="Central processing unit." data-more="../dev/glossary.html#t-cpu">CPU</abbr></td>
+</tr>
+<tr>
+<td><code>rfoundry_debug.py air packet</code></td>
+<td>AX.25 frames</td>
+</tr>
+</tbody>
+</table></div>
+<p>Operations 12 to 15 of <a href="debuglink.html">debuglink.md</a> 3.28.</p>
+</div>
+		<nav class="prev-next"></nav>
+		<p class="muted small"><a href="https://github.com/pyopower/M17Forge/blob/main/docs/spec/data9600.md">Ver el código fuente de esta página</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="En esta página">
+		<p class="eyebrow">En esta página</p>
+		<ul><li class="l2"><a href="#1-the-tap">1. The tap</a></li><li class="l2"><a href="#2-the-receiver">2. The receiver</a></li><li class="l2"><a href="#3-ais-messages">3. AIS messages</a></li><li class="l2"><a href="#4-on-the-bench">4. On the bench</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer">
+	<div class="wrap footer-help">
+		<a class="help-card" href="https://t.me/+LKcCbWGRnoU4ODg0" target="_blank" rel="noopener">
+			<span class="icon icon-telegram help-card-icon" aria-hidden="true"></span>
+			<span><strong>Únete a la comunidad de M17Forge</strong><span class="small muted">Preguntas, ayuda con tu radio y novedades, en Telegram.</span></span>
+		</a>
+		<a class="help-card" href="https://github.com/pyopower/M17Forge/issues/new/choose" target="_blank" rel="noopener">
+			<span class="icon icon-github help-card-icon" aria-hidden="true"></span>
+			<span><strong>¿Encontraste un error? ¿Quieres que tu radio sea compatible?</strong><span class="small muted">Abre un issue en GitHub.</span></span>
+		</a>
+		<div class="help-card share-card">
+			<div>
+				<strong>Comparte M17Forge</strong>
+				<div class="share-links" data-url="https://pyopower.github.io/M17Forge/es/">
+					<button type="button" class="share-native" hidden>Compartir…</button>
+					<a href="https://wa.me/?text=https://pyopower.github.io/M17Forge/es/" target="_blank" rel="noopener">WhatsApp</a>
+					<a href="https://t.me/share/url?url=https://pyopower.github.io/M17Forge/es/" target="_blank" rel="noopener">Telegram</a>
+					<a href="https://www.facebook.com/sharer/sharer.php?u=https://pyopower.github.io/M17Forge/es/" target="_blank" rel="noopener">Facebook</a>
+					<a href="https://x.com/intent/post?url=https://pyopower.github.io/M17Forge/es/" target="_blank" rel="noopener">X</a>
+					<button type="button" class="share-copy" data-done="Copiado" hidden>Copiar enlace</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+	<div class="wrap footer-row">
+		<p>RadioFoundry tiene licencia MIT · <a href="https://github.com/pyopower/M17Forge">Código fuente</a> · <a href="https://t.me/+LKcCbWGRnoU4ODg0" target="_blank" rel="noopener">Comunidad</a> · <a href="../../../es/docs/index.html">Documentación</a></p>
+		<p class="build-stamp"><a href="https://github.com/pyopower/M17Forge/releases/tag/v26.12.25">Firmware v26.12.25</a> · <a href="https://github.com/pyopower/M17Forge/releases">Registro de cambios</a> · <a href="https://github.com/pyopower/M17Forge/commit/6ddebf090aa01daa562c4814b3b773f5fa893783">6ddebf09</a> · <time datetime="2026-12-26T12:33Z">2026-12-26 12:33 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../../static/js/site.js?v=c52b1618eb"></script>
+
+</body>
+</html>

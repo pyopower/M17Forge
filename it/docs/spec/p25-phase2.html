@@ -1,0 +1,609 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="it" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P25 Phase 2 receive · M17Forge</title>
+<meta name="description" content="Firmware multimodo open source per radio digitali.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="M17Forge">
+<meta property="og:title" content="P25 Phase 2 receive · M17Forge">
+<meta property="og:description" content="Firmware multimodo open source per radio digitali.">
+<meta property="og:url" content="https://pyopower.github.io/M17Forge/it/docs/spec/p25-phase2.html">
+<meta property="og:locale" content="it_IT">
+<meta property="og:image" content="https://pyopower.github.io/M17Forge/static/img/social.png?v=c52b1618eb">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="Le radio su cui gira RadioFoundry, ognuna con una schermata diversa.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py 6ddebf09">
+<link rel="alternate" hreflang="en" href="https://pyopower.github.io/M17Forge/docs/spec/p25-phase2.html">
+<link rel="alternate" hreflang="es" href="https://pyopower.github.io/M17Forge/es/docs/spec/p25-phase2.html">
+<link rel="alternate" hreflang="it" href="https://pyopower.github.io/M17Forge/it/docs/spec/p25-phase2.html">
+<link rel="alternate" hreflang="zh" href="https://pyopower.github.io/M17Forge/zh/docs/spec/p25-phase2.html">
+<link rel="alternate" hreflang="x-default" href="https://pyopower.github.io/M17Forge/docs/spec/p25-phase2.html">
+<link rel="icon" href="../../../static/img/icon.svg?v=c52b1618eb" type="image/svg+xml">
+<link rel="icon" href="../../../static/img/icon-32.png?v=c52b1618eb" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/apple-touch-icon.png?v=c52b1618eb">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=c52b1618eb">
+<link rel="stylesheet" href="../../../static/css/site.css?v=c52b1618eb">
+<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-doc" data-root="../../../" data-home="../../../it/" data-gl-more="Altro">
+<a class="skip" href="#main">Vai al contenuto</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../../it/index.html">
+			<img src="../../../static/img/icon.svg?v=c52b1618eb" alt="" width="28" height="28">
+			<span>M<b style="color:#e60000">17</b>Forge <small class="muted">· based on RadioFoundry</small></span>
+		</a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+		<nav id="site-nav" class="site-nav" aria-label="Principale"><a href="../../../it/radios/index.html">Radio</a><a href="../../../it/features/index.html">Funzioni</a><a href="../../../it/flash/index.html">Installa</a><a href="../../../it/codeplug/index.html">Codeplug</a><a href="../../../it/docs/index.html" aria-current="page">Documenti</a><a href="../../../it/screenshots/index.html">Schermate</a><a href="../../../it/tools/index.html">Strumenti</a><a href="../../../it/support/index.html">Supporto</a></nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="Lingua" title="Lingua">IT</summary><nav aria-label="Lingua"><a href="../../../docs/spec/p25-phase2.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../../es/docs/spec/p25-phase2.html" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../../it/docs/spec/p25-phase2.html" aria-current="true" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../../zh/docs/spec/p25-phase2.html" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="Passa da chiaro a scuro" title="Passa da chiaro a scuro">◐</button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="Specifiche">
+		<p class="eyebrow"><a href="../../../it/docs/index.html">Documentazione</a> / Specifiche</p>
+		<ul><li><a href="index.html">Specifications</a></li><li><a href="air-interface.html">Air interface</a></li><li><a href="airband-and-broadcast.html">Air band AM receive and broadcast FM receive</a></li><li><a href="aprs.html">APRS</a></li><li><a href="capabilities.html">Capabilities</a></li><li><a href="channel-modes.html">Channel modes</a></li><li><a href="clock.html">The clock</a></li><li><a href="codec-dm1701.html">DM-1701: hosting the AMBE+2 codec</a></li><li><a href="codec-dm1801pro.html">DM-1801 Pro: the AMBE+2 codec and how it is called</a></li><li><a href="codec-dm32.html">DM-32UV: hosting the AMBE+2 codec</a></li><li><a href="codec-md380.html">MD-380: hosting the AMBE+2 codec</a></li><li><a href="codec-md9600.html">MD-9600: hosting the AMBE+2 codec</a></li><li><a href="codec-mduv380.html">MD-UV380 / MD-UV390: hosting the AMBE+2 codec</a></li><li><a href="codec-placement.html">Codec placement: moving the stock codec to where RadioFoundry wants it</a></li><li><a href="codeplug-native.html">Native codeplug (draft)</a></li><li><a href="codeplug-port.html">Codeplug port: vendor codeplug to RadioFoundry</a></li><li><a href="codeplug-settings.html">Codeplug settings area</a></li><li><a href="codeplug-stock-tyt.html">Stock TYT-family codeplugs</a></li><li><a href="cps-fast.html">Fast codeplug protocol</a></li><li><a href="cps-protocol.html">CPS protocol</a></li><li><a href="crash-log.html">Crash log</a></li><li><a href="data9600.html">9600 bit/s data receive: AX.25 packet and AIS</a></li><li><a href="debuglink.html">USB debug link</a></li><li><a href="dm32-migration.html">DM-32UV flashing and migration from the vendor firmware</a></li><li><a href="dm32-stock-codeplug.html">DM-32UV stock codeplug</a></li><li><a href="dm32-stock-cps.html">DM-32UV vendor programming protocol (interop facts)</a></li><li><a href="dmr-data.html">DMR data services</a></li><li><a href="dmr-emergency.html">DMR emergency</a></li><li><a href="dmr-modem.html">DMR modem behavior and the `dmr_modem` HAL contract</a></li><li><a href="dmr-roaming.html">DMR repeater roaming</a></li><li><a href="dmr-trunking-codeplug.html">DMR Tier III in the codeplug</a></li><li><a href="dmr-trunking.html">DMR Tier III trunking (mobile station)</a></li><li><a href="dmr-voice.html">DMR voice calls</a></li><li><a href="dpmr.html">dPMR</a></li><li><a href="dstar.html">D-STAR</a></li><li><a href="gotchas.html">Gotchas: DMR modem and radio bring-up</a></li><li><a href="ham-trunking.html">Recommended ham trunked systems</a></li><li><a href="hardware-anytone.html">Anytone AT-D868UV / AT-D878UV / AT-D578UV hardware</a></li><li><a href="hardware-db25d.html">Radioddity DB25-D PRO hardware</a></li><li><a href="hardware-dm1701.html">Baofeng DM-1701 hardware (and its STM32 siblings)</a></li><li><a href="hardware-dm1801pro.html">Baofeng DM-1801 Pro hardware</a></li><li><a href="hardware-dm32.html">Baofeng DM-32UV hardware</a></li><li><a href="hardware-gd88.html">Radioddity GD-88 (Kydera DR-880UV) hardware</a></li><li><a href="hardware-md380.html">TYT MD-380 hardware (MD-390, Retevis RT3, and the &quot;G&quot; GPS models)</a></li><li><a href="hardware-md9600.html">TYT MD-9600 / Retevis RT90 hardware (mobile)</a></li><li><a href="hardware-mduv380.html">TYT MD-UV380 hardware (MD-UV390, Retevis RT3S, MD-UV390 Plus 10 W)</a></li><li><a href="hardware-rt10.html">Retevis RT10 hardware</a></li><li><a href="hardware-uv5r-chirp-image.html">CHIRP image of the Baofeng UV-5R</a></li><li><a href="hrc6000-registers.html">HR_C6000 register reference</a></li><li><a href="iddb-compact.html">Compact DMR ID database (format C)</a></li><li><a href="m17.html">M17</a></li><li><a href="mbe-2400.html">The 2400 bit/s MBE codec</a></li><li><a href="mbe.html">The MBE voice core</a></li><li><a href="md380-migration.html">MD-380 migration from stock firmware</a></li><li><a href="mdns.html">mDNS and DNS-SD on the USB network link</a></li><li><a href="mmdvm-protocol.html">The MMDVM modem protocol, as a DMR-only radio must speak it</a></li><li><a href="modem-hrc6000.html">HR_C6000 as a DMR modem</a></li><li><a href="modem-hrc7000.html">HR_C7000 as a DMR modem</a></li><li><a href="nand-sectors.html">NOR-like sectors over NAND</a></li><li><a href="nxdn-codeplug.html">NXDN in the codeplug</a></li><li><a href="nxdn.html">NXDN</a></li><li><a href="ook.html">OOK remote controls</a></li><li><a href="open-firmware-cps.html">Open-firmware CPS interoperability</a></li><li><a href="p25-aes.html">P25 AES-256 voice</a></li><li><a href="p25-codeplug.html">P25 in the codeplug</a></li><li><a href="p25-phase2.html" aria-current="page">P25 Phase 2 receive</a></li><li><a href="p25-trunking.html">P25 trunking</a></li><li><a href="p25.html">P25</a></li><li><a href="pa-keyup.html">DMR PA key-up</a></li><li><a href="panorama.html">RF panorama</a></li><li><a href="pocsag.html">POCSAG</a></li><li><a href="position.html">Position</a></li><li><a href="ppp.html">PPP on the serial host link</a></li><li><a href="qdmr-yaml.html">qdmr YAML codeplug</a></li><li><a href="radio-features.html">Everyday radio features</a></li><li><a href="radios.html">Radios: hardware survey and port plan</a></li><li><a href="rx-level.html">Receive voice leveling</a></li><li><a href="rx2-link.html">The second receiver&#x27;s link</a></li><li><a href="satellite.html">Satellite Tracking</a></li><li><a href="settings-store.html">Settings store and safe flash writes</a></li><li><a href="sfr.html">Single frequency repeater (SFR)</a></li><li><a href="snmp.html">SNMP agent</a></li><li><a href="split-duplex.html">Split duplex repeater (two radios as one duplex MMDVM modem)</a></li><li><a href="sstv.html">SSTV receive</a></li><li><a href="stub-entry.html">Stub entry</a></li><li><a href="stub-stm32f4.html">STM32F4 flash stub</a></li><li><a href="support-info.html">Support info</a></li><li><a href="tcp-services.html">TCP services on the USB network link</a></li><li><a href="tetra.html">TETRA receive</a></li><li><a href="tftp.html">TFTP codeplug access on the USB network link</a></li><li><a href="ui.html">The user interface</a></li><li><a href="usb-audio.html">Analog and DMR voice over USB: feasibility and design</a></li><li><a href="usb-network.html">USB network personality and the IP gateway</a></li><li><a href="watchdog.html">Hardware watchdog</a></li><li><a href="ysf-codeplug.html">YSF in the codeplug</a></li><li><a href="ysf.html">YSF (Yaesu System Fusion) / C4FM</a></li><li><a href="zone-share.html">Zone sharing over DMR data</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		<p class="notice">Questa pagina non è ancora tradotta; è mostrata in inglese.</p>
+		<div lang="en"><!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<h1 id="p25-phase-2-receive">P25 Phase 2 receive</h1>
+<p>The <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr> side of a P25 Phase 2 (<abbr class="gl" tabindex="0" title="Time division multiple access. A DMR channel carries two conversations by alternating them in 30 ms slots." data-more="../dev/glossary.html#t-tdma">TDMA</abbr>) outbound voice channel: two logical channels (slots) on one 12.5 kHz
+carrier, H-DQPSK at 6000 symbols/s. Standards: TIA-102.BBAB (physical layer), TIA-102.BBAC and its addendum BBAC-1
+(MAC layer). Clause numbers below are theirs. Switch: <code>CONFIG_P25_PHASE2</code>, off by default; needs <code>CONFIG_P25_TRUNK</code>
+and <code>CONFIG_DMR</code> (the voice frames go through the <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> <abbr class="gl" tabindex="0" title="DVSI&#x27;s voice codec used by DMR. Not part of RadioFoundry. Taken from each radio&#x27;s stock firmware." data-more="../dev/codec.html">vocoder</abbr> path). Code: <code>core/p25/p25p2*.c</code>, <code>core/p25/p25p2.h</code>,
+<code>core/p25/p25p2_rx.h</code>. Phase 1 is <a href="p25.html">p25.md</a>; trunking is <a href="p25-trunking.html">p25-trunking.md</a>.</p>
+<p>State:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bursts, ISCH, DUID, scrambling, the RS codes, CRC-12, voice frames, ESS, MAC PDUs</td>
+<td>written, host tested (<code>tests/host/p25p2Test.c</code>)</td>
+</tr>
+<tr>
+<td>The engine (<code>p25p2_rx</code>), with its reasons for silence (7)</td>
+<td>written, host tested on channels the test builds (slot 0 followed beside a busy slot 1), through the framer and through the soft modem on a modeled H-DQPSK signal</td>
+</tr>
+<tr>
+<td>The follower tuning a Phase 2 grant, the radio core, the UI, the debug link view (7.2)</td>
+<td>written, host tested (<code>radioCoreTestP25T2</code>, a fake site with a TDMA carrier; <code>radioCoreTestP25T2Lend</code> with a vocoder that lends its memory)</td>
+</tr>
+<tr>
+<td>On air</td>
+<td>run on radios against a mixed Phase 1 and Phase 2 site the <abbr class="gl" tabindex="0" title="Software defined radio: a receiver that digitizes the radio spectrum so software can decode it. The SDR bench uses one." data-more="../dev/glossary.html#t-sdr">SDR</abbr> bench plays (<code>test_p25_trunk_phase_mix</code>): Phase 1 and Phase 2 calls of recorded speech in turn, each followed to its carrier and slot, its speech decoded and, by microphone, played. Not run on a live system (<a href="../feature-matrix.html">feature matrix</a> for the radios)</td>
+</tr>
+<tr>
+<td>Receive load</td>
+<td>At 6000 symbols a second with two short syncs, a Phase 2 call is the most work the soft modem has, and the vocoder runs beside it: too much of it leaves the screen and the watchdog no time. RadioFoundry #2177 cut it, tested there on two radios</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="1-on-air-bbab-4">1. On air (BBAB 4)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Symbol rate</td>
+<td>6000 symbols/s, 2 bits a symbol</td>
+</tr>
+<tr>
+<td>Modulation</td>
+<td>H-DQPSK: each symbol a phase step of +3, +1, -1 or -3 x pi/4 (dibits 01, 00, 10, 11)</td>
+</tr>
+<tr>
+<td>Filter</td>
+<td>raised cosine on I and Q, roll-off 1</td>
+</tr>
+<tr>
+<td>Deviation the receiver sees</td>
+<td>a 3 pi/4 step in one symbol is 2250 Hz on average</td>
+</tr>
+</tbody>
+</table></div>
+<p>The receiver is the soft modem on an FM discriminator (<a href="air-interface.html">air-interface.md</a>), shape
+<code>AIR_SHAPE_HDQPSK</code>. The discriminator gives frequency, the time derivative of phase, so its sum over one symbol is
+that symbol's phase step. The soft modem's box filter of one symbol does that sum; levels, timing and slicing are the
+same as for C4FM. The outbound carrier is continuous (<code>AIR_TIMING_CONTINUOUS</code>).</p>
+<p>The tap's band must reach 31/60 of the symbol rate (3100 Hz at 6000 symbols/s) at its -3 dB edge. An FM <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr> copy
+through a radio's <abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="../user/22-glossary.html#t-rf">RF</abbr> chip falls off near 2.7 kHz, so a board gives its measured inverse of the copy (<code>rx_eq</code>) and the
+edge it reaches with it. Without one, bursts don't decode on air, while C4FM at 4800 symbols/s decodes the same either
+way.</p>
+<h2 id="2-bursts-and-the-superframe-bbac-33-4">2. Bursts and the superframe (BBAC 3.3, 4)</h2>
+<p>A burst is 180 symbols (30 ms). Twelve bursts are a superframe (360 ms); four superframes are an ultraframe.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Burst in the superframe</th>
+<th>0..9</th>
+<th>10</th>
+<th>11</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Logical channel</td>
+<td>burst &amp; 1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>Bursts 10 and 11 are the inverted SACCH bursts. Each logical channel gets six bursts a superframe.</p>
+<p>Symbols of a burst:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symbols</th>
+<th>Field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0..9</td>
+<td>the second half of the ISCH ahead of the burst</td>
+</tr>
+<tr>
+<td>10, 47, 132, 169</td>
+<td>DUID</td>
+</tr>
+<tr>
+<td>11..46, 48..131, 133..168</td>
+<td>payload: voice frames, a signaling <abbr class="gl" tabindex="0" title="Protocol data unit: one packet or message of a protocol, as the standard defines its fields." data-more="../dev/glossary.html#t-pdu">PDU</abbr>, ESS (5, 6)</td>
+</tr>
+<tr>
+<td>79..99</td>
+<td>the S-OEMI sync, in a FACCH burst only</td>
+</tr>
+<tr>
+<td>170..179</td>
+<td>the first half of the ISCH ahead of the next burst</td>
+</tr>
+</tbody>
+</table></div>
+<p>The framer hands over a whole burst from symbol 0 (<code>frame_at</code> 10 behind the ISCH sync). The engine keeps the last
+burst, so each ISCH is read from the end of one burst and the start of the next.</p>
+<h2 id="3-isch-and-duid-bbac-54-55">3. ISCH and DUID (BBAC 5.4, 5.5)</h2>
+<p>ISCH: 40 bits, either the S-ISCH sync or an I-ISCH. The I-ISCH carries 9 bits in a (40,9,16) coset code
+(table 5-4 and the offset C0):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Bits</th>
+<th>Field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6..5</td>
+<td>channel number: the logical channel of the burst</td>
+</tr>
+<tr>
+<td>4..3</td>
+<td>ISCH location: 0, 1, 2 for the first, second, third I-ISCH pair of the superframe</td>
+</tr>
+<tr>
+<td>2</td>
+<td>FR: the next inbound SACCH is free for a listener</td>
+</tr>
+<tr>
+<td>1..0</td>
+<td>ultraframe count</td>
+</tr>
+</tbody>
+</table></div>
+<p>The ISCH ahead of a burst is that burst's. I-ISCHs open bursts 0, 1, 4, 5, 8 and 9 (burst = 4 x location +
+channel); S-ISCHs open bursts 2, 3, 6, 7, 10 and 11. The decoder searches all 512 codewords and takes the nearest
+within 6 bits (the distance is 16). Both S-ISCH patterns of BBAC-1 table 5-1 are taken as the sync (8).</p>
+<p>DUID: an (8,4,4) code over 4 bits, dibits at symbols 10, 47, 132 and 169, most significant first. One bit error is
+corrected. Values read: 0 four voice frames (4V), 6 two voice frames (2V), 15 FACCH, 9 FACCH scrambled, 12 SACCH,
+3 SACCH scrambled. Others count as <code>duid_bad</code>.</p>
+<h2 id="4-scrambling-bbac-1-725">4. Scrambling (BBAC-1 7.2.5)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Register</td>
+<td>44 bits, G(x) = x^44 + x^40 + x^35 + x^29 + x^24 + x^10 + 1</td>
+</tr>
+<tr>
+<td>Seed</td>
+<td>WACN (20 bits) &lt;&lt; 24, system ID (12) &lt;&lt; 12, <abbr class="gl" tabindex="0" title="A number from 0 to 15 a DMR channel uses. Radios only hear calls with their color code." data-more="../user/22-glossary.html#t-color-code">color code</abbr> (12). An all-zero seed is all ones</td>
+</tr>
+<tr>
+<td>Output</td>
+<td>bit 43, then the register shifts left and bit 0 takes the sum of bits 43, 33, 19, 14, 8 and 3</td>
+</tr>
+<tr>
+<td>Span</td>
+<td>the sequence starts over each superframe; burst p takes bits 360 p .. 360 p + 359</td>
+</tr>
+<tr>
+<td>Not scrambled</td>
+<td>ISCH, DUID and the FACCH sync, which still use their bits of the sequence</td>
+</tr>
+</tbody>
+</table></div>
+<p>Voice bursts are always scrambled. A signaling burst says so in its DUID. The seed comes from the grant's system
+(<code>p25p2_rx_open</code>), or from a network status broadcast heard on the channel itself, which wins.</p>
+<h2 id="5-voice-and-ess-bbac-1-annex-e">5. Voice and ESS (BBAC-1 annex E)</h2>
+<p>A 4V burst holds four 72-bit voice frames from symbols 11, 48, 96 and 133; a 2V burst holds two. Each frame is the
+half-rate <abbr class="gl" tabindex="0" title="DVSI&#x27;s voice codec used by DMR. Not part of RadioFoundry. Taken from each radio&#x27;s stock firmware." data-more="../dev/codec.html">vocoder</abbr>'s C0..C3 with the same <abbr class="gl" tabindex="0" title="Forward error correction: extra bits that let the receiver repair errors without a resend." data-more="../dev/glossary.html#t-fec">FEC</abbr> and interleave as a <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> voice frame, so the engine hands frames on in
+the DMR 9-byte layout (<code>ambeFec.h</code>) and the hosted DMR vocoder path plays them. Nothing here encodes or decodes
+speech.</p>
+<p>ESS (encryption sync): ALGID (8 bits), KID (16) and <abbr class="gl" tabindex="0" title="Message indicator: the value that changes with each call and keys its encryption. It travels in the PI header." data-more="../dev/glossary.html#t-mi">MI</abbr> (72) as 16 hexbits, in RS(44,16,29). ESS-B, 4 information
+hexbits, sits at symbols 84..95 of each 4V burst; ESS-A, the 28 parity hexbits, at symbols 84..131 and 133..168 of
+the 2V burst that ends the group. The engine reads the ESS once four 4V bursts and their 2V have come.</p>
+<h2 id="6-signaling-bbac-56-8">6. Signaling (BBAC 5.6, 8)</h2>
+<p>The RS codes are shortened and punctured forms of RS(63,35) over GF(64), roots alpha^1..alpha^28, generator in
+BBAC 5.6. The shared decoder (<code>core/fec/rs63.c</code>) takes the punctured symbols as erasures.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Burst</th>
+<th>Code</th>
+<th>Information</th>
+<th><abbr class="gl" tabindex="0" title="Protocol data unit: one packet or message of a protocol, as the standard defines its fields." data-more="../dev/glossary.html#t-pdu">PDU</abbr></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FACCH (S-OEMI)</td>
+<td>RS(54,26,29), last 9 parity punctured</td>
+<td>26 hexbits, 156 bits</td>
+<td>144 bits + CRC-12</td>
+</tr>
+<tr>
+<td>SACCH (I-OEMI)</td>
+<td>RS(58,30,29), last 6 parity punctured</td>
+<td>30 hexbits, 180 bits</td>
+<td>168 bits + CRC-12</td>
+</tr>
+<tr>
+<td>ESS</td>
+<td>RS(44,16,29)</td>
+<td>16 hexbits</td>
+<td>(5)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Payload hexbits are read from symbols 11..168 in order, skipping the DUID symbols and, in a FACCH, the sync.</p>
+<p>CRC-12: x^12 + x^11 + x^7 + x^4 + x^2 + x + 1, register zero at the start, the result inverted.</p>
+<p>PDUs read:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Opcode</th>
+<th>PDU</th>
+<th>Fields used</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>MAC_PTT</td>
+<td>ALGID, KID, source, group</td>
+</tr>
+<tr>
+<td>2</td>
+<td>MAC_END_PTT</td>
+<td><abbr class="gl" tabindex="0" title="A number from 0 to 15 a DMR channel uses. Radios only hear calls with their color code." data-more="../user/22-glossary.html#t-color-code">color code</abbr>, source (all ones: the whole call), group</td>
+</tr>
+<tr>
+<td>3</td>
+<td>MAC_IDLE</td>
+<td>its messages</td>
+</tr>
+<tr>
+<td>4</td>
+<td>MAC_ACTIVE</td>
+<td>its messages</td>
+</tr>
+<tr>
+<td>6</td>
+<td>MAC_HANGTIME</td>
+<td>its messages</td>
+</tr>
+</tbody>
+</table></div>
+<p>Messages read from MAC_IDLE, MAC_ACTIVE and MAC_HANGTIME:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Message</th>
+<th>Fields used</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0x01</code>, <code>0x21</code></td>
+<td>group voice channel user</td>
+<td>service options, group, source</td>
+</tr>
+<tr>
+<td><code>0x02</code>, <code>0x22</code></td>
+<td>unit to unit voice channel user</td>
+<td>service options, target, source</td>
+</tr>
+<tr>
+<td><code>0x03</code></td>
+<td>telephone interconnect voice channel user</td>
+<td>service options, unit</td>
+</tr>
+<tr>
+<td><code>0x7B</code>, <code>0xFB</code></td>
+<td>network status broadcast</td>
+<td>WACN, system ID, color code: the scrambler's seed</td>
+</tr>
+</tbody>
+</table></div>
+<p>The walk through a PDU takes each message's length from table 8-2, the manufacturer's messages from their length
+octet, paging from its count. A null or unknown message ends the walk. Every message goes to the sink's <code>msg</code> hook
+for the follower.</p>
+<h2 id="7-the-engine-corep25p25p2_rxc">7. The engine (<code>core/p25/p25p2_rx.c</code>)</h2>
+<p><code>p25p2_rx_t</code> follows one logical channel. A framer on <code>p25p2_air_mode</code> feeds the engine, which makes no <abbr class="gl" tabindex="0" title="Real-time operating system: the scheduler that runs the firmware&#x27;s tasks." data-more="../dev/glossary.html#t-rtos">RTOS</abbr> or board call.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>p25p2_rx_init(rx, sink, ctx)</code></td>
+<td>sets the hooks</td>
+</tr>
+<tr>
+<td><code>p25p2_rx_open(rx, slot, sys)</code></td>
+<td>follows slot 0 or 1; <code>sys</code> is the WACN, system ID and <abbr class="gl" tabindex="0" title="A number from 0 to 15 a DMR channel uses. Radios only hear calls with their color code." data-more="../user/22-glossary.html#t-color-code">color code</abbr> from the control channel, NULL if not known</td>
+</tr>
+<tr>
+<td><code>p25p2_rx_close(rx)</code></td>
+<td>stops; a call in hand ends without a hook (the caller is leaving)</td>
+</tr>
+<tr>
+<td><code>p25p2_rx_why(rx)</code></td>
+<td>the current reason (below)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Hooks (<code>p25p2_sink_t</code>): <code>start</code> (a MAC_PTT or the first voice), <code>update</code> (a call field came in or changed), <code>voice</code>
+(a frame of a clear call and its corrected bits), <code>end</code> (the call is over, with the reason), <code>why</code> (the reason
+changed), <code>msg</code> (each MAC message).</p>
+<h3 id="71-reasons-for-silence">7.1 Reasons for silence</h3>
+<p>The engine always holds one reason, so the UI can explain any silence and the follower can leave promptly.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Reason</th>
+<th>When</th>
+<th>Ends a call</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>P25P2_WHY_NONE</code></td>
+<td>voice is being handed on</td>
+<td></td>
+</tr>
+<tr>
+<td><code>P25P2_WHY_NO_SIGNAL</code></td>
+<td>no sync found since open, or the framer lost the sync (6 bursts)</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>P25P2_WHY_WEAK</code></td>
+<td>6 or more of the slot's last 12 bursts failed: RS or <abbr class="gl" tabindex="0" title="Cyclic redundancy check: a checksum that detects damaged data." data-more="../dev/glossary.html#t-crc">CRC</abbr> failure, a bad DUID, or half its voice frames with C0 failed</td>
+<td></td>
+</tr>
+<tr>
+<td><code>P25P2_WHY_NO_SEED</code></td>
+<td>scrambled bursts and no seed yet: the system's identity not known from the grant, and no network status broadcast heard</td>
+<td></td>
+</tr>
+<tr>
+<td><code>P25P2_WHY_ENCRYPTED</code></td>
+<td>the call's ALGID (MAC_PTT or ESS) is not clear, or its service options say protected</td>
+<td></td>
+</tr>
+<tr>
+<td><code>P25P2_WHY_END_PTT</code></td>
+<td>MAC_END_PTT</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>P25P2_WHY_IDLE</code></td>
+<td>MAC_IDLE</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>P25P2_WHY_HANGTIME</code></td>
+<td>MAC_HANGTIME: the talker let go, the channel held for a reply</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table></div>
+<p>Encrypted voice is never handed on. Encryption shows through the same call fields as Phase 1 (<code>algid</code>, <code>svc</code>), so
+the follower's skip of encrypted calls applies to Phase 2. On a late entry, before a MAC_PTT, the ESS or a voice
+channel user message is read, the first voice frames of an encrypted call go out; the ESS marks the call within one
+superframe.</p>
+<p><code>p25p2_stats_t</code> counts bursts, ISCHs, slips, failures of each code, voice frames, ESS, seeds heard, calls, signal
+losses and each time a reason was entered.</p>
+<h3 id="72-in-the-radio">7.2 In the radio</h3>
+<p><code>core/radio/radio_p25.c</code> follows Phase 2 grants on a trunked channel (<a href="p25-trunking.html">p25-trunking.md</a> 7) when all
+of these hold; otherwise the grant is refused and the reason shows in the view (<code>p25.p2</code>, <code>RADIO_P25_P2_*</code>):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Reason when not met</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CONFIG_P25_PHASE2</code> is on</td>
+<td>1, not built</td>
+</tr>
+<tr>
+<td><code>board.air</code> receives <code>p25p2_air_mode</code> (<code>air_session_fit</code>, <code>AIR_FIT_RX</code>)</td>
+<td>2, the radio can't <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr> Phase 2</td>
+</tr>
+<tr>
+<td>The DMR vocoder can play: the modem's voice playback or the MCU vocoder present</td>
+<td>3, no codec</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Grant</td>
+<td>The follower gives the slot (<code>view.slot</code>) with the tune. The radio task ends the Phase 1 engine and voice path, then opens <code>p25p2_rx</code> on the slot in their memory (below), keeping the engine's set-up for its restart, with the WACN, system ID and NAC the control channel gave (NULL when any is unknown: the engine waits for a network status broadcast), an air session on <code>p25p2_air_mode</code> and the <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> voice playback (<code>core/radio/voice_play.c</code>, shared with NXDN)</td>
+</tr>
+<tr>
+<td>Call</td>
+<td>The engine's hooks run in the provider's task and leave news for the radio task, which feeds the follower (<code>p25_follow_slot</code>: voice, encrypted, end). Voice plays only once the call's ALGID or service options are known and clear</td>
+</tr>
+<tr>
+<td>Return</td>
+<td>Leaving the slot (the call's end, the follower's timers, another grant) closes the engine and the playback, adds its calls and voice frames to <code>p25.rx_calls</code>, <code>p25.voice</code>, <code>p25.voice_bad</code>, then starts the Phase 1 voice path and engine again on the control channel</td>
+</tr>
+</tbody>
+</table></div>
+<p>Memory. The slot's receiver shares P25's memory with the Phase 1 engine and voice path (<code>p25_mem_t</code>), so the engine's
+view, counters and <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">transmit</abbr> calls are closed to the rest of the radio core while it runs (<code>engine()</code> is NULL). Where
+the DMR <abbr class="gl" tabindex="0" title="DVSI&#x27;s voice codec used by DMR. Not part of RadioFoundry. Taken from each radio&#x27;s stock firmware." data-more="../dev/codec.html">vocoder</abbr> lends P25 its memory (<code>hal_vocoder_t.lend</code>), the vocoder decodes the Phase 2 voice in that same
+memory: its decoder uses the first <code>HAL_VOCODER_DECODE_BYTES</code>, so the receiver and the follower sit above them, and
+the radio core lends the memory again after the receiver closes, so the vocoder rebuilds its state at its next decode.</p>
+<p>The view during a Phase 2 call: <code>p25.trunk</code> VOICE, the call flags (RX, PLAYED, ENC, UNIT), source and destination
+(the grant's until the call's own come in), and <code>p25.p2</code> 4 (following), 5 (encrypted), 6 (weak) or 7 (no seed). Idle
+on the control channel, home says &quot;Phase 2 call skipped&quot; for a refused grant (reasons 1 and 2) and &quot;No codec: voice
+off&quot; for reason 3. The <abbr class="gl" tabindex="0" title="RadioFoundry&#x27;s USB serial protocol for reading state and driving the radio from a computer." data-more="../dev/debug-link.html">debug link</abbr>'s <code>p25_trunk</code> section adds <code>p25t.tdma_rx</code> (1: Phase 2 grants followed),
+<code>p25t.slot</code> (255: none), <code>p25t.p2_why</code> (the reason above) and, with the switch, the engine's counters
+(<code>p25t.p2_bursts</code> ... <code>p25t.p2_calls</code>, <a href="debuglink.html">debuglink.md</a> 3.7).</p>
+<h2 id="8-choices-where-the-standard-is-unclear">8. Choices where the standard is unclear</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Point</th>
+<th>Choice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The scrambler's jump matrix, printed &quot;SH(243)&quot;</td>
+<td>read as SH(2^43); the register here matches all 44 rows of that matrix (host test)</td>
+</tr>
+<tr>
+<td>The first bit of the sequence</td>
+<td>the seed's bit 43, before the first shift</td>
+</tr>
+<tr>
+<td>Which ISCH belongs to which burst</td>
+<td>the one ahead of the burst: the start of the superframe is the first I-ISCH symbol of a burst (BBAC 3.4.2), slots are &quot;preceded by&quot; their I-ISCH, and the inverted bursts get the S-ISCH</td>
+</tr>
+<tr>
+<td>The two S-ISCH patterns of BBAC-1 table 5-1</td>
+<td>both taken as the sync; the column headings leave unclear which one the voice channel sends</td>
+</tr>
+<tr>
+<td>MAC_END_PTT color code</td>
+<td>the low 12 bits of octets 2 and 3</td>
+</tr>
+<tr>
+<td>A CRC on voice bursts</td>
+<td>none: the <abbr class="gl" tabindex="0" title="DVSI&#x27;s voice codec used by DMR. Not part of RadioFoundry. Taken from each radio&#x27;s stock firmware." data-more="../dev/codec.html">vocoder</abbr>'s own <abbr class="gl" tabindex="0" title="Forward error correction: extra bits that let the receiver repair errors without a resend." data-more="../dev/glossary.html#t-fec">FEC</abbr> judges each frame</td>
+</tr>
+<tr>
+<td>Codes shared by an inbound request and an outbound message</td>
+<td>the outbound message's length</td>
+</tr>
+<tr>
+<td>The manufacturer's message length</td>
+<td>the length octet (BBAC-1 8.3.1.37)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="9-not-written">9. Not written</h2>
+<ul>
+<li>The <abbr class="gl" tabindex="0" title="Message indicator: the value that changes with each call and keys its encryption. It travels in the PI header." data-more="../dev/glossary.html#t-mi">message indicator</abbr> of MAC_PTT and of the ESS is not used (no decryption).</li>
+<li>The control channel on a <abbr class="gl" tabindex="0" title="Time division multiple access. A DMR channel carries two conversations by alternating them in 30 ms slots." data-more="../dev/glossary.html#t-tdma">TDMA</abbr> carrier (CCH S-ISCH, LCCH).</li>
+<li>Inbound (H-CPM) <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">transmit</abbr>.</li>
+</ul>
+</div>
+		<nav class="prev-next"></nav>
+		<p class="muted small"><a href="https://github.com/pyopower/M17Forge/blob/main/docs/spec/p25-phase2.md">Vedi il sorgente di questa pagina</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="In questa pagina">
+		<p class="eyebrow">In questa pagina</p>
+		<ul><li class="l2"><a href="#1-on-air-bbab-4">1. On air (BBAB 4)</a></li><li class="l2"><a href="#2-bursts-and-the-superframe-bbac-33-4">2. Bursts and the superframe (BBAC 3.3, 4)</a></li><li class="l2"><a href="#3-isch-and-duid-bbac-54-55">3. ISCH and DUID (BBAC 5.4, 5.5)</a></li><li class="l2"><a href="#4-scrambling-bbac-1-725">4. Scrambling (BBAC-1 7.2.5)</a></li><li class="l2"><a href="#5-voice-and-ess-bbac-1-annex-e">5. Voice and ESS (BBAC-1 annex E)</a></li><li class="l2"><a href="#6-signaling-bbac-56-8">6. Signaling (BBAC 5.6, 8)</a></li><li class="l2"><a href="#7-the-engine-corep25p25p2_rxc">7. The engine (core/p25/p25p2_rx.c)</a></li><li class="l3"><a href="#71-reasons-for-silence">7.1 Reasons for silence</a></li><li class="l3"><a href="#72-in-the-radio">7.2 In the radio</a></li><li class="l2"><a href="#8-choices-where-the-standard-is-unclear">8. Choices where the standard is unclear</a></li><li class="l2"><a href="#9-not-written">9. Not written</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer">
+	<div class="wrap footer-help">
+		<a class="help-card" href="https://t.me/+LKcCbWGRnoU4ODg0" target="_blank" rel="noopener">
+			<span class="icon icon-telegram help-card-icon" aria-hidden="true"></span>
+			<span><strong>Unisciti alla comunità M17Forge</strong><span class="small muted">Domande, aiuto con la tua radio e novità, su Telegram.</span></span>
+		</a>
+		<a class="help-card" href="https://github.com/pyopower/M17Forge/issues/new/choose" target="_blank" rel="noopener">
+			<span class="icon icon-github help-card-icon" aria-hidden="true"></span>
+			<span><strong>Hai trovato un bug? Vuoi che la tua radio sia supportata?</strong><span class="small muted">Apri una segnalazione su GitHub.</span></span>
+		</a>
+		<div class="help-card share-card">
+			<div>
+				<strong>Condividi M17Forge</strong>
+				<div class="share-links" data-url="https://pyopower.github.io/M17Forge/it/">
+					<button type="button" class="share-native" hidden>Condividi…</button>
+					<a href="https://wa.me/?text=https://pyopower.github.io/M17Forge/it/" target="_blank" rel="noopener">WhatsApp</a>
+					<a href="https://t.me/share/url?url=https://pyopower.github.io/M17Forge/it/" target="_blank" rel="noopener">Telegram</a>
+					<a href="https://www.facebook.com/sharer/sharer.php?u=https://pyopower.github.io/M17Forge/it/" target="_blank" rel="noopener">Facebook</a>
+					<a href="https://x.com/intent/post?url=https://pyopower.github.io/M17Forge/it/" target="_blank" rel="noopener">X</a>
+					<button type="button" class="share-copy" data-done="Copiato" hidden>Copia link</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+	<div class="wrap footer-row">
+		<p>RadioFoundry ha licenza MIT · <a href="https://github.com/pyopower/M17Forge">Codice sorgente</a> · <a href="https://t.me/+LKcCbWGRnoU4ODg0" target="_blank" rel="noopener">Comunità</a> · <a href="../../../it/docs/index.html">Documenti</a></p>
+		<p class="build-stamp"><a href="https://github.com/pyopower/M17Forge/releases/tag/v26.12.25">Firmware v26.12.25</a> · <a href="https://github.com/pyopower/M17Forge/releases">Novità</a> · <a href="https://github.com/pyopower/M17Forge/commit/6ddebf090aa01daa562c4814b3b773f5fa893783">6ddebf09</a> · <time datetime="2026-12-26T12:33Z">2026-12-26 12:33 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../../static/js/site.js?v=c52b1618eb"></script>
+
+</body>
+</html>
