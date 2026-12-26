@@ -219,7 +219,7 @@ enum { AIR_HEARD_NONE, AIR_HEARD_PENDING, AIR_HEARD_PLAYED, AIR_HEARD_OTHER };
 static const uint32_t vfo_start_hz[] = { 146520000, 145500000, 446000000, 433500000 };
 
 // Used ahead of their definitions by the emergency and trunking code
-static void fmr_off(radio_sm_t *sm, bool retune, uint32_t now_ms);
+static void tool_off(radio_sm_t *sm, bool retune, uint32_t now_ms);
 static void ptt_down(radio_sm_t *sm, uint32_t now_ms);
 static void ptt_release(radio_sm_t *sm, bool roger, uint32_t now_ms);
 
@@ -7867,10 +7867,11 @@ static void ptt_down(radio_sm_t *sm, uint32_t now_ms)
 	if (sm->ptt) {
 		return;
 	}
-#if CONFIG_FM_RADIO
-	// PTT talks on the channel or VFO the FM radio's station replaced; one that can't is refused with the station on
-	if (sm->view.fmr && !sm->fmr_ch.rx_only && !radio_bcast_tx_refused(sm->fmr_ch.tx_hz)) {
-		fmr_off(sm, true, now_ms);
+#if RADIO_TOOL_CH
+	// PTT talks on the channel or VFO the FM radio's station or the pager replaced; one that can't is refused with
+	// them on
+	if ((sm->view.fmr || sm->view.pager) && !sm->tool_ch.rx_only && !radio_bcast_tx_refused(sm->tool_ch.tx_hz)) {
+		tool_off(sm, true, now_ms);
 	}
 #endif
 #if CONFIG_DMR_TRUNK
@@ -9078,8 +9079,8 @@ static void persist(radio_sm_t *sm, uint32_t now_ms)
 	if (sm->hotspot) {
 		return;		// the hotspot's frequencies are the host's, not the radio's
 	}
-	if (sm->view.fmr) {
-		return;		// the FM radio's station isn't the channel: a start is never on it
+	if (sm->view.fmr || sm->view.pager) {
+		return;		// the FM radio's station or the pager isn't the channel: a start is never on it
 	}
 	settings_t *st = settings_begin();
 	bool vfo = sm->view.vfo;
@@ -9424,7 +9425,7 @@ static void reload(radio_sm_t *sm, uint32_t now_ms)
 {
 	settings_t *st = &st_copy;
 	roam_cancel(sm, now_ms);	// back to the site the search started from first
-	fmr_off(sm, false, now_ms);	// the channel it replaced is the one read again, and tuned below
+	tool_off(sm, false, now_ms);	// the channel it replaced is the one read again, and tuned below
 	settings_read(st);
 #if CONFIG_DMR_ROAMING
 	memcpy(sm->roam_zones, st->roam_zones, sizeof(sm->roam_zones));
@@ -10005,6 +10006,7 @@ static const uint8_t req_flags[RREQ_COUNT] = {
 	[RREQ_PANO] = RQ_ALERT,
 	[RREQ_FMR] = RQ_KEEP_ROAM,
 	[RREQ_FMR_SEEK] = RQ_KEEP_ROAM,
+	[RREQ_PAGER] = RQ_KEEP_ROAM,
 #if CONFIG_HOTSPOT_YSF
 	[RREQ_HS_YSF_KEY] = RQ_ALERT,		// the hotspot's network traffic, not the user
 	[RREQ_HS_YSF_ABORT] = RQ_ALERT,
@@ -10038,21 +10040,27 @@ static const uint8_t req_flags[RREQ_COUNT] = {
 	[RREQ_DMR_HEAR_ALL] = RQ_SELECTED,
 };
 
-#if CONFIG_FM_RADIO
-// --- Tools > FM radio (docs/spec/airband-and-broadcast.md 4.6), after the FM radio of RadioWorks (W2WFP, MIT) ---
+#if RADIO_TOOL_CH
+// --- Tools > FM radio (docs/spec/airband-and-broadcast.md 4.6), after the FM radio of RadioWorks (W2WFP, MIT), and
+// Tools > Pager (docs/spec/pocsag.md 7) ---
 //
-// view.ch becomes the station, an FM, receive only channel, and the channel or VFO it replaced comes back when the
-// screen ends it, PTT is pressed, or anything else retunes the radio. persist() saves nothing of it
-static void fmr_off(radio_sm_t *sm, bool retune, uint32_t now_ms)
+// view.ch becomes the station or the paging frequency, a receive only channel, and the channel or VFO it replaced
+// comes back when the screen ends it, PTT is pressed, or anything else retunes the radio. persist() saves nothing of it
+static void tool_off(radio_sm_t *sm, bool retune, uint32_t now_ms)
 {
-	if (!sm->view.fmr) {
+	if (!sm->view.fmr && !sm->view.pager) {
 		return;
 	}
+#if CONFIG_FM_RADIO
 	radio_fmr_seek(0, 0);
-	sm->view.fmr = false;
-	sm->view.ch = sm->fmr_ch;
-	sm->view.vfo = sm->fmr_vfo;
-	sm->base_mode = sm->fmr_base_mode;	// tune() set the station's FM there
+#endif
+#if CONFIG_POCSAG
+	radio_pocsag_pager(NULL);
+#endif
+	sm->view.fmr = sm->view.pager = false;
+	sm->view.ch = sm->tool_ch;
+	sm->view.vfo = sm->tool_vfo;
+	sm->base_mode = sm->tool_base_mode;	// tune() set the station's FM there
 	set_temporary(sm);
 	if (retune) {
 		tune(sm, now_ms);
@@ -10060,10 +10068,32 @@ static void fmr_off(radio_sm_t *sm, bool retune, uint32_t now_ms)
 	changed(sm);
 }
 
+// The channel or VFO aside, view.ch a receive only channel of this name and mode
+static void tool_on(radio_sm_t *sm, const char *name, uint8_t mode, uint32_t now_ms)
+{
+	tool_off(sm, false, now_ms);
+	scan_stop(sm, true, now_ms);		// a scan or dual watch ends where it started
+	sm->tool_ch = sm->view.ch;
+	sm->tool_vfo = sm->view.vfo;
+	sm->tool_base_mode = sm->base_mode;
+	channel_t *c = &sm->view.ch;
+	memset(c, 0, sizeof(*c));
+	strcpy(c->name, name);			// fits CODEPLUG_NAME_LEN
+	c->mode = mode;
+	c->bw = RADIO_BW_25K;
+	c->rx_only = true;
+	c->power = CODEPLUG_POWER_DEFAULT;
+	c->timeslot = 1;
+	sm->view.vfo = false;
+}
+
+#if CONFIG_FM_RADIO
 static void fmr_tune(radio_sm_t *sm, uint32_t hz, bool busy, uint32_t now_ms)
 {
 	if (hz == 0) {
-		fmr_off(sm, true, now_ms);
+		if (sm->view.fmr) {
+			tool_off(sm, true, now_ms);
+		}
 		return;
 	}
 	if (busy || sm->ptt || !radio_bcast_band(hz)) {
@@ -10071,19 +10101,7 @@ static void fmr_tune(radio_sm_t *sm, uint32_t hz, bool busy, uint32_t now_ms)
 	}
 	radio_fmr_seek(0, 0);
 	if (!sm->view.fmr) {
-		scan_stop(sm, true, now_ms);	// FM only: a scan or dual watch ends where it started
-		sm->fmr_ch = sm->view.ch;
-		sm->fmr_vfo = sm->view.vfo;
-		sm->fmr_base_mode = sm->base_mode;
-		channel_t *c = &sm->view.ch;
-		memset(c, 0, sizeof(*c));
-		strcpy(c->name, "FM radio");	// fits CODEPLUG_NAME_LEN
-		c->mode = RADIO_MODE_FM;
-		c->bw = RADIO_BW_25K;
-		c->rx_only = true;
-		c->power = CODEPLUG_POWER_DEFAULT;
-		c->timeslot = 1;
-		sm->view.vfo = false;
+		tool_on(sm, "FM radio", RADIO_MODE_FM, now_ms);
 		sm->view.fmr = true;
 	}
 	sm->view.ch.rx_hz = sm->view.ch.tx_hz = hz;
@@ -10091,8 +10109,37 @@ static void fmr_tune(radio_sm_t *sm, uint32_t hz, bool busy, uint32_t now_ms)
 	radio_fmr_tuned();
 	changed(sm);
 }
+#endif
+
+#if CONFIG_POCSAG
+// The pager on hz with sm->pager_cfg, 0 ends it. On the same frequency only the
+// configuration changes: the pages it has stay
+static void pager_tune(radio_sm_t *sm, uint32_t hz, bool busy, uint32_t now_ms)
+{
+	if (hz == 0) {
+		if (sm->view.pager) {
+			tool_off(sm, true, now_ms);
+		}
+		return;
+	}
+	if (busy || sm->ptt || !radio_pocsag_fits() || !board_in_band(hz, false) || radio_listen_band(hz)) {
+		return;
+	}
+	bool same = sm->view.pager && sm->view.ch.rx_hz == hz;
+	if (!sm->view.pager) {
+		tool_on(sm, "Pager", RADIO_MODE_POCSAG, now_ms);
+		sm->view.pager = true;
+	}
+	radio_pocsag_pager(&sm->pager_cfg);
+	if (!same) {
+		sm->view.ch.rx_hz = sm->view.ch.tx_hz = hz;
+		tune(sm, now_ms);
+	}
+	changed(sm);
+}
+#endif
 #else
-static void fmr_off(radio_sm_t *sm, bool retune, uint32_t now_ms) { (void)sm; (void)retune; (void)now_ms; }
+static void tool_off(radio_sm_t *sm, bool retune, uint32_t now_ms) { (void)sm; (void)retune; (void)now_ms; }
 #endif
 
 // --- The requests' own work (radio_sm_request). busy: transmitting, a hotspot or the air bench has the radio ---
@@ -10745,7 +10792,7 @@ void radio_sm_request(radio_sm_t *sm, const radio_req_t *req, uint32_t now_ms)
 #endif
 	if ((flags & RQ_RETUNES) != 0 || req->type == RREQ_SCAN || req->type == RREQ_SCAN_VFO || req->type == RREQ_DUAL ||
 	    req->type == RREQ_HS_ENTER || (req->type == RREQ_TETRA && req->arg != 0) || (req->type == RREQ_PANO && req->arg != 0)) {
-		fmr_off(sm, true, now_ms);	// the channel or VFO back before the change starts from it
+		tool_off(sm, true, now_ms);	// the channel or VFO back before the change starts from it
 	}
 	if ((flags & RQ_RETUNES) != 0) {
 		scan_stop(sm, dual_running(sm), now_ms);	// dual watch: the change starts from the selected one
@@ -10798,6 +10845,7 @@ void radio_sm_request(radio_sm_t *sm, const radio_req_t *req, uint32_t now_ms)
 	case RREQ_OOK: ook_request(sm, req); break;
 #endif
 #if CONFIG_POCSAG
+	case RREQ_PAGER: pager_tune(sm, (uint32_t)req->arg, busy, now_ms); break;
 	case RREQ_POCSAG_PAGE: pocsag_page_request(sm, req, busy, now_ms); break;
 #endif
 #if CONFIG_YSF

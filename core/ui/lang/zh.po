@@ -104,7 +104,7 @@ msgctxt "ABOUT_VALUE_HWOPT_UNSET"
 msgid "not set"
 msgstr "未设置"
 
-#: core/ui/fmt.c core/ui/ui_aprs.c core/ui/ui_menus.c core/ui/ui_satellite.c core/ui/ui_screens.c core/ui/ui_tetra.c
+#: core/ui/fmt.c core/ui/ui_aprs.c core/ui/ui_menus.c core/ui/ui_pager.c core/ui/ui_satellite.c core/ui/ui_screens.c core/ui/ui_tetra.c
 msgctxt "VALUE_OFF"
 msgid "Off"
 msgstr "关"
@@ -1004,7 +1004,7 @@ msgctxt "APRS_LABEL_NMEA_ON_USB"
 msgid "NMEA on USB"
 msgstr "USB NMEA"
 
-#: core/ui/ui_aprs.c core/ui/ui_menus.c core/ui/ui_screens.c core/ui/ui_tetra.c
+#: core/ui/ui_aprs.c core/ui/ui_menus.c core/ui/ui_pager.c core/ui/ui_screens.c core/ui/ui_tetra.c
 msgctxt "VALUE_ON"
 msgid "On"
 msgstr "开"
@@ -1609,7 +1609,7 @@ msgctxt "TITLE_FM_RADIO"
 msgid "FM radio"
 msgstr "调频广播"
 
-#: core/ui/ui_fmradio.c
+#: core/ui/ui_fmradio.c core/ui/ui_pager.c
 msgctxt "FMR_BODY_PAUSED"
 msgid "Paused"
 msgstr "已暂停"
@@ -1704,7 +1704,7 @@ msgctxt "TETRA_TITLE_MEM"
 msgid "Memory"
 msgstr "存储"
 
-#: core/ui/ui_fmradio.c core/ui/ui_ook.c core/ui/ui_tetra.c
+#: core/ui/ui_fmradio.c core/ui/ui_ook.c core/ui/ui_pager.c core/ui/ui_tetra.c
 msgctxt "OOK_HINT_EDIT"
 msgid "OK change  Back"
 msgstr "OK修改  返回"
@@ -2739,7 +2739,7 @@ msgctxt "CHAN_TOAST_NAC_REPEATER"
 msgid "F7F is for repeaters"
 msgstr "F7F 仅用于中继台"
 
-#: core/ui/ui_menus.c
+#: core/ui/ui_menus.c core/ui/ui_pager.c
 msgctxt "CHAN_TOAST_POCSAG_RIC_MAX"
 msgid "RICs go up to 2097151"
 msgstr "RIC 最大为 2097151"
@@ -3883,6 +3883,11 @@ msgstr "收到的区域/信道"
 msgctxt "OOK_TITLE"
 msgid "OOK remote"
 msgstr "OOK开关"
+
+#: core/ui/ui_menus.c core/ui/ui_pager.c
+msgctxt "PAGER_TITLE"
+msgid "Pager"
+msgstr "BP机"
 
 #: core/ui/ui_menus.c core/ui/ui_pano.c
 msgctxt "PANO_TITLE"
@@ -5124,12 +5129,12 @@ msgctxt "YSF_WX_ROOMS_HINT"
 msgid "OK connect  Back"
 msgstr "OK 连接  返回"
 
-#: core/ui/ui_ook.c core/ui/ui_tetra.c
+#: core/ui/ui_ook.c core/ui/ui_pager.c core/ui/ui_tetra.c
 msgctxt "OOK_WHY_FOREIGN"
 msgid "Another firmware's codeplug: not saved"
 msgstr "其他固件的码表：未保存"
 
-#: core/ui/ui_ook.c core/ui/ui_tetra.c
+#: core/ui/ui_ook.c core/ui/ui_pager.c core/ui/ui_tetra.c
 msgctxt "OOK_WHY_BUSY"
 msgid "Busy saving: try again"
 msgstr "正在保存：请重试"
@@ -5174,7 +5179,7 @@ msgctxt "OOK_HINT_LIST"
 msgid "OK arm  # edit  Back"
 msgstr "OK选用  #编辑  返回"
 
-#: core/ui/ui_ook.c
+#: core/ui/ui_ook.c core/ui/ui_pager.c
 msgctxt "OOK_LABEL_FREQ"
 msgid "Frequency"
 msgstr "频率"
@@ -5223,6 +5228,56 @@ msgstr "0 1 2=F  上/下  OK"
 msgctxt "OOK_HINT_BITS"
 msgid "0 1 set  Up/Dn move  OK"
 msgstr "0 1  上/下  OK"
+
+#: core/ui/ui_pager.c
+msgctxt "PAGER_BODY_WAITING"
+msgid "Waiting for pages"
+msgstr "等待信息"
+
+#: core/ui/ui_pager.c
+msgctxt "PAGER_BODY_NO_RIC"
+msgid "Your RIC goes in the settings: #"
+msgstr "在设置中输入RIC: #"
+
+#: core/ui/ui_pager.c
+msgctxt "PAGER_BODY_HEARD"
+msgid "Network heard: "
+msgstr "收到网络: "
+
+#: core/ui/ui_pager.c
+msgctxt "PAGER_BODY_NEWS"
+msgid "News "
+msgstr "公告 "
+
+#: core/ui/ui_pager.c
+msgctxt "PAGER_HINT"
+msgid "OK messages  # settings"
+msgstr "OK 信息  # 设置"
+
+#: core/ui/ui_pager.c
+msgctxt "PAGER_ROW_ALL"
+msgid "Show all pages"
+msgstr "显示全部信息"
+
+#: core/ui/ui_pager.c
+msgctxt "PAGER_ROW_NEWS"
+msgid "News"
+msgstr "公告"
+
+#: core/ui/ui_pager.c
+msgctxt "PAGER_ROW_ZONE"
+msgid "Time zone"
+msgstr "时区"
+
+#: core/ui/ui_pager.c
+msgctxt "PAGER_VALUE_ZONE_NET"
+msgid "Network's"
+msgstr "网络时区"
+
+#: core/ui/ui_pager.c
+msgctxt "PAGER_TOAST_FREQ"
+msgid "Outside this radio's bands"
+msgstr "超出本机频段"
 
 #: core/ui/ui_pano.c
 msgctxt "PANO_STARTING"

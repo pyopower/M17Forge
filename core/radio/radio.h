@@ -569,6 +569,7 @@ typedef struct {
 	// Tools > FM radio (CONFIG_FM_RADIO): view.ch is its station, an FM, receive only channel, never saved; the channel
 	// or VFO comes back when it ends
 	bool fmr;
+	bool pager;			// the same for Tools > Pager (CONFIG_POCSAG): view.ch is the paging frequency
 	uint32_t bcast_khz;		// what the receiver reports it is tuned to, for the debug link (0 = not playing)
 #if CONFIG_DMR
 	radio_dmr_view_t dmr;
@@ -758,6 +759,9 @@ void radio_req_ook(const ook_mem_t *m);
 #endif
 #if CONFIG_DMR
 #if CONFIG_POCSAG
+// Tools > Pager: hear the paging network on hz as cfg says, 0 = back to the channel or VFO (cfg NULL). Asked again on
+// the same frequency it only takes cfg. The pages: ui_svc_pager_item (radio_pocsag.h)
+void radio_req_pager(uint32_t hz, const pager_cfg_t *cfg);
 // Send text as an alphanumeric page to ric on the POCSAG channel tuned to rx_hz (radio_pocsag.h): false when it can't
 // be queued; refused later (another channel, busy, TX not allowed) nothing goes out
 bool radio_req_pocsag_page(uint32_t ric, const char *text, uint32_t rx_hz);

@@ -14,7 +14,7 @@
 #define POCSAG_PREAMBLE_BITS	576u		// at least: 1010... (M.584 annex 1, 4.1)
 #define POCSAG_BATCH_WORDS	16u		// 8 frames of 2 codewords after each sync
 #define POCSAG_RIC_MAX		0x1FFFFFu	// 21 bits
-#define POCSAG_TEXT_MAX		80u
+#define POCSAG_TEXT_MAX		84u		// a network's 80, and what its news put in front
 
 // What a message's bits are read as. The function bits pick it by the usual convention: 0 numeric, 3 alphanumeric;
 // 1 and 2 are tone-only alerts unless message words follow, which are then read as alphanumeric

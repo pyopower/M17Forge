@@ -110,6 +110,16 @@ static void core_section(const radio_view_t *v, dl_text_t *t)
 			f.pty, f.name, f.text);
 	}
 #endif
+#if CONFIG_POCSAG
+	if (v->pager) {
+		pager_item_t it;
+		char label[PAGER_LABEL_MAX + 1];
+		dl_text(t, "pager=1\npager.heard=%u\npager.items=%u\n", (unsigned)v->pocsag.pages, ui_svc_pager_count());
+		if (ui_svc_pager_item(0, &it, label))
+			dl_text(t, "pager.ric=%u\npager.mine=%u\npager.rubric=%u\npager.text=%s\n", (unsigned)it.ric, it.mine,
+				it.rubric, it.text);
+	}
+#endif
 	dl_text(t, "vfo=%u\nvfo_index=%u\nauto_mode=%u\n", v->vfo, v->vfo_index, v->auto_mode);
 #if CONFIG_SATELLITE_TLE
 	radio_satellite_view_t satellite;

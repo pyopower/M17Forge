@@ -51,6 +51,8 @@ CONFIG_DSTAR ?= y
 CONFIG_YSF ?= y
 # TETRA receive (docs/spec/tetra.md), in the same idle memory: this radio's discriminator copy runs wide enough for it
 CONFIG_TETRA ?= y
+# POCSAG paging and Tools > Pager (docs/spec/pocsag.md), in the DMR vocoder's memory
+CONFIG_POCSAG ?= y
 CONFIG_NET_HTTP ?= n
 CONFIG_NET_HTTP_GZIP ?= n
 CONFIG_NET_WEBCTL ?= n

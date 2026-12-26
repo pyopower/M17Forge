@@ -1691,6 +1691,64 @@ void radio_req_fmr(uint32_t hz)
 	changed();
 }
 void radio_req_fmr_seek(int8_t dir) { radio_req_fmr(dir > 0 ? 98000000u : 96200000u); }
+#if CONFIG_POCSAG
+// Tools > Pager, with the pager itself (core/pocsag/pager.c) and the pages the tokens put on the air
+static bool pocsag_radio;	// the "pocsag" token
+static pager_t sim_pager;
+static uint32_t pager_hz;
+bool radio_pocsag_fits(void) { return pocsag_radio; }
+void radio_req_pager(uint32_t hz, const pager_cfg_t *cfg)
+{
+	if (hz == 0) {
+		if (view.pager) {
+			view.pager = false;
+			view.ch = fmr_back;
+			view.vfo = fmr_back_vfo;
+			changed();
+		}
+		return;
+	}
+	if (!view.pager) {
+		fmr_back = view.ch;
+		fmr_back_vfo = view.vfo;
+		memset(&view.ch, 0, sizeof view.ch);
+		memset(&sim_pager, 0, sizeof sim_pager);
+		strcpy(view.ch.name, "Pager");
+		view.ch.mode = RADIO_MODE_POCSAG;
+		view.ch.rx_only = true;
+		view.vfo = false;
+		view.pager = true;
+		view.pocsag.pages = 0;
+	}
+	sim_pager.cfg = *cfg;
+	view.ch.rx_hz = view.ch.tx_hz = pager_hz = hz;
+	view.rssi_dbm = -91;
+	changed();
+}
+uint8_t ui_svc_pager_count(void) { return view.pager ? pager_count(&sim_pager) : 0; }
+bool ui_svc_pager_item(uint8_t i, pager_item_t *it, char label[PAGER_LABEL_MAX + 1])
+{
+	const pager_item_t *p = view.pager ? pager_item(&sim_pager, i) : NULL;
+	if (p == NULL)
+		return false;
+	*it = *p;
+	strcpy(label, pager_label(&sim_pager, p->rubric));
+	return true;
+}
+void ui_svc_pager_clocks(pager_clock_t *utc, pager_clock_t *local) { *utc = sim_pager.utc; *local = sim_pager.local; }
+static void add_message(uint32_t src, const char *text);
+static void sim_page(uint32_t ric, const char *text)
+{
+	pocsag_page_t p = { .ric = ric, .fn_bits = 3, .type = POCSAG_ALPHA };
+	if (!view.pager)
+		return;
+	p.len = (uint8_t)strlen(text);
+	strcpy(p.text, text);
+	view.pocsag.pages++;
+	if (pager_take(&sim_pager, &p, now_ms) == PAGER_ALERT)
+		add_message(ric, sim_pager.msg[0].text);
+}
+#endif
 #if CONFIG_FM_RADIO
 void ui_svc_fmr_view(radio_fmr_view_t *v)
 {
@@ -3193,7 +3251,11 @@ void sim_reset(const sim_geom_t *g, sim_map_t map)
 	soft_volume = false;
 	view.volume = -1;	// no level passed on yet (power-up)
 	view.volume_src = RVOL_KNOB;
-	view.fmr = view.bcast = false;
+	view.fmr = view.bcast = view.pager = false;
+#if CONFIG_POCSAG
+	pocsag_radio = false;
+	memset(&sim_pager, 0, sizeof sim_pager);
+#endif
 	memset(sim_kv, 0, sizeof sim_kv);
 	bcast_rx = false;
 	p25_radio = false;
@@ -4412,6 +4474,27 @@ static bool run_token(char *t, char *err, size_t len)
 		board.radio = &am_radio;
 		return true;
 	}
+#if CONFIG_POCSAG
+	if (strcmp(t, "pocsag") == 0) {		// this radio receives paging
+		pocsag_radio = true;
+		return true;
+	}
+	if (strcmp(t, "page") == 0) {		// a page for RIC 1234567 on the network
+		sim_page(1234567, "N0CALL: the net starts at 21:00 on the repeater, bring news");
+		return true;
+	}
+	if (strcmp(t, "pagenews") == 0) {	// its news, with the rubric's name, and another's page
+		sim_page(4512, "1&*EY.Dmvtufs");
+		sim_page(4520, "&!O1DBMM!25185/1!DR!EY");
+		sim_page(7654321, "N0CALL: not for you");
+		return true;
+	}
+	if (strcmp(t, "pagetime") == 0) {	// its clock: 2026-12-26 14:32 there, 13:32 UTC
+		sim_page(208, "XTIME=1432261226XTIME=1432261226");
+		sim_page(200, "XTIME=1332261226XTIME=1332261226");
+		return true;
+	}
+#endif
 	if (strcmp(t, "bcast") == 0) {		// this radio has a broadcast FM receiver
 		bcast_rx = true;
 		return true;

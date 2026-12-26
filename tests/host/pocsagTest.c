@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "pocsag/pager.h"
 #include "pocsag/pocsag_engine.h"
 #include "air/air_syms.h"
 #include "air/air_framer.h"
@@ -310,8 +311,99 @@ static void testEndToEnd(uint16_t baud)
 	}
 }
 
+// ── The pager (pager.h) ──
+static pager_t pg;
+static int take(uint32_t ric, uint8_t fn, const char *t, uint32_t ms)
+{
+	pocsag_page_t p = mk(ric, fn, fn ? POCSAG_ALPHA : POCSAG_NUMERIC, t);
+
+	return pager_take(&pg, &p, ms);
+}
+
+static void testPager(void)
+{
+	pager_date_t d;
+	const pager_item_t *it;
+	char t[POCSAG_TEXT_MAX + 1];
+
+	// The calendar, both ways, a day at a time over the leap years of 2024-2100
+	for (uint32_t s = 1704067200u, bad = 0; s < 4133980800u; s += 86399u) {
+		pager_date(s, &d);
+		bad += pager_epoch(&d) != s || d.month < 1 || d.month > 12 || d.day < 1 || d.day > 31;
+		if (bad == 1)
+			CHECK(false, "date of %u", s);
+		if (bad)
+			break;
+	}
+	pager_date(1798286400u, &d);
+	CHECK(d.year == 2026 && d.month == 12 && d.day == 26 && d.hour == 12 && !d.min && !d.sec, "2026-12-26 12:00");
+
+	memset(&pg, 0, sizeof pg);
+	pg.cfg = (pager_cfg_t){ .ric = { 130035 }, .news = true };
+	CHECK(take(2504, 0, "120001   261226", 5) == PAGER_NOTHING && pg.utc.set && pg.utc.s == 1798286401u && pg.utc.ms == 5,
+	      "time, numeric");
+	CHECK(take(208, 3, "XTIME=1301261226XTIME=1301261226", 9) == PAGER_NOTHING && pg.local.s == 1798290060u, "XTIME");
+	pg.utc.set = false;
+	CHECK(take(216, 3, "YYYYMMDDHHMMSS261226120200", 9) == PAGER_NOTHING && pg.utc.set && pg.utc.s == 1798286520u, "AlphaPoc");
+	pg.utc.set = pg.local.set = false;
+	take(2504, 0, "250001   261226", 5);
+	take(2504, 0, "120001   310226", 5);
+	take(2504, 0, "12", 5);
+	take(200, 3, "XTIME=", 5);
+	take(224, 3, "YYYYMMDDHHMMSS2612261202", 5);
+	CHECK(!pg.utc.set && !pg.local.set && pager_count(&pg) == 0, "no such time");
+
+	// A rubric's name and its news, 1 added to every character
+	CHECK(take(4512, 3, "1&*EY.Dmvtufs", 10) == PAGER_NOTHING && strcmp(pager_label(&pg, 7), "DX-Cluster") == 0, "rubric");
+	CHECK(take(4520, 3, "&!EM1BB;!25/185", 20) == PAGER_SHOWN && (it = pager_item(&pg, 0)) != NULL && it->rubric == 7 &&
+	      it->slot == 1 && strcmp(it->text, "DL0AA: 14.074") == 0, "news");
+	CHECK(take(4520, 3, "&\"tfdpoe", 30) == PAGER_SHOWN && take(4520, 3, "&!gjstu", 40) == PAGER_SHOWN &&
+	      pager_count(&pg) == 2 && strcmp(pager_item(&pg, 0)->text, "first") == 0 &&
+	      strcmp(pager_item(&pg, 1)->text, "second") == 0, "news in its place again");
+	// Umlauts and the sharp s, whose letter is DEL in the news
+	CHECK(take(4520, 3, "'!|\x7F", 50) == PAGER_SHOWN && strcmp(pager_item(&pg, 0)->text, "\xE4\xDF") == 0, "letters");
+
+	// The user's pages: once, though two transmitters send them
+	CHECK(take(130036, 3, "not mine", 60) == PAGER_NOTHING, "another's");
+	CHECK(take(130035, 3, "c31ag: Gr}~e", 1000) == PAGER_ALERT && take(130035, 3, "c31ag: Gr}~e", 9000) == PAGER_NOTHING &&
+	      strcmp(pager_item(&pg, 0)->text, "c31ag: Gr\xFC\xDF" "e") == 0 && pager_item(&pg, 0)->mine, "mine");
+	CHECK(take(130035, 3, "c31ag: Gr}~e", 1000 + PAGER_REPEAT_MS) == PAGER_ALERT, "the same later");
+	CHECK(take(130035, 0, "0123-45", 200000) == PAGER_ALERT && strcmp(pager_item(&pg, 0)->text, "0123-45") == 0, "numeric");
+	// Everyone's, which never push out the user's own
+	pg.cfg.all = true;
+	for (unsigned i = 0; i < 20; i++) {
+		snprintf(t, sizeof t, "other %u", i);
+		take(5000 + i, 3, t, 210000 + i);
+	}
+	unsigned mine = 0;
+	for (uint8_t i = 0; i < pg.nmsg; i++)
+		mine += pg.msg[i].mine;
+	CHECK(pg.nmsg == PAGER_MSGS && mine == 3 && strcmp(pager_item(&pg, 0)->text, "other 19") == 0, "%u mine kept", mine);
+	for (unsigned i = 0; i < 9; i++) {
+		snprintf(t, sizeof t, "mine %u", i);
+		CHECK(take(130035, 3, t, 220000 + i) == PAGER_ALERT, "%s", t);
+	}
+	CHECK(take(6000, 3, "no room", 230000) == PAGER_NOTHING && pg.nmsg == PAGER_MSGS &&
+	      strcmp(pager_item(&pg, 0)->text, "mine 8") == 0 && strcmp(pager_item(&pg, 5)->text, "mine 3") == 0, "the last six");
+	CHECK(pager_item(&pg, pager_count(&pg)) == NULL, "past the end");
+	pg.cfg.news = false;
+	CHECK(take(4520, 3, "'!off", 240000) == PAGER_NOTHING, "news off");
+	// The longest texts, and more names than are kept
+	memset(t, 'x', sizeof t - 1);
+	t[sizeof t - 1] = 0;
+	CHECK(take(130035, 3, t, 250000) == PAGER_ALERT && strcmp(pager_item(&pg, 0)->text, t) == 0, "84 characters");
+	for (unsigned i = 0; i < 40; i++) {
+		memcpy(t, "1 *", 3);
+		t[1] = (char)(0x20 + i);
+		take(4512, 3, t, 260000);
+	}
+	CHECK(strcmp(pager_label(&pg, 40), "wwwwwwwwwww") == 0 && pager_label(&pg, 1)[0] == 0 && pager_label(&pg, 0)[0] == 0,
+	      "names");
+}
+
 int main(void)
 {
+	testPager();
 	testCodewords();
 	testLayout();
 	testEndToEnd(1200);

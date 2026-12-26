@@ -13,7 +13,7 @@ with new modes added:
 | **D-STAR** | DV voice, 4800 bit/s GMSK | ✅ via your own hotspot | ✅ UR, RPT1, RPT2 | ✅ reflectors, echo | Frames and engine by lyra XE1POC (GPL-3.0); RadioFoundry's 2400 bit/s MBE codec in software |
 | **YSF** (System Fusion) | DN, V/D-1 and VW voice, DG-ID | ✅ | ✅ DG-ID, data type | ✅ rooms, **WIRES-X** from the radio | Frames, FEC, engine and WIRES-X by lyra XE1POC (GPL-3.0); voice through the radio's DMR vocoder |
 | **dPMR** | Mode 1 voice (ETSI TS 102 658) | ✅ | ✅ | — | On the NXDN engine; late entry |
-| **POCSAG** | 1200 bit/s paging | — | ✅ RIC | — | Pages land in Messages; messages go out as pages |
+| **POCSAG** | 1200 bit/s paging, and a **DAPNET pager** (**Tools > Pager**) | — | ✅ RIC | ✅ RX | Your pages, the network's news and its clock on a screen of its own; messages go out as pages from a channel |
 | **OOK remote** | Fixed-code 433 MHz remotes | — | 16 memories | — | Garage doors, lamps, sockets (EV1527, PT2262, binary) |
 | **TETRA** (DM-32UV, receive only) | Networks (TMO) and direct mode (DMO), unencrypted calls | ✅ | 16 memories | — | Demodulator, protocol and speech decoder in software; the voice needs a free file from ETSI ([below](#using-tetra-dm-32uv)) |
 | **FM radio** (DM-32UV, receive only) | Broadcast stations, **Tools > FM radio**, with RDS | ✅ | 20 memories | — | The radio's own RDA5807M receiver; RDS decoder from WaveX and EA7JRS, screen after RadioWorks |
@@ -38,11 +38,11 @@ Your files never leave your computer: the installer and the tools send nothing t
 
 | Radio | M17 | D-STAR | YSF | dPMR | POCSAG | OOK remote | TETRA RX | Tried on air |
 |---|---|---|---|---|---|---|---|---|
-| TYT MD-UV380 / MD-UV390 / Retevis RT3S (5 W) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | ✅ M17 voice through a hotspot to an M17 echo; dPMR TX and RX against an SDR; OOK with a real lamp receiver; D-STAR and YSF voice and WIRES-X through an MMDVM hotspot. ⚠️ POCSAG not yet |
+| TYT MD-UV380 / MD-UV390 / Retevis RT3S (5 W) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | ✅ M17 voice through a hotspot to an M17 echo; dPMR TX and RX against an SDR; OOK with a real lamp receiver; D-STAR and YSF voice and WIRES-X through an MMDVM hotspot. POCSAG pages received from an MMDVM hotspot |
 | TYT MD-UV390 Plus (10 W) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | same firmware as the 5 W radio |
 | Baofeng DM-1701 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | ⚠️ partly: users report D-STAR and YSF receive; transmit on stored channels fixed in v26.12.9 |
 | TYT MD-9600 | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ⚠️ not yet: built and checked only |
-| Baofeng DM-32UV | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | ✅ DMR, M17 (to an echo and back), YSF and D-STAR through MMDVM hotspots. TETRA: a real network with voice, and direct mode against an SDR, on one radio. P25 and NXDN too, once the radio and the hotspot agree on the frequency (below) |
+| Baofeng DM-32UV | ✅ | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ DMR, M17 (to an echo and back), YSF and D-STAR through MMDVM hotspots. TETRA: a real network with voice, and direct mode against an SDR, on one radio. P25 and NXDN too, once the radio and the hotspot agree on the frequency (below) |
 
 Other RadioFoundry radios get the rest of RadioFoundry, without M17. If you try a DM-1701, an MD-9600 or a DM-32UV,
 please tell us how it went in [Issues](https://github.com/pyopower/M17Forge/issues).
@@ -175,7 +175,19 @@ shows no level. Listening to networks that aren't yours may be restricted where 
 [docs/user/24-tetra.md](docs/user/24-tetra.md), [docs/spec/tetra.md](docs/spec/tetra.md). How to widen this radio's
 receive path was learned from lyra XE1POC's TETRA build.
 
-## Using POCSAG
+## Using the pager (DAPNET)
+
+**Tools > Pager** makes the radio a pager of [DAPNET](https://hampager.de), the amateur paging network. It listens on
+the network's frequency, 439.9875 MHz.
+
+1. Press **#** and type your **RIC**, the pager number DAPNET gave you. That is all it needs.
+2. Your pages sound the message tone and stay in **Messages**. **Up** and **Down** turn your pages and the network's news.
+3. The clock is the network's. Any other frequency, a second and third RIC, everyone's pages, the news and the time
+   zone are in the same settings.
+
+The radio hears the pager only while its screen is open. Details: [docs/user/18-pager.md](docs/user/18-pager.md).
+
+## Using POCSAG on a channel
 
 1. **Make a channel**: in the channel editor press **OK** on **Mode** until it says **POCSAG**, set the RX frequency
    and the **RIC** (the pager address, up to 2097151; empty is **All**: every page heard). Save.
@@ -183,7 +195,7 @@ receive path was learned from lyra XE1POC's TETRA build.
 3. **Send**: clear **RX only** on the channel, then write a message as for DMR, to the pager's RIC. PTT alone sends
    nothing; pages go out simplex on the RX frequency.
 
-Not tried on air yet: reports welcome. Details: [docs/spec/pocsag.md](docs/spec/pocsag.md),
+Receive was checked on air with a hotspot on the MD-UV380; sending not yet: reports welcome. Details: [docs/spec/pocsag.md](docs/spec/pocsag.md),
 [docs/user/07-channels-zones-vfo.md](docs/user/07-channels-zones-vfo.md#pocsag).
 
 ## Using the OOK remote

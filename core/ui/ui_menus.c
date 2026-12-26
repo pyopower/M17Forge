@@ -65,8 +65,13 @@ extern const ui_scr_def_t ui_ook_screen, ui_ook_edit_screen, ui_ook_code_screen;
 #if CONFIG_PANORAMA
 extern const ui_scr_def_t ui_pano_screen;	// ui_pano.c
 #endif
-#if CONFIG_SSTV
+#if CONFIG_POCSAG
+extern const ui_scr_def_t ui_pager_screen, ui_pager_set_screen;	// ui_pager.c
+#endif
+#if CONFIG_FM_RADIO
 extern const ui_scr_def_t ui_fmr_screen, ui_fmr_mems_screen, ui_fmr_mem_screen;	// ui_fmradio.c
+#endif
+#if CONFIG_SSTV
 extern const ui_scr_def_t ui_sstv_screen;	// ui_sstv.c
 #endif
 #if CONFIG_TETRA
@@ -6650,7 +6655,7 @@ void ui_crash_tick(uint32_t now_ms)
 
 // Every tool keeps its number on every radio and build, so a key path (OK 6 7: Diagnostics; tests/hil/test_ui.py and the
 // user guide) is the same everywhere. A build without diagnostics skips 7, and one without satellite skips 9.
-enum { T_SCAN, T_POSITION, T_HOTSPOT, T_USB_NET, T_SFR, T_ROAM, T_DIAG, T_APRS, T_SATELLITE, T_ZONE_OFFER, T_OOK, T_FMR, T_SSTV, T_PANO, T_TETRA, T_COUNT };
+enum { T_SCAN, T_POSITION, T_HOTSPOT, T_USB_NET, T_SFR, T_ROAM, T_DIAG, T_APRS, T_SATELLITE, T_ZONE_OFFER, T_OOK, T_PAGER, T_FMR, T_SSTV, T_PANO, T_TETRA, T_COUNT };
 
 // A tool this build doesn't have is left out of the list
 static bool tool_shown(uint16_t i)
@@ -6661,6 +6666,7 @@ static bool tool_shown(uint16_t i)
 #endif
 	return (i != T_DIAG || CONFIG_DIAG) && i != T_ZONE_OFFER && (i != T_SATELLITE || CONFIG_SATELLITE_TLE) &&
 	       (i != T_OOK || CONFIG_OOK) && (i != T_TETRA || CONFIG_TETRA) &&
+	       (i != T_PAGER || CODEPLUG_RUNS_POCSAG) &&
 	       (i != T_FMR || (CONFIG_FM_RADIO && (feats() & UI_FEAT_BCAST))) &&
 	       (i != T_PANO || CONFIG_PANORAMA) && (i != T_SSTV || CONFIG_SSTV);
 }
@@ -6709,7 +6715,7 @@ static void tools_item(uint16_t row, ui_item_t *it)
 					 TRN(TOOLS_ROW_USB_NETWORK, "USB network"), TRN(TOOLS_ROW_SFR, "Single-freq repeater"),
 					 TRN(TITLE_ROAMING, "Roaming"), TRN(TITLE_DIAGNOSTICS, "Diagnostics"), TRX(WORD_APRS, "APRS"),
 					 TRN(SATELLITE_2, "Satellite"), TRN(TOOLS_ROW_SHARES_RECEIVED, "Zones/Chs Received"),
-					 TRN(OOK_TITLE, "OOK remote"), TRN(TITLE_FM_RADIO, "FM radio"),
+					 TRN(OOK_TITLE, "OOK remote"), TRN(PAGER_TITLE, "Pager"), TRN(TITLE_FM_RADIO, "FM radio"),
 					 TRX(WORD_SSTV, "SSTV"), TRN(PANO_TITLE, "Panorama"),
 					 TRX(WORD_TETRA, "TETRA") };	// TETRA last: Up from the top opens it	// after the offer: no key (0 is its)
 	uint16_t i = tools_row(row);
@@ -6807,6 +6813,9 @@ static void tools_select(uint16_t row, bool hold)
 #endif
 #if CONFIG_TETRA
 	case T_TETRA: ui_tetra_open(); break;
+#endif
+#if CONFIG_POCSAG
+	case T_PAGER: ui_push(SCR_PAGER, 0); break;
 #endif
 #if CONFIG_FM_RADIO
 	case T_FMR: ui_push(SCR_FMR, 0); break;
@@ -8902,6 +8911,9 @@ const ui_scr_def_t *const ui_scr[SCR_COUNT] = {
 #endif
 #if CONFIG_PANORAMA
 	[SCR_PANO] = &ui_pano_screen,
+#endif
+#if CONFIG_POCSAG
+	[SCR_PAGER] = &ui_pager_screen, [SCR_PAGER_SET] = &ui_pager_set_screen,
 #endif
 #if CONFIG_FM_RADIO
 	[SCR_FMR] = &ui_fmr_screen, [SCR_FMR_MEMS] = &ui_fmr_mems_screen,

@@ -227,7 +227,7 @@ static void message_word(pocsag_rx_t *r, uint32_t cw, bool ok)
 			r->bits = r->nbits = 0;
 		} else if (r->page.type == POCSAG_ALPHA && r->nbits == 7) {
 			uint8_t c = (uint8_t)(r->bits & 0x7Fu);
-			add_char(r, !ok ? '?' : (c >= 0x20 && c < 0x7F) || c <= 0x04 ? (char)c : c == '\n' || c == '\r' ? ' ' : '.');
+			add_char(r, !ok ? '?' : c >= 0x20 || c <= 0x04 ? (char)c : c == '\n' || c == '\r' ? ' ' : '.');
 			r->bits = r->nbits = 0;
 		}
 	}

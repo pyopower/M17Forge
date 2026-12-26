@@ -1023,6 +1023,24 @@
     "TETRA"
    ]
   },
+  "pager": {
+   "group": "tools",
+   "needs": [
+    "POCSAG"
+   ]
+  },
+  "pager_news": {
+   "group": "tools",
+   "needs": [
+    "POCSAG"
+   ]
+  },
+  "pager_settings": {
+   "group": "tools",
+   "needs": [
+    "POCSAG"
+   ]
+  },
   "fmradio": {
    "group": "tools",
    "needs": [

@@ -17,9 +17,19 @@
 
 // While running: the DMR vocoder's state block, which it lends while no DMR voice runs (hal_vocoder_t.lend; an air
 // mode runs with the DMR stack stopped), so POCSAG costs no RAM of its own for the engine
+// and the pages kept live there too, and go with it
+typedef struct {
+	pocsag_engine_t eng;		// first: eng points at the whole
+	pocsag_page_t ring[RING];
+	pager_t pager;
+} pocsag_mem_t;
 static pocsag_engine_t *eng;
+#define MEM	((pocsag_mem_t *)(void *)eng)
+static bool pager_on;			// Tools > Pager runs it, not a channel
+static pager_cfg_t pager_cfg;
+static pager_clock_t clock_utc, clock_local;	// outlive the pager
+static volatile uint32_t pager_seq;	// odd while the radio core's task changes what the screen reads
 static uint32_t own_ric;		// 0: every page heard
-static pocsag_page_t ring[RING];
 static volatile uint8_t ring_w, ring_r;	// written by the provider's task / the radio core's
 static volatile uint32_t ring_lost;
 _Static_assert(POCSAG_PAGE_TEXT_MAX == POCSAG_TEXT_MAX && POCSAG_PAGE_RIC_MAX == POCSAG_RIC_MAX, "radio_pocsag.h");
@@ -55,15 +65,18 @@ static void on_page(const pocsag_page_t *p, void *ctx)
 	uint8_t w = ring_w;
 
 	(void)ctx;
-	if ((own_ric != 0 && p->ric != own_ric) || p->len == 0)
+	if ((!pager_on && own_ric != 0 && p->ric != own_ric) || p->len == 0)
 		return;
 	if ((uint8_t)(w - ring_r) >= RING) {
 		ring_lost++;
 		return;
 	}
-	ring[w % RING] = *p;
+	MEM->ring[w % RING] = *p;
 	ring_w = (uint8_t)(w + 1u);
 }
+
+static void pager_open(void) { pager_seq++; __asm__ volatile("" ::: "memory"); }
+static void pager_close(void) { __asm__ volatile("" ::: "memory"); pager_seq++; }
 
 bool radio_pocsag_begin(const channel_t *ch, uint16_t number)
 {
@@ -77,13 +90,15 @@ bool radio_pocsag_begin(const channel_t *ch, uint16_t number)
 	have_staged = false;
 	size_t len = 0;
 	void *m = board.vocoder != NULL && board.vocoder->lend != NULL ? board.vocoder->lend(&len) : NULL;
-	if (m == NULL || len < sizeof(pocsag_engine_t) || ((uintptr_t)m & 3u) != 0)
+	if (m == NULL || len < sizeof(pocsag_mem_t) || ((uintptr_t)m & 3u) != 0)
 		return false;
-	pocsag_engine_t *e = m;
-	memset(e, 0, sizeof *e);
-	if (!pocsag_engine_begin(e, board.air, 1200, &hooks, NULL))
+	memset(m, 0, sizeof(pocsag_mem_t));
+	((pocsag_mem_t *)m)->pager.cfg = pager_cfg;
+	eng = m;			// before it starts: its first page goes to the ring
+	if (!pocsag_engine_begin(eng, board.air, 1200, &hooks, NULL)) {
+		eng = NULL;
 		return false;
-	eng = e;
+	}
 	return true;
 }
 
@@ -91,23 +106,106 @@ void radio_pocsag_end(void)
 {
 	if (eng != NULL)
 		pocsag_engine_end(eng);
+	pager_open();
 	eng = NULL;			// the memory goes back (a lending vocoder rebuilds its state at its next call)
+	pager_close();
 	have_staged = false;
+}
+
+void radio_pocsag_pager(const pager_cfg_t *cfg)
+{
+	pager_on = cfg != NULL;
+	if (cfg == NULL)
+		return;
+	pager_cfg = *cfg;
+	if (eng != NULL) {
+		pager_open();
+		MEM->pager.cfg = *cfg;
+		pager_close();
+	}
+}
+
+// A page heard as a pager. True: it shows as a reception
+static bool pager_page(const pocsag_page_t *p, uint32_t now_ms)
+{
+	pager_t *pg = &MEM->pager;
+
+	pager_open();
+	int what = pager_take(pg, p, now_ms);
+	if (pg->utc.set)
+		clock_utc = pg->utc;
+	if (pg->local.set)
+		clock_local = pg->local;
+	pager_close();
+	if (what == PAGER_ALERT)	// the inbox has the tone and the banner, and keeps it when the pager ends
+		dmrDataServiceInboxAdd(p->ric, p->ric, false, pg->msg[0].text);
+	return what != PAGER_NOTHING;
+}
+
+uint8_t ui_svc_pager_count(void)
+{
+	pocsag_mem_t *m = MEM;
+
+	return m != NULL && pager_on ? pager_count(&m->pager) : 0;
+}
+
+bool ui_svc_pager_item(uint8_t i, pager_item_t *it, char label[PAGER_LABEL_MAX + 1])
+{
+	uint32_t was;
+	bool got;
+
+	do {
+		was = pager_seq;
+		__asm__ volatile("" ::: "memory");
+		pocsag_mem_t *m = MEM;
+		const pager_item_t *p = m != NULL && pager_on ? pager_item(&m->pager, i) : NULL;
+		got = p != NULL;
+		if (got) {
+			*it = *p;
+			it->text[POCSAG_TEXT_MAX] = 0;
+			strncpy(label, pager_label(&m->pager, it->rubric), PAGER_LABEL_MAX);
+			label[PAGER_LABEL_MAX] = 0;
+		}
+		__asm__ volatile("" ::: "memory");
+	} while ((was & 1u) || was != pager_seq);
+	return got;
+}
+
+void ui_svc_pager_clocks(pager_clock_t *utc, pager_clock_t *local)
+{
+	uint32_t was;
+
+	do {
+		was = pager_seq;
+		__asm__ volatile("" ::: "memory");
+		*utc = clock_utc;
+		*local = clock_local;
+		__asm__ volatile("" ::: "memory");
+	} while ((was & 1u) || was != pager_seq);
 }
 
 bool radio_pocsag_poll(radio_pocsag_view_t *v, uint32_t now_ms)
 {
 	bool changed = false;
 
-	while (ring_r != ring_w) {
-		const pocsag_page_t *p = &ring[ring_r % RING];
+	while (eng != NULL && ring_r != ring_w) {
+		pocsag_page_t *p = &MEM->ring[ring_r % RING];
+		bool shows = true;
 
-		// The sender is the pager address: the inbox shows the number
-		dmrDataServiceInboxAdd(p->ric, own_ric, false, p->text);
+		if (pager_on) {
+			shows = pager_page(p, now_ms);
+		} else {
+			for (char *c = p->text; *c; c++)
+				if (*c == 0x7F)
+					*c = '.';	// DEL: not text here, a news letter to a pager
+			// The sender is the pager address: the inbox shows the number
+			dmrDataServiceInboxAdd(p->ric, own_ric, false, p->text);
+		}
 		v->pages++;
 		v->last_ric = p->ric;
 		ring_r = (uint8_t)(ring_r + 1u);
-		rx_ms = now_ms != 0 ? now_ms : 1;
+		if (shows)
+			rx_ms = now_ms != 0 ? now_ms : 1;
 		changed = true;
 	}
 	bool rx = rx_ms != 0 && now_ms - rx_ms < RX_HOLD_MS;

@@ -3440,6 +3440,13 @@ static int wrap_text(const font_t *f, const char *t, int y, int y_end, bool draw
 	return y;
 }
 
+#if CONFIG_POCSAG
+int ui_draw_wrapped(const font_t *f, const char *t, int y, int y_end, color_t c)
+{
+	return wrap_text(f, t, y, y_end, true, c);
+}
+#endif
+
 // The length of a text line's "Label:" (colon included) when the line starts with one: a colon within its first 20
 // characters followed by a space or the line's end. 0 when it has none
 static size_t label_len(const char *t)

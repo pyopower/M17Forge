@@ -371,7 +371,7 @@ CONFIG_SSTV ?= $(CONFIG_APRS_RX)
 CONFIG_TETRA ?= n
 # POCSAG paging (core/pocsag, docs/spec/pocsag.md): 1200 and 2400 bit/s two-level FSK pages on the air interface's
 # soft modem, the POCSAG channel mode (core/radio/radio_pocsag.c): pages for the channel's RIC go to the message
-# inbox, a message sent on the channel goes out as a page. Needs an air-framed mode (P25, NXDN) and DMR SMS
+# inbox, a message sent on the channel goes out as a page; and Tools > Pager (core/ui/ui_pager.c). Needs an air-framed mode (P25, NXDN) and DMR SMS
 CONFIG_POCSAG ?= n
 # Derived, never set by hand (a command line or a board's config.mk that sets one stops the build): AIR the air
 # interface, on with any air-framed mode (P25, NXDN); IMBE the full-rate voice decoder, with P25; MBE the MBE core,

@@ -3,24 +3,26 @@
 
 # POCSAG
 
-POCSAG paging on a channel. The code is in three places:
+POCSAG paging on a channel, and a pager for the amateur paging network DAPNET (**Tools > Pager**). The code:
 
 - `core/pocsag/pocsag.c`: codewords, batches and messages.
 - `core/pocsag/pocsag_engine.c`: the engine on an air interface session.
 - `core/radio/radio_pocsag.c`: the radio core's side.
+- `core/pocsag/pager.c`: the pager: the pages, news and clock of a network (section 7). `core/ui/ui_pager.c`: its screen.
 
 It is built with `CONFIG_POCSAG`, off by default and on where [feature-matrix.md](../feature-matrix.md) says
 ([build-config.md](../build-config.md)). It runs on the air interface ([air-interface.md](air-interface.md)) of an
 air-framed mode, so it also needs `P25` or `NXDN`, and `DMR_SMS` for the message inbox and composer.
 
 Memory: the engine (`pocsag_engine_t`) lives in the DMR vocoder's state block, which the vocoder lends while no DMR
-voice runs (`hal_vocoder_t.lend`); only the page ring and the staged page are static. On a board whose modem is the HR_C6000 the
+voice runs (`hal_vocoder_t.lend`), with the page ring and the pager's pages behind it; only the staged page is static. On a board whose modem is the HR_C6000 the
 provider sends 1200 bit/s as four 4800-symbol/s symbols per bit (`AIR_FIT_RATE_QUAD`) and receives through the soft
 modem on the FM copy.
 
-Source: ITU-R Recommendation M.584-2, annex 1. Nothing here comes from another implementation.
+Source: ITU-R Recommendation M.584-2, annex 1. The network's formats of section 7 are those DAPNET Core sends.
 
-State: tested on the host only. No page has been sent to or received from a real pager or transmitter (section 6).
+State: pages sent by an MMDVM hotspot were received on air and passed the RIC filter. Transmit, and the pager of
+section 7 on a radio, are tested on the host only.
 
 ## 1. Air interface
 
@@ -130,11 +132,51 @@ All are host tests (`tests/host`, `make run-pocsag`).
 
 | Test | What it covers |
 |------|----------------|
-| `pocsagTest` | Codewords and their 1- and 2-bit correction. The batch layout. Pages sent through the engine on a 4800 symbols/s provider (`AIR_FIT_RATE_QUAD`) and an RRC pulse, a modeled 8 kHz discriminator tap with noise, the soft modem, the framer and the receiver, with both tap polarities, at 1200 and 2400 bit/s |
-| `radioCoreTestPocsag` | A channel: only its RIC reaches the inbox, PTT is refused, a composer message goes out as a page the far radio hears, a request for another frequency is refused |
-| `uiFlowTestPocsag` | The Mode row step, the RIC row and its limit, the save |
+| `pocsagTest` | The pager of section 7: the calendar, the clock's three formats, rubrics and news, umlauts, repeated pages, what gives way to what. Codewords and their 1- and 2-bit correction. The batch layout. Pages sent through the engine on a 4800 symbols/s provider (`AIR_FIT_RATE_QUAD`) and an RRC pulse, a modeled 8 kHz discriminator tap with noise, the soft modem, the framer and the receiver, with both tap polarities, at 1200 and 2400 bit/s |
+| `radioCoreTestPocsag` | The pager: the frequency replaces the channel or VFO, nothing is saved, what alerts, what shows, new settings while it runs, how it ends (the screen, PTT, a channel step) |
+| `uiFlowTest` | The pager's screen and settings |
 
 Still to check on a radio:
 
 - the polarity on air (a bit 1 below the carrier) through the provider's modulator;
-- reception of a real 1200 bit/s pager network, for example DAPNET on 439.9875 MHz.
+- the pager with a DAPNET transmitter: its clock, rubrics and news.
+
+## 7. The pager
+
+**Tools > Pager** makes the radio a pager of DAPNET, the amateur paging network. While its screen is on the stack
+the paging frequency stands in for the channel or VFO, as the FM radio's station does
+([airband-and-broadcast.md](airband-and-broadcast.md#46-fm-radio)): `view.ch` is a receive only channel in
+`RADIO_MODE_POCSAG`, `view.pager` is set and nothing is saved. The channel comes back when the screen closes, PTT is
+pressed or something else retunes the radio. After a transmission the screen asks for the pager again once the channel
+has been quiet for 5 s.
+
+`radio_req_pager(hz, cfg)` starts it; on the same frequency it only changes the configuration (`pager_cfg_t`: up to 3
+RICs, everyone's pages, news); `hz` 0 ends it. Every page heard goes through the ring to `pager_take` on the radio
+core's task:
+
+| RIC | Function | Content | Use |
+|-----|----------|---------|-----|
+| The user's | any | Text | Kept, and into the message inbox: its tone and banner |
+| 2504 | 0 | `HHmmss   ddMMyy` | The clock, UTC |
+| 200, 208 | 3 | `XTIME=HHmmddMMyy`, twice | The clock, UTC (200) and the network's local time (208) |
+| 216, 224 | 3 | `YYYYMMDDHHMMSS` as it stands, then `yyMMddHHmmss` | The same, UTC and local |
+| 4512 | 3 | `1`, the rubric + 0x1F, `*`, then its name | A rubric's name |
+| 4520 | 3 | The rubric + 0x1F, the place + 0x20, then the text | A news item, in place of the one there before |
+| Any other | any | Text | Kept only with **Show all pages** |
+
+In the names and the news 1 was added to each character. The alphabet is the German one of ISO 646, shown in Latin-1
+(`read_text`). A rubric's news sent as ordinary calls has a RIC of its own: put it in **RIC 2** or **RIC 3**.
+
+It keeps 6 pages and 6 news (`PAGER_MSGS`, `PAGER_NEWS`). The oldest gives way, but someone else's page never pushes
+out the user's. The same text for the same RIC within 2 minutes is another transmitter's copy and counts once. All of
+it is in the lent memory and goes when the pager ends; the user's pages stay in the inbox, and the clock stays known.
+
+The network's local time is the server's, Central European time. The time shown is that one, or UTC with the hours
+of the **Time zone** setting, or UTC when only that was heard.
+
+The settings are one codeplug key ([codeplug-settings.md](codeplug-settings.md), 0x1E40): the frequency (u32, 0 is
+439.9875 MHz), three RICs (u32, 0 none), flags (bit 0 everyone's pages, bit 1 no news), the time zone (i8 hours, -128
+the network's).
+
+Debug link: `pager`, `pager.heard` (every page heard), `pager.items`, and the newest item's `pager.ric`, `pager.mine`,
+`pager.rubric`, `pager.text`.

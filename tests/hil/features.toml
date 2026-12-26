@@ -188,7 +188,7 @@ source = ["core/tetra", "core/ui/ui_tetra.c"]
 [feature.pocsag]
 switch = "POCSAG"
 spec = "docs/spec/pocsag.md"
-source = ["core/pocsag", "core/radio/radio_pocsag.c", "core/radio/radio_pocsag.h"]
+source = ["core/pocsag", "core/radio/radio_pocsag.c", "core/radio/radio_pocsag.h", "core/ui/ui_pager.c"]
 planned_tests = ["tests/hil/test_pocsag.py::test_pocsag_page"]
 
 [feature.mbe2400]

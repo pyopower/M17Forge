@@ -27,6 +27,7 @@
 
 #define RADIO_SM_CW		(CONFIG_HOTSPOT || CONFIG_SFR_CWID)	// the CW keyer (radio_sm.c)
 #define AIR_HOLD		(CONFIG_AIR_RAW || CONFIG_TETRA || CONFIG_PANORAMA)	// something may take the modem and hold the channel
+#define RADIO_TOOL_CH		(CONFIG_FM_RADIO || CONFIG_POCSAG)	// a tool may stand in for the channel (radio_view_t fmr, pager)
 #define RADIO_POLL_MS		25	// status poll and squelch period
 #define RADIO_RETUNE_SETTLE_MS	400	// RREQ_RETUNE: tune once the reference trim has held this long
 #define RADIO_TICK_MS		10	// DMR call stack poll (radio_sm_tick)
@@ -211,6 +212,7 @@ typedef enum {
 	RREQ_NXDN_SET,		// radio_task.c: the pending NXDN settings were copied (radio_nxdn_set_settings); applied here
 	RREQ_SPLIT,		// arg: RADIO_SPLIT_*
 	RREQ_OOK,		// radio_task.c: arg 1 arm the pending OOK memory (radio_sm_ook_pending), 0 disarm
+	RREQ_PAGER,		// the pager (CONFIG_POCSAG, radio_req_pager): arg its frequency in Hz, 0 = end
 	RREQ_POCSAG_PAGE,	// arg: the RIC, arg2: the channel's RX frequency; the text staged (radio_pocsag_set_text)
 	RREQ_YSF_WX,		// arg: the WIRES-X command | room << 8, arg2: the channel's RX frequency
 #if CONFIG_RADIO_DETOUR
@@ -372,11 +374,15 @@ typedef struct {
 	bool bcast_on;			// the broadcast receiver is powered (radio_bcast.h)
 	int8_t bcast_audio_out;		// last board.bcast audio / volume sent, -1 = not yet
 	int8_t bcast_volume_out;
-#if CONFIG_FM_RADIO
-	channel_t fmr_ch;		// what the FM radio's station replaced: the channel or VFO, back when it ends
-	bool fmr_vfo;
-	uint8_t fmr_base_mode;
 #endif
+#if RADIO_TOOL_CH
+	channel_t tool_ch;		// what the FM radio's station or the pager replaced: the channel or VFO, back when
+					// it ends
+	bool tool_vfo;
+	uint8_t tool_base_mode;
+#endif
+#if CONFIG_POCSAG
+	pager_cfg_t pager_cfg;		// of the pager request in hand
 #endif
 	int8_t green_out;
 	int8_t red_out;

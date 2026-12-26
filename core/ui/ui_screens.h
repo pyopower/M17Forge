@@ -218,6 +218,10 @@ void ui_draw_hint(const char *text, bool toast);
 void ui_draw_bottom(const ui_state_t *s, const char *hint);
 // The signal meter. bcast: on a broadcast station's scale, which needs far more signal to be heard clean
 void ui_draw_meter(int x, int y, int w, int h, int16_t dbm, bool bcast);
+#if CONFIG_POCSAG
+// Text wrapped at words from y to y_end, shortened at the end when it doesn't fit; the y after it
+int ui_draw_wrapped(const font_t *f, const char *t, int y, int y_end, color_t c);
+#endif
 // The banner, if one is up, over the lower part of the screen
 void ui_draw_banner(const ui_state_t *s);
 

@@ -102,7 +102,7 @@ msgctxt "ABOUT_VALUE_HWOPT_UNSET"
 msgid "not set"
 msgstr "non défini"
 
-#: core/ui/fmt.c core/ui/ui_aprs.c core/ui/ui_menus.c core/ui/ui_satellite.c core/ui/ui_screens.c core/ui/ui_tetra.c
+#: core/ui/fmt.c core/ui/ui_aprs.c core/ui/ui_menus.c core/ui/ui_pager.c core/ui/ui_satellite.c core/ui/ui_screens.c core/ui/ui_tetra.c
 msgctxt "VALUE_OFF"
 msgid "Off"
 msgstr "Désactivé"
@@ -1002,7 +1002,7 @@ msgctxt "APRS_LABEL_NMEA_ON_USB"
 msgid "NMEA on USB"
 msgstr "NMEA sur USB"
 
-#: core/ui/ui_aprs.c core/ui/ui_menus.c core/ui/ui_screens.c core/ui/ui_tetra.c
+#: core/ui/ui_aprs.c core/ui/ui_menus.c core/ui/ui_pager.c core/ui/ui_screens.c core/ui/ui_tetra.c
 msgctxt "VALUE_ON"
 msgid "On"
 msgstr "Activé"
@@ -1607,7 +1607,7 @@ msgctxt "TITLE_FM_RADIO"
 msgid "FM radio"
 msgstr "Radio FM"
 
-#: core/ui/ui_fmradio.c
+#: core/ui/ui_fmradio.c core/ui/ui_pager.c
 msgctxt "FMR_BODY_PAUSED"
 msgid "Paused"
 msgstr "En pause"
@@ -1702,7 +1702,7 @@ msgctxt "TETRA_TITLE_MEM"
 msgid "Memory"
 msgstr "Mémoire"
 
-#: core/ui/ui_fmradio.c core/ui/ui_ook.c core/ui/ui_tetra.c
+#: core/ui/ui_fmradio.c core/ui/ui_ook.c core/ui/ui_pager.c core/ui/ui_tetra.c
 msgctxt "OOK_HINT_EDIT"
 msgid "OK change  Back"
 msgstr "OK changer  Retour"
@@ -2737,7 +2737,7 @@ msgctxt "CHAN_TOAST_NAC_REPEATER"
 msgid "F7F is for repeaters"
 msgstr "F7F: pour relais"
 
-#: core/ui/ui_menus.c
+#: core/ui/ui_menus.c core/ui/ui_pager.c
 msgctxt "CHAN_TOAST_POCSAG_RIC_MAX"
 msgid "RICs go up to 2097151"
 msgstr "RIC maximum : 2097151"
@@ -3881,6 +3881,11 @@ msgstr "Zones/Canaux reçus"
 msgctxt "OOK_TITLE"
 msgid "OOK remote"
 msgstr "Télécommande OOK"
+
+#: core/ui/ui_menus.c core/ui/ui_pager.c
+msgctxt "PAGER_TITLE"
+msgid "Pager"
+msgstr "Pager"
 
 #: core/ui/ui_menus.c core/ui/ui_pano.c
 msgctxt "PANO_TITLE"
@@ -5122,12 +5127,12 @@ msgctxt "YSF_WX_ROOMS_HINT"
 msgid "OK connect  Back"
 msgstr "OK connecter  Retour"
 
-#: core/ui/ui_ook.c core/ui/ui_tetra.c
+#: core/ui/ui_ook.c core/ui/ui_pager.c core/ui/ui_tetra.c
 msgctxt "OOK_WHY_FOREIGN"
 msgid "Another firmware's codeplug: not saved"
 msgstr "Codeplug d'un autre firmware : non enregistré"
 
-#: core/ui/ui_ook.c core/ui/ui_tetra.c
+#: core/ui/ui_ook.c core/ui/ui_pager.c core/ui/ui_tetra.c
 msgctxt "OOK_WHY_BUSY"
 msgid "Busy saving: try again"
 msgstr "Enregistrement en cours : réessayez"
@@ -5172,7 +5177,7 @@ msgctxt "OOK_HINT_LIST"
 msgid "OK arm  # edit  Back"
 msgstr "OK armer  # modif.  Retour"
 
-#: core/ui/ui_ook.c
+#: core/ui/ui_ook.c core/ui/ui_pager.c
 msgctxt "OOK_LABEL_FREQ"
 msgid "Frequency"
 msgstr "Fréquence"
@@ -5221,6 +5226,56 @@ msgstr "0 1 2=F  Haut/Bas  OK"
 msgctxt "OOK_HINT_BITS"
 msgid "0 1 set  Up/Dn move  OK"
 msgstr "0 1  Haut/Bas  OK"
+
+#: core/ui/ui_pager.c
+msgctxt "PAGER_BODY_WAITING"
+msgid "Waiting for pages"
+msgstr "Attente de messages"
+
+#: core/ui/ui_pager.c
+msgctxt "PAGER_BODY_NO_RIC"
+msgid "Your RIC goes in the settings: #"
+msgstr "Votre RIC : réglages, #"
+
+#: core/ui/ui_pager.c
+msgctxt "PAGER_BODY_HEARD"
+msgid "Network heard: "
+msgstr "Réseau reçu : "
+
+#: core/ui/ui_pager.c
+msgctxt "PAGER_BODY_NEWS"
+msgid "News "
+msgstr "Infos "
+
+#: core/ui/ui_pager.c
+msgctxt "PAGER_HINT"
+msgid "OK messages  # settings"
+msgstr "OK messages  # réglages"
+
+#: core/ui/ui_pager.c
+msgctxt "PAGER_ROW_ALL"
+msgid "Show all pages"
+msgstr "Voir tous les messages"
+
+#: core/ui/ui_pager.c
+msgctxt "PAGER_ROW_NEWS"
+msgid "News"
+msgstr "Informations"
+
+#: core/ui/ui_pager.c
+msgctxt "PAGER_ROW_ZONE"
+msgid "Time zone"
+msgstr "Fuseau horaire"
+
+#: core/ui/ui_pager.c
+msgctxt "PAGER_VALUE_ZONE_NET"
+msgid "Network's"
+msgstr "Celui du réseau"
+
+#: core/ui/ui_pager.c
+msgctxt "PAGER_TOAST_FREQ"
+msgid "Outside this radio's bands"
+msgstr "Hors des bandes de la radio"
 
 #: core/ui/ui_pano.c
 msgctxt "PANO_STARTING"

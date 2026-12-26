@@ -497,7 +497,7 @@ static uint32_t air_fit(uint8_t i, const air_profile_t *pr)
 		return AIR_FIT_RX | AIR_FIT_SOFT;
 	}
 	return pr->sym_rate == 4800 ? air_fit4800 : pr->sym_rate == 2400 ? air_fit2400[i] :
-	       pr->sym_rate == 6000 && i == 0 ? air_fit6000 : 0;
+	       pr->sym_rate == 6000 && i == 0 ? air_fit6000 : CONFIG_POCSAG && pr->sym_rate == 1200 ? AIR_FIT_RX : 0;
 }
 static uint8_t air_open_fails;		// this many opens fail first
 static bool air_open(uint8_t i, air_event_cb_t cb, void *ctx)
@@ -4289,6 +4289,110 @@ static void test_dmr_aprs_position(void)
 }
 #endif
 
+#if CONFIG_POCSAG
+// Pages on the air at the radio's receiver, whatever it is tuned to: the preamble and the batches, a bit a symbol
+static void page_air(uint32_t ric, uint8_t fn, const char *text)
+{
+	pocsag_page_t p = { .ric = ric, .fn_bits = fn, .type = fn == 0 ? POCSAG_NUMERIC : POCSAG_ALPHA };
+	uint32_t w[17 * 5];
+	uint8_t syms[16];
+
+	p.len = (uint8_t)strlen(text);
+	memcpy(p.text, text, p.len);
+	uint32_t n = POCSAG_PREAMBLE_BITS + 32u * (uint32_t)pocsag_encode(&p, 1, w, sizeof w / sizeof w[0]);
+	CHECK(n > POCSAG_PREAMBLE_BITS && fair[0].open);
+	for (uint32_t k = 0; k < n; k += 64) {
+		for (uint16_t i = 0; i < 64; i++) {
+			uint32_t b = k + i < POCSAG_PREAMBLE_BITS ? !(i & 1u) :
+				     w[(k + i - POCSAG_PREAMBLE_BITS) / 32u] >> (31u - (k + i) % 32u) & 1u;
+			air_sym_put(syms, i, b ? 3u : 1u);
+		}
+		fair[0].now_us += 53333;
+		air_deliver(&fair[0], syms, 64);
+	}
+	run(60);
+}
+
+// Tools > Pager: the paging frequency replaces the channel, what is shown and what alerts, and how it ends
+static void test_pager(void)
+{
+	pager_item_t it;
+	char label[PAGER_LABEL_MAX + 1];
+	pager_clock_t utc, local;
+	settings_t s0, s1;
+
+	dmr_start(true);
+	far_hz = 0;
+	channel_t was = sm.view.ch;
+	bool vfo = sm.view.vfo;
+	settings_read(&s0);
+	sm.pager_cfg = (pager_cfg_t){ .ric = { 1234567, 0, 42 }, .news = true };
+	req(RREQ_PAGER, 90000000);			// not a paging frequency
+	CHECK(!sm.view.pager);
+	req(RREQ_PAGER, PAGER_DEFAULT_HZ);
+	run(50);
+	CHECK(sm.view.pager && !sm.view.vfo && sm.view.ch.mode == RADIO_MODE_POCSAG && sm.view.ch.rx_only &&
+	      hw.rx_hz == PAGER_DEFAULT_HZ && radio_pocsag_running() && !sim.started && ui_svc_pager_count() == 0);
+	settings_read(&s1);
+	CHECK(memcmp(&s0, &s1, sizeof s0) == 0);	// nothing saved
+
+	int inbox = sms_inbox_count();
+	uint32_t heard = sm.view.pocsag.pages;
+	page_air(2504, 0, "120000   261226");		// the clock: nothing to show
+	CHECK(ui_svc_pager_count() == 0 && !sm.view.pocsag.rx && sm.view.pocsag.pages == heard + 1);
+	ui_svc_pager_clocks(&utc, &local);
+	CHECK(utc.set && !local.set && utc.s == 1798286400u);
+	page_air(1234568, 3, "someone else's");
+	CHECK(ui_svc_pager_count() == 0 && sms_inbox_count() == inbox);
+	page_air(1234567, 3, "TEST: hello");
+	CHECK(ui_svc_pager_count() == 1 && ui_svc_pager_item(0, &it, label) && it.mine && it.ric == 1234567 &&
+	      strcmp(it.text, "TEST: hello") == 0 && sm.view.pocsag.rx);
+	const dmrDataMessage_t *m = dmrDataServiceMessage(0);
+	CHECK(m != NULL && m->src == 1234567 && strcmp(m->text, "TEST: hello") == 0);
+	page_air(4520, 3, "  Ofxt!pof");
+	CHECK(ui_svc_pager_count() == 2 && ui_svc_pager_item(1, &it, label) && it.rubric == 1 && strcmp(it.text, "News one") == 0);
+	CHECK(!ui_svc_pager_item(2, &it, label));
+
+	// Other settings on the same frequency: the pages stay
+	uint32_t opens = fair[0].opens;
+	sm.pager_cfg.all = true;
+	req(RREQ_PAGER, PAGER_DEFAULT_HZ);
+	page_air(1234568, 3, "someone else's");
+	CHECK(fair[0].opens == opens && ui_svc_pager_count() == 3 && ui_svc_pager_item(0, &it, label) && !it.mine);
+	CHECK(strcmp(dmrDataServiceMessage(0)->text, "TEST: hello") == 0);	// not an alert
+
+	// It ends on the channel as it was; the clock stays known
+	req(RREQ_PAGER, 0);
+	run(50);
+	CHECK(!sm.view.pager && !radio_pocsag_running() && sm.view.vfo == vfo && sm.view.ch.rx_hz == was.rx_hz &&
+	      sm.view.ch.mode == was.mode && hw.rx_hz == was.rx_hz && ui_svc_pager_count() == 0);
+	ui_svc_pager_clocks(&utc, &local);
+	CHECK(utc.set);
+	req(RREQ_PAGER, 0);				// twice: nothing
+	CHECK(sm.view.ch.rx_hz == was.rx_hz);
+
+	// PTT talks on the channel
+	req(RREQ_PAGER, PAGER_DEFAULT_HZ);
+	run(50);
+	req(RREQ_PTT, 1);
+	run(300);
+	CHECK(!sm.view.pager && sm.view.state == RS_TX && hw.tx_hz == was.tx_hz);
+	req(RREQ_PTT, 0);
+	run(1500);
+	// A channel step ends it too, and starts from the channel
+	req(RREQ_PAGER, PAGER_DEFAULT_HZ);
+	run(50);
+	req(RREQ_CH_STEP, 1);
+	run(50);
+	CHECK(!sm.view.pager && !radio_pocsag_running() && sm.view.ch.mode != RADIO_MODE_POCSAG);
+	req(RREQ_CH_STEP, -1);
+	run(50);
+	CHECK(sm.view.ch.rx_hz == was.rx_hz);
+	// A channel of its own afterwards is a channel, not the pager: only its RIC, no items
+	CHECK(ui_svc_pager_count() == 0);
+}
+#endif
+
 static void test_dmr_emergency(void)
 {
 	dmr_lc_t l;
@@ -4656,6 +4760,16 @@ void radio_req_nxdn_settings(const radio_nxdn_settings_t *s)
 {
 	radio_nxdn_set_settings(s);
 	req(RREQ_NXDN_SET, 0);
+}
+#endif
+#if CONFIG_POCSAG
+// As radio_task.c: the text to the module, then the request
+bool radio_req_pocsag_page(uint32_t ric, const char *text, uint32_t rx_hz)
+{
+	radio_req_t r = { RREQ_POCSAG_PAGE, (int32_t)ric, rx_hz };
+	radio_pocsag_set_text(text);
+	radio_sm_request(&sm, &r, now);
+	return true;
 }
 #endif
 // Not under test here: debuglink_view_radio.c, linked for the volume operation, refers to them
@@ -14446,6 +14560,9 @@ int main(void)
 #endif
 #if CONFIG_NXDN
 	test_nxdn();
+#endif
+#if CONFIG_POCSAG
+	test_pager();
 #endif
 #if CONFIG_HOTSPOT_YSF
 	test_hs_ysf();

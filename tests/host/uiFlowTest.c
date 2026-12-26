@@ -126,6 +126,35 @@ static const flow_t flows_ysf[] = {
 #endif
 
 static const flow_t flows[] = {
+#if CONFIG_POCSAG
+#define PAGER_OPEN	"pocsag ok 6 " PAGER_UPS "ok "
+#if CONFIG_TETRA
+#define PAGER_UPS	"up up up up "
+#else
+#define PAGER_UPS	"up up up "
+#endif
+#define PAGER_RIC	"ctx 2 1 2 3 4 5 6 7 ok back "
+	{ "Pager opens on the network's frequency", "pocsag", "ok 6 " PAGER_UPS "ok",
+	  "screen=pager shows=Pager shows=439.9875 shows=--:-- shows=RIC", 7, false },
+	{ "Pager: # its settings", PAGER_OPEN, "ctx", "screen=pager-set shows=439.9875 shows=RIC_3", 1, false },
+	{ "Pager: the RIC typed", PAGER_OPEN, PAGER_RIC, "screen=pager shows=Waiting_for_pages", 11, true },
+	{ "Pager: the settings are kept", PAGER_OPEN PAGER_RIC "back ok", "ctx", "screen=pager-set shows=1234567", 1, false },
+	{ "Pager: a RIC too large", PAGER_OPEN "ctx 2", "2 0 9 7 1 5 2 ok", "screen=pager-set toast=RICs_go_up_to_2097151", 8, false },
+	{ "Pager: another frequency", PAGER_OPEN "ctx 1", "4 3 9 9 7 5 ok", "screen=pager-set shows=439.975", 7, true },
+	{ "Pager: a frequency out of the bands", PAGER_OPEN "ctx 1", "9 9 9 ok",
+	  "screen=pager-set toast=Outside_this_radio's_bands shows=439.9875", 4, false },
+	{ "Pager: OK held is the network's frequency again", PAGER_OPEN "ctx 1 4 3 9 9 7 5 ok", "long:ok",
+	  "screen=pager-set shows=439.9875", 1, false },
+	{ "Pager: Back takes a digit back, then leaves the entry", PAGER_OPEN "ctx 2", "1 back back", "screen=pager-set", 3, false },
+	{ "Pager: a page for the RIC", PAGER_OPEN PAGER_RIC, "page wait:9000", "screen=pager shows=1/1_1234567 shows=N0CALL", 0, false },
+	{ "Pager: OK the messages, which have it", PAGER_OPEN PAGER_RIC "page wait:9000", "ok", "screen=messages shows=N0CALL", 1, false },
+	{ "Pager: Down the news", PAGER_OPEN PAGER_RIC "page pagenews wait:9000", "down", "screen=pager shows=2/2_DX-Cluster", 1, false },
+	{ "Pager: everyone's pages", PAGER_OPEN "ctx 5 back", "pagenews wait:600", "screen=pager shows=1/2_7654321", 0, true },
+	{ "Pager: the network's clock", PAGER_OPEN, "pagetime wait:600", "screen=pager shows=14:32 shows=2026-12-26", 0, false },
+	{ "Pager: a time zone picked", PAGER_OPEN "ctx 7 7 back", "pagetime wait:600", "screen=pager shows=02:32", 0, true },
+	{ "Pager: Home shows the channel again", PAGER_OPEN, "long:back", "screen=home hides=439.9875", 1, false },
+	{ "No pager where the radio can't", "", "ok 6", "screen=tools hides=Pager", 2, false },
+#endif
 #if CONFIG_FM_RADIO && CONFIG_PANORAMA && CONFIG_SSTV
 #if CONFIG_TETRA
 #define FMR_OPEN	"ok 6 up up up up ok"

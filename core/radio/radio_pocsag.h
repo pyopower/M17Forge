@@ -10,10 +10,11 @@
 #include <stdint.h>
 #include "codeplug/codeplug.h"
 #include "radio/radio_air.h"
+#include "pocsag/pager.h"
 
 typedef struct {
 	bool rx;		// a page was heard in the last second
-	uint32_t pages;		// pages delivered to the inbox since the channel began
+	uint32_t pages;		// pages delivered to the inbox since the channel began; as a pager, every page heard
 	uint32_t last_ric;
 	uint16_t sent, refused;	// pages the composer asked for: keyed, or refused (busy, TX not allowed, ...)
 } radio_pocsag_view_t;
@@ -29,11 +30,20 @@ bool radio_pocsag_poll(radio_pocsag_view_t *v, uint32_t now_ms);
 // The page the next transmission sends (radio core's task, before it keys): false when the engine doesn't run or
 // can't transmit, or the RIC is out of range
 bool radio_pocsag_stage(uint32_t ric, const char *text);
-#define POCSAG_PAGE_TEXT_MAX	80u		// pocsag.h's POCSAG_TEXT_MAX, for code that doesn't include it
+#define POCSAG_PAGE_TEXT_MAX	84u		// pocsag.h's POCSAG_TEXT_MAX, for code that doesn't include it
 #define POCSAG_PAGE_RIC_MAX	0x1FFFFFu
 // The text of the page request in hand (radio core's task, before the request): staged with its RIC
 void radio_pocsag_set_text(const char *text);
 const char *radio_pocsag_text(void);
 extern const radio_air_ops_t radio_pocsag_air;
+
+// Tools > Pager (docs/spec/pocsag.md 7), radio core's task: the next begin runs a pager with this configuration, one
+// running takes it at once; NULL: channels again
+void radio_pocsag_pager(const pager_cfg_t *cfg);
+// For the screen, any task. Item i as pager_item orders them, with its rubric's name; false: no such item now
+bool ui_svc_pager_item(uint8_t i, pager_item_t *it, char label[PAGER_LABEL_MAX + 1]);
+uint8_t ui_svc_pager_count(void);
+// The network's clock as last heard; it stays known when the pager ends
+void ui_svc_pager_clocks(pager_clock_t *utc, pager_clock_t *local);
 
 #endif
