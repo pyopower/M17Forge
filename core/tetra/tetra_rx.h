@@ -51,6 +51,7 @@ typedef struct {
 	bool voice;			// the codebooks are there: calls are heard, not only shown
 	bool filter;			// only the marked groups
 	bool private_calls;		// private calls are heard too
+	bool roam;			// the receiver moves to a neighbor cell by the levels; off: it stays on its frequency
 	bool follow;			// the call is on another carrier than the cell's
 	// Direct mode: state, cell, sysinfo, la, main_hz and the neighbors are a network's alone
 	bool direct;
@@ -174,5 +175,7 @@ void tetra_rx_filter(tetra_rx_t *m, bool on);
 // The network's key (SCK or CCK) and its cipher, after tetra_rx_open; NULL ck: none. Encrypted calls are heard with it
 void tetra_rx_key(tetra_rx_t *m, tetra_tea_t alg, const uint8_t *ck);
 void tetra_rx_private(tetra_rx_t *m, bool on);
+// Roaming between cells (on at first); off keeps the receiver on the frequency it was given (tetra_follow_roam)
+void tetra_rx_roam(tetra_rx_t *m, bool on);
 
 #endif

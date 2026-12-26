@@ -37,7 +37,7 @@ typedef struct {
 	tetra_follow_state_t state;
 	uint32_t hz;			// tuned now
 	uint32_t cell_hz;		// the cell's control carrier
-	bool roam;			// look for better cells (tetra_follow_start turns it on)
+	bool roam;			// move to a better cell, and to a neighbor when this one is lost (tetra_follow_roam)
 	uint8_t groups_n;		// 0: every group
 	uint32_t groups[TETRA_GROUPS_MAX];
 	bool private_calls;		// hear private calls too: every one, or with groups those of their members
@@ -94,6 +94,10 @@ void tetra_follow_groups(tetra_follow_t *f, const uint32_t *ssi, uint8_t n);
 // Private calls too (off at first), never encrypted ones. With groups set, only when one of the two radios has talked in
 // one of them since they were set
 void tetra_follow_private(tetra_follow_t *f, bool on);
+// Move between cells (on at first) or not, for networks whose cells carry different calls. Off: the neighbors are only
+// measured for who watches their levels, and a lost cell ends in TETRA_LOST with none of them tried. Calls are still
+// followed to their carrier and back, and the cell's main carrier is still taken from another one of the cell
+void tetra_follow_roam(tetra_follow_t *f, bool on);
 // Each MAC-RESOURCE: give this, with the follower as context, to tetra_dl_init
 void tetra_follow_res(void *follow, const tetra_res_t *r);
 // Every 20 to 50 ms, from the task that feeds tetra_dl

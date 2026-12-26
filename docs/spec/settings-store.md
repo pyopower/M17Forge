@@ -142,7 +142,7 @@ entry when it changed since. Each save is one 256-byte slot: the ring's 8 sector
 erased again, shared with the settings saves.
 
 Page 14 is Tools > TETRA (`SETTINGS_BLOB_TETRA`, `core/radio/radio_tetra.c`): version 1, the flags (bit 0 direct mode,
-bit 1 marked groups only, bit 2 private calls, bit 3 no search by itself), the count, the band, the network's and the direct mode's frequency, then 32
+bit 1 marked groups only, bit 2 private calls, bit 3 no search by itself, bit 4 opened from the VFO on its frequency, bit 5 open at power off, bit 6 stays on its cell), the count, the band, the network's and the direct mode's frequency, then 32
 marked groups and the last six cells used, each 32 bits little endian (among the marked groups, up to 32 in all, are the ones only heard (bit 24; bit 25 encrypted); a record without the cells is an older one). It is saved when the screen closes and at power off, if it changed.
 
 ## 3. Fields and the append-only rule

@@ -94,6 +94,18 @@ void tetra_follow_start(tetra_follow_t *f, uint32_t hz, uint32_t now_ms)
 	go(f, hz, TETRA_TRYING, false);
 }
 
+void tetra_follow_roam(tetra_follow_t *f, bool on)
+{
+	f->roam = on;
+	if (on)
+		return;
+	f->ask = false;
+	f->futile = 0;
+	// A measurement under way is dropped: back on the cell, or the call's carrier, it started from
+	if (f->state == TETRA_MEASURING)
+		go(f, f->back_hz, f->back, true);
+}
+
 static bool wanted(const tetra_follow_t *f, uint32_t ssi)
 {
 	for (unsigned i = 0; i < f->groups_n; i++)
@@ -327,6 +339,8 @@ static int16_t last_dbm(const tetra_follow_t *f, uint32_t hz)
 static void lost(tetra_follow_t *f)
 {
 	neighbors(f);
+	if (!f->roam)
+		f->cand_n = 0;			// this cell or none
 	// The strongest at the last measurement first (the cell was likely going then), the rest in the network's order
 	for (unsigned i = 1; i < f->cand_n; i++) {
 		uint32_t hz = f->cand[i];
@@ -414,7 +428,7 @@ static void look(tetra_follow_t *f)
 
 	if (f->watch && f->now - f->watch_ms > WATCH_HOLD_MS)
 		f->watch = false;
-	if (!f->watch || (f->heard_ms && f->now - f->heard_ms < HANG_MS) || f->failing || f->poor || f->now - f->since < WATCH_FIRST_MS)
+	if (!f->watch || (f->heard_ms && f->now - f->heard_ms < HANG_MS) || (f->roam && (f->failing || f->poor)) || f->now - f->since < WATCH_FIRST_MS)
 		return;
 	every = f->dl->nb_n * WATCH_NB_MS;
 	if (f->meas_n && f->now - f->meas_ms < (every > WATCH_MS ? every : WATCH_MS))
@@ -439,8 +453,9 @@ static void camped(tetra_follow_t *f, int16_t rssi)
 		f->heard_ms = f->now;
 	busy = f->heard_ms && f->now - f->heard_ms < HANG_MS;
 
-	// No bursts, or (the measurements every FAILING_SCAN_MS retune, which starts the burst timer again) no good block
-	if (f->now - f->burst_ms > LOST_MS || f->failing >= LOST_MS / WINDOW_MS) {
+	// No bursts, or (the measurements every FAILING_SCAN_MS retune, which starts the burst timer again) no good block.
+	// Without roaming only the first: what is left of a weak cell is still more than nothing
+	if (f->now - f->burst_ms > LOST_MS || (f->roam && f->failing >= LOST_MS / WINDOW_MS)) {
 		lost(f);
 		return;
 	}
@@ -471,6 +486,8 @@ static void camped(tetra_follow_t *f, int16_t rssi)
 		else if (f->weak)
 			f->weak--;
 	}
+	if (!f->roam && d->nb_n && !busy)
+		look(f);			// their levels are shown all the same
 	if (!f->roam || !d->nb_n || (busy && f->failing < FAILING_MIN))
 		return;
 	if (f->futile && f->avg_dbm && f->avg_dbm < f->meas_cell_dbm - FUTILE_DB)

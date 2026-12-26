@@ -6815,6 +6815,11 @@ msgid "Looking for a better cell"
 msgstr "正在搜索更好的小区"
 
 #: core/ui/ui_tetra.c
+msgctxt "TETRA_TOAST_CELL_KEPT"
+msgid "Change cell is off"
+msgstr "小区切换已关闭"
+
+#: core/ui/ui_tetra.c
 msgctxt "TETRA_TOAST_NO_NEIGHBORS"
 msgid "No neighbor cells to try"
 msgstr "无其他小区"
@@ -6893,6 +6898,11 @@ msgstr "所选群组"
 msgctxt "TETRA_VALUE_ALL"
 msgid "All"
 msgstr "全部"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_LABEL_CHANGE_CELL"
+msgid "Change cell"
+msgstr "切换小区"
 
 #: core/ui/ui_tetra.c
 msgctxt "TETRA_LABEL_HEAR"

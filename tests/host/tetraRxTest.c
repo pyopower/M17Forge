@@ -193,6 +193,19 @@ static void testSeveral(void)
 	}
 }
 
+static void testRoam(void)
+{
+	start();
+	run(1000, 1, 0, 0);
+	CHECK(v.roam, "roaming is on at first");
+	tetra_rx_roam(&m, false);
+	run(100, 1, 0, 0);
+	CHECK(!v.roam && !m.follow.roam, "off: the view says so and the follower stops roaming");
+	tetra_rx_roam(&m, true);
+	run(100, 1, 0, 0);
+	CHECK(v.roam && m.follow.roam, "and on again");
+}
+
 static void testPrivate(void)
 {
 	tetra_res_t r = { .ssi = 5001, .usage_marker = 20, .addr_type = 6, .pdu = TETRA_D_SETUP, .party = 5002 };
@@ -282,6 +295,7 @@ int main(void)
 	testCall();
 	testHole();
 	testSeveral();
+	testRoam();
 	testPrivate();
 	testAll();
 	testBefore();

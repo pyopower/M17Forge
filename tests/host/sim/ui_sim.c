@@ -2747,6 +2747,7 @@ bool ui_svc_tetra_view(tetra_view_t *v)
 	*v = sim_tetra_view;
 	v->filter = sim_tetra.filter;
 	v->private_calls = sim_tetra.follow.private_calls;
+	v->roam = sim_tetra.follow.roam;
 	for (unsigned i = 0; i < TETRA_HEARD_MAX; i++)
 		v->marks = (uint8_t)(v->marks + sim_tetra.heard[i].mark);
 	return true;
@@ -2765,6 +2766,7 @@ bool ui_svc_tetra_key(uint16_t mcc, uint16_t mnc, uint8_t alg, const uint8_t *ke
 	return true;
 }
 void ui_svc_tetra_private(bool on) { tetra_rx_private(&sim_tetra, on); }
+void ui_svc_tetra_roam(bool on) { tetra_rx_roam(&sim_tetra, on); }
 bool ui_svc_tetra_direct(bool on) { sim_tetra_set(on ? "direct" : "idle"); return true; }
 void ui_svc_tetra_tune(uint32_t hz)
 {
@@ -3191,6 +3193,7 @@ void sim_reset(const sim_geom_t *g, sim_map_t map)
 	sim_gps = SIM_GPS_NONE;
 #if CONFIG_TETRA
 	memset(&sim_tetra, 0, sizeof sim_tetra);
+	sim_tetra.follow.roam = true;		// as tetra_follow_init leaves it
 	sim_tetra_none = false;
 #endif
 	board.bands = bands;

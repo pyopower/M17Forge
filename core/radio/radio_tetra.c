@@ -73,6 +73,7 @@ static radio_tetra_stats_t st;
 // What outlives a session: the mode, its frequency, the filter and the marked groups
 static struct {
 	bool direct, filter, individual;
+	bool no_roam;			// stay on the cell whatever its neighbors' levels (off at first: it roams)
 	uint8_t n;
 	uint32_t hz[2];
 	uint32_t mark[TETRA_HEARD_MAX];
@@ -93,9 +94,10 @@ static struct {
 } own;
 static bool at_off;			// saving at power off: only then does the blob say that it was open
 
-// The blob: version, flags, the count, the band; the two frequencies, the marked groups and the cells used, 32 bits
-// little endian. After the marked groups the ones only heard, up to 32 in all: bits 24 and 25 tell them and an
-// encrypted one. The cells were appended: an older one ends before them
+// The blob: version, flags (bit 0 direct, 1 filter, 2 private calls, 3 by hand, 4 VFO's frequency, 5 open at power off,
+// 6 stays on its cell), the count, the band; the two frequencies,
+// the marked groups and the cells used, 32 bits little endian. After the marked groups the ones only heard, up to 32
+// in all: bits 24 and 25 tell them and an encrypted one. The cells were appended: an older one ends before them
 #define BLOB_VERSION	1u
 #define HEARD_ONLY	0x01000000u
 #define HEARD_ENC	0x02000000u
@@ -130,7 +132,7 @@ static void blob_fill(uint8_t *p, uint16_t len, void *ctx)
 	memset(p, 0, len);
 	p[0] = BLOB_VERSION;
 	p[1] = (uint8_t)((own.on ? own.direct : keep.direct) | keep.filter << 1 | keep.individual << 2 | keep.by_hand << 3 | keep.vfo_freq << 4 |
-			 (at_off && keep.open) << 5);
+			 (at_off && keep.open) << 5 | keep.no_roam << 6);
 	h = h < TETRA_HEARD_MAX - n ? h : (uint8_t)(TETRA_HEARD_MAX - n);
 	p[2] = (uint8_t)(n + h);
 	p[3] = keep.band;
@@ -155,6 +157,7 @@ static void blob_parse(const uint8_t *p, uint16_t len, void *ctx)
 	keep.by_hand = (p[1] & 8u) != 0;
 	keep.vfo_freq = (p[1] & 16u) != 0;
 	keep.resume = (p[1] & 32u) != 0;
+	keep.no_roam = (p[1] & 64u) != 0;
 	keep.band = p[3] <= TETRA_BAND_ALL ? p[3] : 0;
 	keep.hz[0] = get32(p + 4);
 	keep.hz[1] = get32(p + 8);
@@ -516,6 +519,9 @@ static void own_back(void)
 	own.on = false;
 }
 
+// A search by itself: not on a channel, which stays on its frequency, nor where the user wants one cell only
+static bool search_again(void) { return !keep.by_hand && !keep.no_roam && !own.on; }
+
 bool radio_tetra_begin(void)
 {
 	const hal_baseband_t *bb = board.baseband;
@@ -554,6 +560,7 @@ bool radio_tetra_begin(void)
 		tetra_rx_remember(&m->rx, SSI(keep.heard[i]), (keep.heard[i] & HEARD_ENC) != 0);
 	tetra_rx_filter(&m->rx, keep.filter);
 	tetra_rx_private(&m->rx, keep.individual);
+	tetra_rx_roam(&m->rx, !keep.no_roam);
 	(void)tetra_rx_voice(&m->rx, tetra_tables_room(), on_pcm, m);	// false without ETSI's tables: calls are only shown
 	pcm_head = pcm_tail = 0;
 	primed = routed = stream_want = false;
@@ -563,7 +570,7 @@ bool radio_tetra_begin(void)
 	st.turn_us = st.wait_us = st.lock_us = 0;
 	st.blocks = st.gaps = st.dropped = st.tunes = 0;
 	set_band(&m->scan);
-	m->scan.again = !keep.by_hand && !own.on;	// a channel stays on its frequency
+	m->scan.again = search_again();
 	memcpy(m->scan.known, keep.known, sizeof keep.known);
 	start_mode(&m->rx);			// the first on_tune
 	if (!keep.direct && m->scan.again && !fixed)
@@ -752,6 +759,7 @@ bool radio_tetra_view(tetra_view_t *v)
 		v->direct = keep.direct;
 		v->filter = keep.filter;
 		v->private_calls = keep.individual;
+		v->roam = !keep.no_roam;
 		v->marks = keep.n;
 		v->hz = keep.hz[keep.direct];
 		v->band = keep.band;
@@ -978,6 +986,19 @@ void ui_svc_tetra_private(bool on)
 	}
 }
 
+void ui_svc_tetra_roam(bool on)
+{
+	tetra_rx_t *rx = take();
+
+	keep.no_roam = !on;
+	unsaved = true;
+	if (rx != NULL) {
+		tetra_rx_roam(rx, on);
+		mem->scan.again = search_again();
+		xSemaphoreGive(lock);
+	}
+}
+
 // Direct mode's bursts are only read from a discriminator
 static bool direct_ok(void)
 {
@@ -1091,7 +1112,7 @@ void ui_svc_tetra_search_auto(bool on)
 	keep.by_hand = !on;
 	unsaved = true;
 	if (rx != NULL) {
-		mem->scan.again = on;
+		mem->scan.again = search_again();
 		xSemaphoreGive(lock);
 	}
 }

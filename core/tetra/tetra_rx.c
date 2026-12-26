@@ -531,6 +531,7 @@ void tetra_rx_view(const tetra_rx_t *m, tetra_view_t *v)
 	v->voice = m->on_pcm != NULL;
 	v->filter = m->filter;
 	v->private_calls = m->follow.private_calls;
+	v->roam = m->follow.roam;
 	v->quality = m->quality;
 	v->rssi_dbm = !m->direct && m->follow.look ? v->cell_dbm : m->rssi;
 	for (unsigned i = 0; i < TETRA_HEARD_MAX; i++)
@@ -625,3 +626,4 @@ void tetra_rx_filter(tetra_rx_t *m, bool on)
 }
 
 void tetra_rx_private(tetra_rx_t *m, bool on) { tetra_follow_private(&m->follow, on); }
+void tetra_rx_roam(tetra_rx_t *m, bool on) { tetra_follow_roam(&m->follow, on); }

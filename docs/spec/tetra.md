@@ -191,6 +191,13 @@ repeater), about 200 traffic timeslots each, on a computer:
   this cell's, named another main carrier and the receiver went to it, 20 dB weaker (seen on the air).
 - **Cell lost**, no burst or no good block for 6 s: the neighbors in turn, the strongest at the last measurement
   first, then the last cell, then `TETRA_LOST`: the owner searches the band.
+- **Roaming off** (`tetra_follow_roam`, the **Change cell** row of the options, kept in flag bit 6 of the TETRA
+  settings; a blob from before it has 0 there and roams), for networks whose cells carry different calls:
+  - the receiver never moves to a neighbor: not on a weak cell, not for bad speech, not with the knob;
+  - the neighbors are measured only while the screen shows them, on a poor cell too;
+  - a cell with bursts and no good block is kept. After 6 s without a burst it is `TETRA_LOST`, no neighbor is tried,
+    and the owner tunes the same carrier again every 5 s: it searches by itself no more than for a channel;
+  - a call is still followed to its carrier and back, and the cell's main carrier is still taken from another of its own.
 
 ## Searching
 

@@ -53,6 +53,12 @@ for it at once, turn the knob while the call plays: the screen says **Looking fo
 receiver, so a moment of the call (about 100 ms a neighbor cell) is lost while it measures. With no better cell it
 goes back to the call.
 
+**Staying on one cell.** In some networks each cell carries different calls, and moving to a stronger one loses those
+you want. In the options, turn **Change cell** off: the radio stays on this cell whatever the neighbors' levels, which
+the screen goes on showing. Calls are still followed to their carrier and back. When the cell is lost the radio waits
+for it, without searching by itself; **Search** still does when you ask. A call that sounds bad isn't changed
+either. To go to another cell, type its frequency.
+
 ## Encrypted networks
 
 A network that encrypts its air interface (TEA1, TEA2 or TEA3) is heard with its key, if you have it: nothing here finds

@@ -41,6 +41,7 @@ WEAK bool ui_svc_tetra_resume(void) { return false; }
 WEAK void ui_svc_tetra_forget(uint32_t ssi) { (void)ssi; }
 WEAK void ui_svc_tetra_filter(bool on) { (void)on; }
 WEAK void ui_svc_tetra_private(bool on) { (void)on; }
+WEAK void ui_svc_tetra_roam(bool on) { (void)on; }
 WEAK bool ui_svc_tetra_key(uint16_t mcc, uint16_t mnc, uint8_t alg, const uint8_t *key)
 {
 	(void)mcc; (void)mnc; (void)alg; (void)key;

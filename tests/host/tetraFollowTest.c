@@ -429,6 +429,71 @@ static void testWatch(void)
 	CHECK(f.looks == m, "it stops");
 }
 
+// Roaming off (tetra_follow_roam): the cell is kept whatever the levels, in good and bad times
+static void testNoRoam(void)
+{
+	uint32_t t, t0;
+
+	// A weak cell with a much stronger neighbor: not left, not even measured
+	start();
+	tetra_follow_roam(&f, false);
+	level[B] = -55;
+	bad_share = 60;
+	t = tunes;
+	run(300000);
+	CHECK(tunes == t && f.state == TETRA_CAMPED && f.cell_hz == HZ(A) && f.measures == 0,
+	      "weak cell, strong neighbor: stays (%u tunes, %u measurements)", (unsigned)(tunes - t), f.measures);
+	CHECK(!tetra_follow_reselect(&f), "no manual measurement either");
+	// Somebody looks: the levels are measured, on a poor cell too, and still it stays
+	watched(60000);
+	CHECK(f.looks >= 5 && f.looks <= 7 && tetra_follow_nb_dbm(&f, HZ(B)) == -55, "watched: %u looks", f.looks);
+	CHECK(f.cell_hz == HZ(A) && f.state == TETRA_CAMPED && f.moves == 0, "25 dB better: stays");
+	// No good block at all, the bursts still there: neither given up
+	bad_share = 100;
+	run(60000);
+	CHECK(f.state == TETRA_CAMPED && tuned == HZ(A), "failing: stays (state %d)", f.state);
+	// The cell goes away altogether: none of the neighbors is tried, and the owner tunes it again
+	start();
+	tetra_follow_roam(&f, false);
+	level[B] = level[C] = -55;
+	level[A] = level[A2] = 0;
+	run(5000);
+	CHECK(f.state == TETRA_CAMPED, "a gap of 5 s is waited for");
+	run(115000);
+	CHECK(f.state == TETRA_LOST && tuned == HZ(A) && f.cell_hz == HZ(A) && f.moves == 0, "cell gone: state %d", f.state);
+	level[A] = -80;
+	tetra_follow_start(&f, f.cell_hz, now);
+	run(5000);
+	CHECK(f.state == TETRA_CAMPED && f.cell_hz == HZ(A) && !f.roam, "back: there again, and still not roaming");
+	// Turned off while the neighbors are being measured: that stops, on the cell it started from
+	start();
+	level[B] = -60;
+	bad_only = A;
+	bad_share = 100;
+	for (t0 = 0; t0 < 20000 && f.state != TETRA_MEASURING; t0 += 20)
+		run(20);
+	CHECK(f.state == TETRA_MEASURING && tuned != HZ(A), "a measurement is going on");
+	tetra_follow_roam(&f, false);
+	CHECK(f.state == TETRA_CAMPED && tuned == HZ(A), "dropped: back on the cell (state %d)", f.state);
+	t = tunes;
+	run(60000);
+	CHECK(tunes == t && f.cell_hz == HZ(A), "and no other measurement follows");
+	// Turned on again: the cell failing is left for the strong neighbor as before
+	tetra_follow_roam(&f, true);
+	run(20000);
+	CHECK(f.cell_hz == HZ(B), "roaming again: moved to B (%u)", (unsigned)(f.cell_hz - BAND) / 25000u);
+	// A call is still followed to its carrier and back
+	start();
+	tetra_follow_roam(&f, false);
+	on_air[A2] = 1ull << 10;
+	call(300, 10, A2, TETRA_D_SETUP, GROUP_VOICE, 9);
+	run(1000);
+	CHECK(f.state == TETRA_FOLLOWING && tuned == HZ(A2), "a call: its carrier (state %d)", f.state);
+	on_air[A2] = 0;
+	run(5000);
+	CHECK(f.state == TETRA_CAMPED && tuned == HZ(A), "over: the cell's carrier again");
+}
+
 static void testLost(void)
 {
 	start();
@@ -504,6 +569,7 @@ int main(void)
 	testFailing();
 	testInCall();
 	testWatch();
+	testNoRoam();
 	testLost();
 	printf("tetraFollowTest: %d checks, %d failed\n", checks, failures);
 	return failures ? 1 : 0;

@@ -460,8 +460,9 @@ static bool tetra_key(const input_event_t *ev)
 	// The knob in a call on a network: a better cell now, not after the call (a long one in a car leaves none). It
 	// steps nothing else here
 	if (ev->action == ACT_ENC_STEP && ui_svc_tetra_view(&v) && !v.direct && v.playing) {
-		ui_toast(ui_svc_tetra_reselect() ? TR(TETRA_TOAST_RESELECT, "Looking for a better cell")
-						 : TR(TETRA_TOAST_NO_NEIGHBORS, "No neighbor cells to try"));
+		ui_toast(ui_svc_tetra_reselect() ? TR(TETRA_TOAST_RESELECT, "Looking for a better cell") :
+			 !v.roam		 ? TR(TETRA_TOAST_CELL_KEPT, "Change cell is off") :
+						   TR(TETRA_TOAST_NO_NEIGHBORS, "No neighbor cells to try"));
 		return true;
 	}
 	if (press && ev->action == ACT_BACK)
@@ -550,7 +551,7 @@ bool ui_tetra_from_vfo(uint32_t hz)
 
 // --- The options: the mode, the filter, private calls; then the groups: marked ones, then the latest heard. Digits type one, as "Add group" does ---
 
-enum { G_MODE, G_SEARCH, G_MEMS, G_HEAR, G_PRIVATE, G_ADD, G_KEY, G_FIRST };	// the rows above the groups
+enum { G_MODE, G_SEARCH, G_MEMS, G_HEAR, G_PRIVATE, G_ROAM, G_ADD, G_KEY, G_FIRST };	// the rows above the groups
 
 static char digits[8 + 1];
 static uint8_t ndigits;
@@ -585,7 +586,7 @@ static void groups_item(uint16_t i, ui_item_t *it)
 			str_copy(it->label, sizeof it->label, v.direct ? TR(TETRA_LABEL_SCAN, "Scan") : TR(TETRA_LABEL_SEARCH, "Search"));
 			if (searching(&v))
 				sb_str(&b, TR(TETRA_VALUE_RUNNING, "Running"));
-			else if (!v.direct && v.search)
+			else if (!v.direct && v.search && v.roam)
 				sb_str(&b, TR(TETRA_VALUE_AUTO, "Automatic"));
 			return;
 		}
@@ -607,6 +608,12 @@ static void groups_item(uint16_t i, ui_item_t *it)
 			str_copy(it->label, sizeof it->label, TR(TETRA_LABEL_PRIVATE, "Private calls"));
 			sb_str(&b, !v.private_calls ? TR(VALUE_OFF, "Off") : v.filter ? TR(TETRA_VALUE_OF_GROUPS, "Of my groups") :
 				TR(TETRA_VALUE_ALL, "All"));
+			return;
+		}
+		if (i == G_ROAM) {
+			// Off: stays on this cell, for a network whose cells carry different calls
+			str_copy(it->label, sizeof it->label, TR(TETRA_LABEL_CHANGE_CELL, "Change cell"));
+			sb_str(&b, v.roam ? TR(VALUE_ON, "On") : TR(VALUE_OFF, "Off"));
 			return;
 		}
 		str_copy(it->label, sizeof it->label, TR(TETRA_LABEL_HEAR, "Hear"));
@@ -664,6 +671,8 @@ static void groups_select(uint16_t i, bool hold)
 		adding = true;
 	} else if (i == G_PRIVATE) {
 		ui_svc_tetra_private(!v.private_calls);
+	} else if (i == G_ROAM) {
+		ui_svc_tetra_roam(!v.roam);
 	} else if (i == G_HEAR) {
 		if (!v.filter && !v.marks)
 			ui_toast(TR(TETRA_TOAST_MARK_FIRST, "Mark a group first"));

@@ -6813,6 +6813,11 @@ msgid "Looking for a better cell"
 msgstr "Cerco una cella migliore"
 
 #: core/ui/ui_tetra.c
+msgctxt "TETRA_TOAST_CELL_KEPT"
+msgid "Change cell is off"
+msgstr "Cambio cella disattivato"
+
+#: core/ui/ui_tetra.c
 msgctxt "TETRA_TOAST_NO_NEIGHBORS"
 msgid "No neighbor cells to try"
 msgstr "Nessuna cella vicina"
@@ -6891,6 +6896,11 @@ msgstr "Dei miei gruppi"
 msgctxt "TETRA_VALUE_ALL"
 msgid "All"
 msgstr "Tutte"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_LABEL_CHANGE_CELL"
+msgid "Change cell"
+msgstr "Cambia cella"
 
 #: core/ui/ui_tetra.c
 msgctxt "TETRA_LABEL_HEAR"
