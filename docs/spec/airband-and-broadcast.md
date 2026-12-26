@@ -113,7 +113,7 @@ noise_sq tells them apart: on the bench it read 59 to 72 on empty channels and f
 - **Stored**: channel record byte 0x2A bits 5-4 = 1 ([open-firmware-cps.md](open-firmware-cps.md) 7.3.3), the VFO's mode
   byte 15 ([settings-store.md](settings-store.md)). The Codeplug Editor has it as a check box, its CSV as "AM or Narrow FM".
 - **Step**: the VFO's Auto step is 10 kHz from 26 to 28 MHz (the CB channels), in FM too.
-- A board that refuses `rx_am()` (the DM-32's RF set-up B) receives FM.
+- A board that refuses `rx_am()` receives FM ([feature-matrix.md](../feature-matrix.md)).
 
 ## 4. Broadcast FM
 
