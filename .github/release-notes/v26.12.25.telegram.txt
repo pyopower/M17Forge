@@ -1,0 +1,6 @@
+DM-32UV: Radio FM con RDS, búsqueda y 20 memorias (Herramientas > Radio FM)
+DM-32UV: AM en cualquier frecuencia (CB, aviación militar) y FM estrecha también entre 65 y 108 MHz; solo recepción
+DM-32UV: busca DAPNET, reloj y mandos OOK con temporizador; aún sin probar en el aire, se agradecen pruebas
+TETRA: la clave de la red se puede teclear en la radio, 48 grupos y opción de quedarse en una célula
+TETRA: corregidos cambios de portadora que se perdían y un posible reinicio por exceso de trabajo
+La recepción fuera de banda viene activada; los límites de transmisión no cambian
