@@ -47,7 +47,7 @@ The top-level keys, in qdmr's order:
 | `radioIDs` | The radio's DMR IDs: `- dmr: {id, name, number}` | Yes |
 | `contacts` | `- dmr: {...}` digital contacts, `- dtmf: {...}` DTMF contacts | Yes |
 | `groupLists` | RX group lists: `{id, name, contacts: [refs]}` | Yes |
-| `channels` | `- dmr: {...}` and `- fm: {...}` channels | Yes |
+| `channels` | `- dmr: {...}`, `- fm: {...}` and `- am: {...}` channels | Yes |
 | `zones` | `{id, name, A: [refs], B: [refs]}` | Yes |
 | `scanLists` | Scan lists | Dropped |
 | `positioning` | `- aprs: {...}` APRS systems, `- dmr: {...}` DMR position reporting | APRS only |
@@ -57,7 +57,8 @@ The top-level keys, in qdmr's order:
 | `radioFoundry` | Systems and the kinds' radio-wide records: the editor's own block, which qdmr ignores | Yes, see 3.7 |
 
 Older qdmr versions and the manual name the element types `digital` and `analog`. The import accepts both spellings;
-the export writes `dmr` and `fm`, as qdmr 0.15 does.
+the export writes `dmr` and `fm`, as qdmr 0.15 does. An `am` channel reads as an FM channel received in AM (`altRx`,
+3.7); in the air band, where the radio listens in AM by itself, as a plain one.
 
 ### 2.1 References
 
@@ -152,7 +153,7 @@ DMR channels:
 | `roaming` | Roaming flag | Any value sets it; the export writes `!default ""` |
 | `extended.talkaround` | DMO flag | |
 | other `extended` keys | Dropped | |
-| `radioFoundry` | The channel's mode and Accept Invalid CRC | See 3.7 |
+| `radioFoundry` | The channel's mode, Accept Invalid CRC, and AM or narrow FM | See 3.7 |
 
 FM channels:
 
@@ -211,7 +212,7 @@ A symbol from the alternate table, or `/D` and `/J`, exports as `None` with a no
 
 qdmr has no element for the channel modes ([channel-modes.md](channel-modes.md)): systems, channels of a kind
 (Tier III, P25, P25 trunked, NXDN) and the kinds' radio-wide records. qdmr has no key for a channel's Accept Invalid
-CRC either. The editor carries all of them in a block named `radioFoundry`, one at the top level of the file and one in
+CRC either, nor for narrow FM in the broadcast band. The editor carries all of them in a block named `radioFoundry`, one at the top level of the file and one in
 any channel element, the way qdmr carries its own blocks for some radios. `dmrconf` reads past keys it doesn't know, so a
 file with the block still opens in qdmr. qdmr never writes the block.
 
@@ -280,6 +281,7 @@ bits, only when set), then the class's fields:
 | `fallback` | The channel's own fallback | A channel id |
 | `settings` | The kind's parameter block | P25: `squelch`, `rxNac`, `txNac`. P25 trunked: `followAll`. NXDN: `rate9600`, `squelch`, `rxRan`, `txRan`, and `txKeyId` when set. Tier III: none |
 | `acceptInvalidCrc` | Accept Invalid CRC | A DMR channel's, plain or of a kind. Ignored on an FM channel |
+| `altRx` | AM, or narrow FM from 65 to 108 MHz | FM channels only. A file whose only key here is this one keeps the open codeplug's systems |
 
 The channel element around the block is the channel's record. A channel of a kind without frequencies of its own
 (Tier III, P25 trunked) is the stand-in of [channel-modes.md](channel-modes.md) 2.3: a receive-only DMR channel on

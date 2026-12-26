@@ -511,6 +511,31 @@ test("radioFoundry block: a file without one keeps the model's systems; a model 
 	assert.doesNotMatch(exportQdmr(plain).text, /radioFoundry/);
 });
 
+test("AM and narrow FM: kept in the file, read from qdmr's am channels, and the systems stay", () => {
+	const yaml = (type, hz, more = "") => `channels:\n  - ${type}: {id: ch1, name: One, rxFrequency: ${hz} MHz, txFrequency: ${hz} MHz, rxOnly: true${more}}\nzones:\n  - {id: z1, name: Z, A: [ch1], B: []}\n`;
+	const read = (text) => {
+		const m = empty();
+		assert.deepEqual(importQdmr(m, text).notes, []);
+		return m;
+	};
+	for (const [type, hz, more, want] of [["fm", "26.965", "", false], ["fm", "26.965", ", radioFoundry: {altRx: true}", true],
+		["fm", "80.5", ", radioFoundry: {altRx: true}", true], ["am", "26.965", "", true], ["am", "120.5", "", false], ["dmr", "439.5", ", radioFoundry: {altRx: true}", false]]) {
+		const m = read(yaml(type, hz, more));
+		assert.equal(m.channels[0].altRx, want, `${type} ${hz}${more}`);
+		const out = exportQdmr(m);
+		assert.equal(/altRx: true/.test(out.text), want);
+		assert.deepEqual(out.notes, []);
+		assert.equal(read(out.text).channels[0].altRx, want);
+		assert.equal(decode(encode(m)).channels[0].altRx, want);
+	}
+	const m = empty();
+	importQdmr(m, MODES);
+	const systems = m.systems;
+	importQdmr(m, yaml("fm", "26.965", ", radioFoundry: {altRx: true}"));
+	assert.equal(m.systems, systems);
+	assert.equal(m.channels[0].altRx, true);
+});
+
 // --- Tools page converters ---
 
 test("converters: qdmr YAML to an image and an image to YAML", async () => {
