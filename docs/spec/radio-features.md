@@ -772,7 +772,7 @@ released; then 20 polls held in a row (2 s at the 100 ms poll) mean off. A short
 
 ### 5.6 Time of day
 
-RadioFoundry keeps no wall clock. `hal_time.h` gives only time since start-up, and that is what every record uses: the crash
+Without `CONFIG_CLOCK` ([clock.md](clock.md)) RadioFoundry keeps no wall clock. `hal_time.h` gives only time since start-up, and that is what every record uses: the crash
 log's `uptime_ms`, messages (`ui_msg_t.age_ms`), call history and the APRS station list ("14m ago"). Nothing on the screen shows a time of day, so a
 radio never shows a made-up one after power-on.
 
@@ -781,8 +781,7 @@ LRRP reports. A fixed position carries none, and the reports leave the time out 
 
 Some radios have a real-time clock, and some keep it running through power-off. `board.toml` `[hardware] clock`
 records which, with its source (`backed`, `unbacked`, `none`, or `unknown`), and the feature matrix and the site show
-it. A clock driver arrives behind a hardware switch (`CONFIG_RTC`, `hardware` in `tests/hil/features.toml`). Until GPS,
-the network or the user sets it, the radio shows "no time", and records keep using uptime or mark the time unknown.
+it. Its driver is `board_t.rtc` (`hal/hal_rtc.h`), with `CONFIG_CLOCK`.
 
 ### 5.7 LEDs
 

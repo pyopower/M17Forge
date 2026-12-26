@@ -80,6 +80,9 @@ static char pending_page[POCSAG_PAGE_TEXT_MAX + 1];	// radio_req_pocsag_page -> 
 #endif
 #if CONFIG_OOK
 static ook_mem_t pending_ook;		// radio_req_ook -> the radio task, under view_lock
+#if CONFIG_CLOCK
+static ook_mem_t pending_ook_timed;	// radio_req_ook_timed: the same
+#endif
 #endif
 #if CONFIG_AIR_RAW
 static volatile bool bench_held, bench_keyed;	// published sm.air_bench, sm.bench_keyed
@@ -330,6 +333,13 @@ static void radio_task(void *arg)
 						sm.ook_mem = pending_ook;
 						xSemaphoreGive(view_lock);
 					}
+					radio_sm_request(&sm, &req, hal_millis());
+#endif
+#if CONFIG_OOK && CONFIG_CLOCK
+				} else if (req.type == RREQ_OOK_TIMED) {
+					xSemaphoreTake(view_lock, portMAX_DELAY);
+					sm.ook_next = pending_ook_timed;
+					xSemaphoreGive(view_lock);
 					radio_sm_request(&sm, &req, hal_millis());
 #endif
 				} else if (req.type == RREQ_SETTINGS) {
@@ -821,6 +831,18 @@ void radio_req_ook(const ook_mem_t *m)
 	}
 	post(RREQ_OOK, m != NULL, pdMS_TO_TICKS(50));
 }
+#if CONFIG_CLOCK
+void radio_req_ook_timed(const ook_mem_t *m, uint8_t secs, uint8_t id)
+{
+	if (view_lock == NULL) {
+		return;
+	}
+	xSemaphoreTake(view_lock, portMAX_DELAY);
+	pending_ook_timed = *m;
+	xSemaphoreGive(view_lock);
+	post(RREQ_OOK_TIMED, id | secs << 8, 0);
+}
+#endif
 #endif
 #if CONFIG_NXDN
 void radio_req_nxdn_settings(const radio_nxdn_settings_t *s)

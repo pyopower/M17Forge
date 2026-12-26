@@ -6297,26 +6297,24 @@ static inline void roam_cancel(radio_sm_t *sm, uint32_t now_ms) { (void)sm; (voi
 void radio_sm_shown_view(const radio_sm_t *sm, radio_view_t *v) { (void)sm; (void)v; }
 #endif
 
-#if CONFIG_APRS_AFSK
-// --- APRS transmissions (core/aprs, docs/spec/aprs.md 6) ---
-// The engine (aprs_tick) decides what to send; here the radio leaves the user's channel for the APRS frequency (FM,
-// no subtone), waits for a clear channel (p-persistent CSMA on the noise reading), keys up, lets board.afsk send the
-// tones, and tunes back. Only from idle: no PTT, no reception, no scan, no hotspot, no DMR call or data, TX allowed.
-// Any user action (PTT, a request) cuts it short and the engine tries again later.
-
-#define APRS_SETTLE_MS		50	// the receiver settles on the APRS frequency before the first carrier check
-#define APRS_SLOT_MS		100	// CSMA slot time
-#define APRS_PERSIST		63	// p = (63 + 1) / 256 per clear slot
-#define APRS_KEYUP_MS		25	// carrier up before the tones (the preamble flags follow)
-#define APRS_SEND_MAX_MS	6000u	// longer than any tone buffer (4096 symbols = 3.4 s)
-
-static bool aprs_can_start(const radio_sm_t *sm)
+#if CONFIG_APRS_AFSK || (CONFIG_OOK && CONFIG_CLOCK)
+// Nothing under way that a transmission of the radio's own would cut or miss
+static bool at_rest(const radio_sm_t *sm)
 {
-	if (sm->aprs_phase != APRS_RF_OFF || sm->ptt || sm->hotspot || (sm->view.state != RS_IDLE && !(sm->view.state == RS_RX && bcast_listening(sm))) ||
-	    sm->view.monitor || sm->power_off_req || sm->set.tx_inhibit || sm->batt.level == BATT_CRITICAL || board.afsk == NULL ||
-	    board.afsk->tx_start == NULL) {
+	if (sm->ptt || sm->hotspot || (sm->view.state != RS_IDLE && !(sm->view.state == RS_RX && bcast_listening(sm))) ||
+	    sm->view.monitor || sm->power_off_req || sm->set.tx_inhibit || sm->batt.level == BATT_CRITICAL) {
 		return false;
 	}
+#if CONFIG_APRS_AFSK
+	if (sm->aprs_phase != APRS_RF_OFF) {
+		return false;
+	}
+#endif
+#if CONFIG_OOK
+	if (sm->ook_phase != 0) {
+		return false;
+	}
+#endif
 #if CONFIG_SCAN
 	if (scan_on(&sm->scan) && !dual_running(sm)) {
 		return false;
@@ -6370,6 +6368,25 @@ static bool aprs_can_start(const radio_sm_t *sm)
 	}
 #endif
 	return true;
+}
+#endif
+
+#if CONFIG_APRS_AFSK
+// --- APRS transmissions (core/aprs, docs/spec/aprs.md 6) ---
+// The engine (aprs_tick) decides what to send; here the radio leaves the user's channel for the APRS frequency (FM,
+// no subtone), waits for a clear channel (p-persistent CSMA on the noise reading), keys up, lets board.afsk send the
+// tones, and tunes back. Only from idle: no PTT, no reception, no scan, no hotspot, no DMR call or data, TX allowed.
+// Any user action (PTT, a request) cuts it short and the engine tries again later.
+
+#define APRS_SETTLE_MS		50	// the receiver settles on the APRS frequency before the first carrier check
+#define APRS_SLOT_MS		100	// CSMA slot time
+#define APRS_PERSIST		63	// p = (63 + 1) / 256 per clear slot
+#define APRS_KEYUP_MS		25	// carrier up before the tones (the preamble flags follow)
+#define APRS_SEND_MAX_MS	6000u	// longer than any tone buffer (4096 symbols = 3.4 s)
+
+static bool aprs_can_start(const radio_sm_t *sm)
+{
+	return board.afsk != NULL && board.afsk->tx_start != NULL && at_rest(sm);
 }
 
 // Back to the user's channel; how it ended for the engine
@@ -6596,6 +6613,10 @@ static void ook_end(radio_sm_t *sm, uint32_t now_ms)
 {
 	ook_unkey(sm, now_ms);
 	sm->ook_phase = OOK_PH_OFF;
+#if CONFIG_CLOCK
+	sm->ook_auto_s = 0;
+	sm->view.tx_auto = false;
+#endif
 	sm->view.state = RS_IDLE;
 	sm->view.tx_deny = TXDENY_NONE;
 	ook_view(sm, sm->ook_armed ? RADIO_OOK_ARMED : RADIO_OOK_OFF);
@@ -6616,10 +6637,10 @@ static void ook_end(radio_sm_t *sm, uint32_t now_ms)
 }
 
 // PTT down while armed (sm->ptt set, the reception ended)
-static void ook_key(radio_sm_t *sm, uint32_t now_ms)
+static void ook_key(radio_sm_t *sm, const ook_mem_t *mem, uint32_t now_ms)
 {
 	static const subtone_t none = { TONE_NONE, 0 };
-	ook_mem_t m = sm->ook_mem;
+	ook_mem_t m = *mem;
 	if (sm->set.tx_inhibit || !tx_limit_allows(m.hz)) {
 		deny(sm, TXDENY_INHIBIT);
 		return;
@@ -6642,6 +6663,7 @@ static void ook_key(radio_sm_t *sm, uint32_t now_ms)
 		sm->board_mode = RADIO_MODE_FM;
 		board.radio->set_mode(RADIO_MODE_FM);
 	}
+	sm->ook_send = m;
 	sm->ook_phase = OOK_PH_KEYUP;	// before tx(): ook_end unkeys from here on
 	sm->ook_ms = now_ms;
 	sm->view.state = RS_TX;
@@ -6660,8 +6682,8 @@ static void ook_service(radio_sm_t *sm, uint32_t now_ms)
 {
 	if (sm->ook_phase == OOK_PH_KEYUP && now_ms - sm->ook_ms >= OOK_KEYUP_MS) {
 		uint8_t chips[OOK_CHIPS_MAX / 8];
-		uint16_t n = ook_chips(&sm->ook_mem, chips);
-		if (n == 0u || !board.radio->ook_start(chips, n, sm->ook_mem.te_us)) {
+		uint16_t n = ook_chips(&sm->ook_send, chips);
+		if (n == 0u || !board.radio->ook_start(chips, n, sm->ook_send.te_us)) {
 			ook_unkey(sm, now_ms);
 			beep(sm, BEEP_TX_DENY);
 			return;
@@ -6669,6 +6691,14 @@ static void ook_service(radio_sm_t *sm, uint32_t now_ms)
 		sm->ook_phase = OOK_PH_SEND;
 		ook_view(sm, RADIO_OOK_SENDING);
 	}
+#if CONFIG_CLOCK
+	if (sm->ook_auto_s != 0) {	// no PTT to wait for: back on the channel after its time, or where it couldn't send
+		if (sm->ook_phase == OOK_PH_WAIT_UP || now_ms - sm->ook_ms >= sm->ook_auto_s * 1000u) {
+			ook_end(sm, now_ms);
+		}
+		return;
+	}
+#endif
 	if (sm->ook_phase == OOK_PH_SEND && now_ms - sm->ook_ms >= OOK_TX_MAX_MS) {
 		ook_unkey(sm, now_ms);	// held too long: off the air until PTT is released
 		ook_view(sm, RADIO_OOK_CUT);
@@ -6676,6 +6706,25 @@ static void ook_service(radio_sm_t *sm, uint32_t now_ms)
 	}
 }
 
+#if CONFIG_CLOCK
+// A timer's: on air only from a radio at rest, so no call is cut or missed for it. Not now: the UI asks again
+static void ook_timed(radio_sm_t *sm, uint8_t id, uint8_t secs, uint32_t now_ms)
+{
+	ook_mem_t *m = &sm->ook_next;
+	if (id == sm->view.ook_timed || !at_rest(sm) || board.radio->ook_start == NULL || !ook_mem_valid(m) ||
+	    !tx_limit_allows(m->hz)) {
+		return;
+	}
+	end_reception(sm, now_ms);	// a broadcast station plays on after it
+	sm->ook_auto_s = secs != 0 && secs <= OOK_TX_MAX_MS / 1000u ? secs : 1u;
+	sm->view.tx_auto = true;
+	sm->view.ook_timed = id;
+	ook_key(sm, m, now_ms);
+	if (sm->ook_phase == OOK_PH_OFF) {
+		ook_end(sm, now_ms);
+	}
+}
+#endif
 
 static void ook_request(radio_sm_t *sm, const radio_req_t *req)
 {
@@ -7867,6 +7916,11 @@ static void ptt_down(radio_sm_t *sm, uint32_t now_ms)
 	if (sm->ptt) {
 		return;
 	}
+#if CONFIG_OOK && CONFIG_CLOCK
+	if (sm->ook_phase != OOK_PH_OFF) {
+		ook_end(sm, now_ms);	// a timer's send makes way
+	}
+#endif
 #if RADIO_TOOL_CH
 	// PTT talks on the channel or VFO the FM radio's station or the pager replaced; one that can't is refused with
 	// them on
@@ -7937,7 +7991,7 @@ static void ptt_down(radio_sm_t *sm, uint32_t now_ms)
 #if CONFIG_OOK
 	if (sm->ook_armed) {
 		end_reception(sm, now_ms);
-		ook_key(sm, now_ms);	// the remote's code, not the channel
+		ook_key(sm, &sm->ook_mem, now_ms);	// the remote's code, not the channel
 		return;
 	}
 #endif
@@ -10014,6 +10068,7 @@ static const uint8_t req_flags[RREQ_COUNT] = {
 	[RREQ_DMR_FOCUS] = RQ_KEEP_APRS | RQ_KEEP_ROAM,
 	[RREQ_SETTINGS] = RQ_KEEP_APRS | RQ_KEEP_ROAM,
 	[RREQ_RETUNE] = RQ_KEEP_APRS,
+	[RREQ_OOK_TIMED] = RQ_KEEP_APRS | RQ_KEEP_ROAM,
 	[RREQ_ROAM] = RQ_KEEP_ROAM,
 	[RREQ_CH_STEP] = RQ_RETUNES,
 	[RREQ_ZONE_POS] = RQ_RETUNES,
@@ -10769,6 +10824,11 @@ void radio_sm_request(radio_sm_t *sm, const radio_req_t *req, uint32_t now_ms)
 	uint8_t flags = req->type < RREQ_COUNT ? req_flags[req->type] : 0;
 	if ((flags & (RQ_ALERT | RQ_KEEP_APRS)) == 0) {
 		aprs_rf_abort(sm, now_ms);	// the user does something: an APRS transmission gives way
+#if CONFIG_OOK && CONFIG_CLOCK
+		if (sm->ook_auto_s != 0) {
+			ook_end(sm, now_ms);	// and so does a timer's remote
+		}
+#endif
 	}
 	bool busy = sm->view.state == RS_TX || sm->hotspot;	// no retuning while transmitting or a hotspot
 #if AIR_HOLD
@@ -10843,6 +10903,9 @@ void radio_sm_request(radio_sm_t *sm, const radio_req_t *req, uint32_t now_ms)
 	case RREQ_SPLIT: split_request(sm, req, busy, now_ms); break;
 #if CONFIG_OOK
 	case RREQ_OOK: ook_request(sm, req); break;
+#if CONFIG_CLOCK
+	case RREQ_OOK_TIMED: ook_timed(sm, (uint8_t)req->arg, (uint8_t)(req->arg >> 8), now_ms); break;
+#endif
 #endif
 #if CONFIG_POCSAG
 	case RREQ_PAGER: pager_tune(sm, (uint32_t)req->arg, busy, now_ms); break;

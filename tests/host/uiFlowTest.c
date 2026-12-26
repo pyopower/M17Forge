@@ -65,6 +65,39 @@ typedef struct {
 	  "txid=9991234 txpriv=1", 1, false },
 #define TALK_BACK	"ok 7 3 down down down down down down down down down down ok long:back quick 7 ctx 3 5 ok "	// on, and A 3 / B 5
 
+#if UI_FLOW_OOK
+#pragma GCC diagnostic ignored "-Wunused-function"	// this build runs the flows of the OOK remotes and the clock only
+#pragma GCC diagnostic ignored "-Wunused-const-variable"
+#define CLOCK_OPEN	"ok 6 up up up ok "
+#define CLOCK_AT(t)	CLOCK_OPEN "2 2 6 1 2 2 6 ok 1 " t " ok long:back "	// Saturday 2026-12-26. Later in each flow: the
+							// timers repeat nothing after a small step back
+#define OOK_OPEN	"ok 6 up up up up ok "
+#define OOK_LAMP	OOK_OPEN "ok down down down down down down down ok "	// the first memory, as it comes, saved
+#define OOK_TIMER1	"ctx down down down down down ok "				// its first timer
+static const flow_t flows_ook[] = {
+	{ "Clock opens, not set", "", "ok 6 up up up ok", "screen=clock shows=--:-- shows=Not_set", 6, false },
+	// Before a flow sets the clock: it runs on through them
+	{ "OOK timer: kept on Back, and the clock asked for", OOK_LAMP OOK_TIMER1 "1 2 1 0 0 ok", "back",
+	  "screen=ook-edit shows=21:00 toast=Saved._Set_the_clock_too", 1, false },
+	{ "Clock: the time typed", CLOCK_OPEN, "1 2 1 0 5 ok", "screen=clock shows=21:05 shows=Hand", 6, true },
+	{ "Clock: the date typed", CLOCK_OPEN, "2 2 6 1 2 2 6 ok", "screen=clock shows=2026-12-26", 8, true },
+	{ "Clock: no such time", CLOCK_OPEN, "1 2 5 0 0 ok", "screen=clock toast=Not_a_time_or_date", 6, false },
+	{ "Clock: no such date", CLOCK_OPEN, "2 2 6 0 2 3 0 ok", "toast=Not_a_time_or_date", 8, false },
+	{ "Clock: on Home, and it runs", CLOCK_AT("2 0 5 9"), "wait:61000", "screen=home shows=21:00", 0, false },
+	{ "OOK remote: the list", "", "ok 6 up up up up ok", "screen=ook shows=(empty)", 7, false },
+	{ "OOK remote: a memory saved", OOK_OPEN, "ok down down down down down down down ok", "screen=ook toast=Saved shows=433.92", 9, true },
+	{ "OOK remote: OK arms it", OOK_LAMP, "ok", "screen=ook shows=PTT_sends", 1, false },
+	{ "OOK timer: the remote saved first", OOK_OPEN "ok down down down down down", "ok",
+	  "screen=ook-edit toast=Save_the_remote_first", 1, false },
+	{ "OOK timer opens off", OOK_LAMP, OOK_TIMER1, "screen=ook-timer shows=00:00 shows=Off shows=1_s", 7, false },
+	{ "OOK timer: a time is every day", OOK_LAMP OOK_TIMER1, "1 2 1 0 0 ok", "screen=ook-timer shows=21:00 shows=Every_day", 6, true },
+	{ "OOK timer: sent at its time", CLOCK_AT("2 1 5 9") OOK_LAMP OOK_TIMER1 "1 2 2 0 0 ok 3 long:back", "wait:61000",
+	  "screen=home shows=OOK_433920_2s", 0, false },
+	{ "OOK timer: not on a Saturday", CLOCK_AT("2 2 5 9") OOK_LAMP OOK_TIMER1 "1 2 3 0 0 ok 2 long:back", "wait:61000",
+	  "screen=home hides=OOK_433920 shows=23:00", 0, false },
+};
+#endif
+
 #if UI_FLOW_YSF
 #pragma GCC diagnostic ignored "-Wunused-function"	// this build runs the YSF flows only
 #pragma GCC diagnostic ignored "-Wunused-const-variable"
@@ -2913,6 +2946,14 @@ static void hotspot_history_checks(void)
 
 int main(void)
 {
+#if UI_FLOW_OOK
+	for (size_t i = 0; i < sizeof flows_ook / sizeof flows_ook[0]; i++)
+		run_flow(&flows_ook[i], sim_geom_find("240x320i10x5"), SIM_MAP_K, "K DM-1701");
+	printf("# %d flows run\n", flows_run);
+	crawl(sim_geom_find("160x120i5"), SIM_MAP_K, "K DM-1701");
+	printf(fails ? "# FAILED uiFlowTestOok: %d\n" : "# PASSED uiFlowTestOok\n", fails);
+	return fails != 0;
+#endif
 #if UI_FLOW_YSF
 	for (size_t i = 0; i < sizeof flows_ysf / sizeof flows_ysf[0]; i++)
 		run_flow(&flows_ysf[i], sim_geom_find("160x120i5"), SIM_MAP_K, "K DM-1701");

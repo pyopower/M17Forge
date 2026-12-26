@@ -616,6 +616,10 @@ static int draw_top_as(const radio_view_t *v, radio_state_t st, const ui_state_t
 		}
 	}
 #endif
+#if CONFIG_CLOCK
+	if (*ui_clock_text() && strip_fits(f, lx, rx, ui_clock_text()))
+		gfx_text(f, rx - gfx_text_width(f, ui_clock_text()) - f->w / 2, ty, ui_clock_text(), sfg);
+#endif
 	if (!titled)
 		return L->strip_h;
 	// Tall display: the title on its own row, underlined

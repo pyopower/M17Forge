@@ -164,7 +164,16 @@ static bool r_ref_trim(int16_t ppb) { ref_trim_ppb = ppb; return true; }
 static bool (*direct_q)(void);	// hal_radio_t.dmr_direct_query: what the board asks as it keys a burst
 static void r_dmr_direct_query(bool (*q)(void)) { direct_q = q; }
 static int direct_now(void) { return direct_q != NULL ? direct_q() : -1; }	// the board's answer at a burst now
-static hal_radio_t fake_radio = { .init = r_init, .set_mode = r_set_mode, .rx = r_rx, .tx = r_tx, .tx_off = r_tx_off,
+#if CONFIG_OOK
+static int ook_starts, ook_stops;
+static bool r_ook_start(const uint8_t *chips, uint16_t n, uint16_t te) { (void)chips; (void)te; ook_starts++; return n != 0; }
+static void r_ook_stop(void) { ook_stops++; }
+#endif
+static hal_radio_t fake_radio = {
+#if CONFIG_OOK
+	.ook_start = r_ook_start, .ook_stop = r_ook_stop,
+#endif
+	 .init = r_init, .set_mode = r_set_mode, .rx = r_rx, .tx = r_tx, .tx_off = r_tx_off,
 					.status = r_status, .audio = r_audio, .tx_tone = r_tx_tone,
 					.tx_tone_key = r_tx_tone_key, .tx_dtmf = r_tx_dtmf, .ref_trim = r_ref_trim,
 					.dmr_direct_query = r_dmr_direct_query };
@@ -4314,6 +4323,45 @@ static void page_air(uint32_t ric, uint8_t fn, const char *text)
 }
 
 // Tools > Pager: the paging frequency replaces the channel, what is shown and what alerts, and how it ends
+// An OOK timer's remote (radio_req_ook_timed): from a radio at rest, once, back on the channel; PTT ends it
+static void test_ook_timed(void)
+{
+	dmr_start(true);
+	far_hz = 0;
+	uint32_t rx = hw.rx_hz;
+	ook_mem_default(&sm.ook_next, 433920000u);
+	sm.ook_next.code = 0xA5A5A6;
+	ook_starts = ook_stops = 0;
+	req(RREQ_OOK_TIMED, 7 | 2 << 8);
+	run(100);
+	CHECK(sm.view.state == RS_TX && sm.view.tx_auto && sm.view.ook_timed == 7 && hw.tx_hz == 433920000u && ook_starts == 1);
+	req(RREQ_OOK_TIMED, 7 | 2 << 8);		// asked again before the UI saw it
+	run(2000);
+	CHECK(sm.view.state == RS_IDLE && !sm.view.tx_auto && ook_starts == 1 && ook_stops >= 1 && hw.rx_hz == rx);
+	req(RREQ_OOK_TIMED, 7 | 2 << 8);		// ... and after
+	run(100);
+	CHECK(ook_starts == 1 && sm.view.state == RS_IDLE);
+	sm.ook_next.hz = 433420000u;
+	req(RREQ_OOK_TIMED, 8 | 10 << 8);
+	run(200);
+	CHECK(ook_starts == 2 && hw.tx_hz == 433420000u);
+	req(RREQ_PTT, 1);
+	run(200);
+	CHECK(sm.view.state == RS_TX && !sm.view.tx_auto && hw.tx_hz != 433420000u && sm.ook_auto_s == 0);	// the channel's
+	req(RREQ_OOK_TIMED, 9 | 1 << 8);		// not over the user's
+	CHECK(sm.view.ook_timed == 8 && ook_starts == 2);
+	req(RREQ_PTT, 0);
+	run(3000);
+	sm.set.tx_inhibit = true;
+	req(RREQ_OOK_TIMED, 9 | 1 << 8);
+	run(100);
+	CHECK(ook_starts == 2);
+	sm.set.tx_inhibit = false;
+	req(RREQ_OOK_TIMED, 9 | 1 << 8);		// at rest again
+	run(1500);
+	CHECK(sm.view.ook_timed == 9 && ook_starts == 3 && sm.view.state == RS_IDLE);
+}
+
 static void test_pager(void)
 {
 	pager_item_t it;
@@ -14562,6 +14610,7 @@ int main(void)
 	test_nxdn();
 #endif
 #if CONFIG_POCSAG
+	test_ook_timed();
 	test_pager();
 #endif
 #if CONFIG_HOTSPOT_YSF

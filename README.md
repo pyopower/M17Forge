@@ -204,7 +204,8 @@ Receive was checked on air with a hotspot on the MD-UV380; sending not yet: repo
 code) on one of the remote frequencies the radio can transmit on (418.000, 433.420, 433.920, 433.930 MHz). Press **OK**
 on a memory to arm it, then hold **PTT** to send it: the radio uses its lowest power and stops after 10 seconds.
 Rolling-code remotes (most cars, modern garage doors) can't be copied. Short-range devices have power and duty-cycle
-limits that depend on the country; even the lowest power can be above them. Guide:
+limits that depend on the country; even the lowest power can be above them. On the DM-32UV each memory also has two
+**timers**, sent at a time of day by the radio's clock (**Tools > Clock**, set by hand, by RDS or by the pager). Guide:
 [docs/user/18-ook-remote.md](docs/user/18-ook-remote.md).
 
 **Changed from RadioFoundry** to make room for M17 beside the satellite passes: the USB network adapter and the DMR IP

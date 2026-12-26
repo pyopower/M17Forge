@@ -3,6 +3,7 @@
 // Copyright (c) 2026 M17Forge contributors
 // The radio view as key=value text for GET_VIEW (docs/spec/debuglink.md 3.7). One key per line; keys are stable
 // (DL_VIEW_VERSION is bumped when one changes meaning or goes away); new keys may appear anywhere in a section.
+#include "clock/wallclock.h"
 #include "config.h"
 #include "board.h"
 #include "hal_time.h"
@@ -119,6 +120,12 @@ static void core_section(const radio_view_t *v, dl_text_t *t)
 			dl_text(t, "pager.ric=%u\npager.mine=%u\npager.rubric=%u\npager.text=%s\n", (unsigned)it.ric, it.mine,
 				it.rubric, it.text);
 	}
+#endif
+#if CONFIG_CLOCK
+	dl_text(t, "clock=%u\nclock.src=%u\n", (unsigned)wallclock_seen(), wallclock_source());
+#if CONFIG_OOK
+	dl_text(t, "ook=%u\nook.timed=%u\n", v->ook, v->ook_timed);
+#endif
 #endif
 	dl_text(t, "vfo=%u\nvfo_index=%u\nauto_mode=%u\n", v->vfo, v->vfo_index, v->auto_mode);
 #if CONFIG_SATELLITE_TLE

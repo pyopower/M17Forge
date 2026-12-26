@@ -3061,6 +3061,10 @@ bool ui_app_tick(const radio_view_t *v, uint32_t now_ms)
 	if (stack[sp].scr >= SCR_FMR && stack[sp].scr <= SCR_FMR_MEM && ui_fmr_tick(v, now_ms))
 		dirty = true;
 #endif
+#if CONFIG_CLOCK
+	if (ui_clock_tick(v, now_ms))
+		dirty = true;
+#endif
 #if CONFIG_POCSAG
 	for (uint8_t i = 1; i <= sp; i++)
 		if (stack[i].scr == SCR_PAGER && ui_pager_tick(v, now_ms) && i == sp)

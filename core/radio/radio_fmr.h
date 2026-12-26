@@ -27,6 +27,7 @@ typedef struct {
 	bool seeking;
 	uint16_t pi;			// 0: not known
 	uint8_t pty;			// RDS_PTY_NONE: not known
+	uint32_t clock_s, clock_ms;	// a time the station sent, local, and when (hal_millis): two agreed. 0: none
 	char name[RDS_NAME_MAX];
 	char text[RDS_TEXT_MAX];
 } radio_fmr_view_t;

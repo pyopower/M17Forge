@@ -10,6 +10,7 @@
 #include <string.h>
 
 #include "pocsag/pager.h"
+#include "clock/calendar.h"
 #include "pocsag/pocsag_engine.h"
 #include "air/air_syms.h"
 #include "air/air_framer.h"
@@ -322,20 +323,20 @@ static int take(uint32_t ric, uint8_t fn, const char *t, uint32_t ms)
 
 static void testPager(void)
 {
-	pager_date_t d;
+	cal_date_t d;
 	const pager_item_t *it;
 	char t[POCSAG_TEXT_MAX + 1];
 
 	// The calendar, both ways, a day at a time over the leap years of 2024-2100
 	for (uint32_t s = 1704067200u, bad = 0; s < 4133980800u; s += 86399u) {
-		pager_date(s, &d);
-		bad += pager_epoch(&d) != s || d.month < 1 || d.month > 12 || d.day < 1 || d.day > 31;
+		cal_date(s, &d);
+		bad += cal_epoch(&d) != s || d.month < 1 || d.month > 12 || d.day < 1 || d.day > 31;
 		if (bad == 1)
 			CHECK(false, "date of %u", s);
 		if (bad)
 			break;
 	}
-	pager_date(1798286400u, &d);
+	cal_date(1798286400u, &d);
 	CHECK(d.year == 2026 && d.month == 12 && d.day == 26 && d.hour == 12 && !d.min && !d.sec, "2026-12-26 12:00");
 
 	memset(&pg, 0, sizeof pg);

@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "ook/ook.h"
+#include "ook/ook_timer.h"
 
 static int failures, checks;
 #define CHECK(c, ...) do { checks++; if (!(c)) { failures++; printf("FAIL %s:%d: ", __FILE__, __LINE__); \
@@ -87,6 +88,22 @@ int main(void)
 	len = ook_rec_encode(&a, rec);
 	CHECK(ook_rec_decode(rec, len, &b) && !strcmp(b.name, "12345678"), "full name: %s", b.name);
 	CHECK(!ook_rec_decode(rec, OOK_REC_HEAD - 1, &b), "short record refused");
+
+	// Timers: 1798286400 is Saturday 2026-12-26 12:00
+	uint32_t sat = 1798286400u / 60u, last = 0;
+	CHECK(ook_timer_due(ook_timer(720, OOK_DAYS_ALL, 0), sat) && ook_timer_due(ook_timer(720, OOK_DAYS_ONCE, 3), sat), "due");
+	CHECK(!ook_timer_due(ook_timer(720, OOK_DAYS_OFF, 0), sat) && !ook_timer_due(ook_timer(721, OOK_DAYS_ALL, 0), sat), "not due");
+	CHECK(!ook_timer_due(ook_timer(720, OOK_DAYS_WORK, 0), sat) && ook_timer_due(ook_timer(720, OOK_DAYS_WEEKEND, 0), sat + 1440u) &&
+	      ook_timer_due(ook_timer(720, OOK_DAYS_WORK, 0), sat + 2880u), "Saturday, Sunday, Monday");
+	CHECK(!ook_timer_due(0, sat - 720u), "an empty record sends nothing at midnight");
+	ook_timer_t t = ook_timer(1439, OOK_DAYS_WEEKEND, 3);
+	CHECK(ook_timer_min(t) == 1439 && ook_timer_days(t) == OOK_DAYS_WEEKEND && ook_timer_len(t) == 3, "fields");
+	CHECK(ook_timer_from(&last, sat) == sat + 1u, "just on: this minute isn't sent over again");
+	CHECK(ook_timer_from(&last, sat) == sat + 1u, "the same minute");
+	CHECK(ook_timer_from(&last, sat + 3u) == sat + 1u && last == sat + 3u, "minutes missed are looked at");
+	CHECK(ook_timer_from(&last, sat + 2u) == sat + 3u && last == sat + 3u, "a step back repeats nothing");
+	CHECK(ook_timer_from(&last, sat + 500u) == sat + 500u, "a jump: only the minute it is");
+	CHECK(ook_timer_from(&last, sat) == sat && last == sat, "a jump back");
 
 	printf("ookTest: %d checks, %d failed\n", checks, failures);
 	return failures != 0;

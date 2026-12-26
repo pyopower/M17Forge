@@ -185,6 +185,12 @@ switch = "TETRA"
 spec = "docs/spec/tetra.md"
 source = ["core/tetra", "core/ui/ui_tetra.c"]
 
+[feature.clock]
+switch = "CLOCK"
+spec = "docs/spec/clock.md"
+source = ["core/clock", "core/ui/ui_clock.c", "core/ook/ook_timer.c", "hal/hal_rtc.h", "platform/hrc7000/hrc_rtc.c"]
+planned_tests = ["tests/hil/test_clock.py::test_clock_kept"]
+
 [feature.pocsag]
 switch = "POCSAG"
 spec = "docs/spec/pocsag.md"

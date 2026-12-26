@@ -123,6 +123,17 @@ int main(void)
 			g2a(i, 0, full);
 		}
 	CHECK(strlen(text) == 64);
+	rds_reset();					// 4A: 2026-12-26 12:59 UTC (MJD 61400), an hour ahead
+	CHECK(rds_clock() == 0);
+	unsigned mjd = 61400, hh = 12, mm = 59;
+	feed(0, 0, 0xE123, (uint16_t)(0x4000u | mjd >> 15), (uint16_t)(mjd << 1 | hh >> 4), (uint16_t)(hh << 12 | mm << 6 | 2));
+	CHECK(rds_clock() == 1798293540u && rds_clock() == 0);
+	feed(0, 0, 0xE123, (uint16_t)(0x4000u | mjd >> 15), (uint16_t)(mjd << 1 | hh >> 4), (uint16_t)(hh << 12 | mm << 6 | 0x20 | 7));
+	CHECK(rds_clock() == 1798289940u - 12600u);	// 3 h 30 min behind
+	feed(0, 0, 0xE123, (uint16_t)(0x4000u | mjd >> 15), (uint16_t)(mjd << 1 | hh >> 4), (uint16_t)(hh << 12 | 60u << 6));
+	CHECK(rds_clock() == 0);			// no minute 60
+	feed(0, 2, 0xE123, (uint16_t)(0x4000u | mjd >> 15), (uint16_t)(mjd << 1 | hh >> 4), (uint16_t)(hh << 12 | 1u << 6));
+	CHECK(rds_clock() == 0);			// block B bad
 	printf("# rdsTest: %d checks, %s\n", checks, failures ? "FAILED" : "PASSED");
 	return failures != 0;
 }

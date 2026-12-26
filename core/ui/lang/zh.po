@@ -104,7 +104,7 @@ msgctxt "ABOUT_VALUE_HWOPT_UNSET"
 msgid "not set"
 msgstr "未设置"
 
-#: core/ui/fmt.c core/ui/ui_aprs.c core/ui/ui_menus.c core/ui/ui_pager.c core/ui/ui_satellite.c core/ui/ui_screens.c core/ui/ui_tetra.c
+#: core/ui/fmt.c core/ui/ui_aprs.c core/ui/ui_menus.c core/ui/ui_ook.c core/ui/ui_pager.c core/ui/ui_satellite.c core/ui/ui_screens.c core/ui/ui_tetra.c
 msgctxt "VALUE_OFF"
 msgid "Off"
 msgstr "关"
@@ -1114,6 +1114,56 @@ msgctxt "HINT_OK_CHOOSE_BACK"
 msgid "OK choose  Back"
 msgstr "OK 选  返回"
 
+#: core/ui/ui_clock.c core/ui/ui_ook.c
+msgctxt "CLOCK_LABEL_TIME"
+msgid "Time"
+msgstr "时间"
+
+#: core/ui/ui_clock.c
+msgctxt "CLOCK_LABEL_DATE"
+msgid "Date"
+msgstr "日期"
+
+#: core/ui/ui_clock.c
+msgctxt "CLOCK_LABEL_SOURCE"
+msgid "Set by"
+msgstr "来源"
+
+#: core/ui/ui_clock.c
+msgctxt "CLOCK_VALUE_NOT_SET"
+msgid "Not set"
+msgstr "未设置"
+
+#: core/ui/ui_clock.c
+msgctxt "CLOCK_VALUE_KEPT"
+msgid "Own battery"
+msgstr "电池"
+
+#: core/ui/ui_clock.c
+msgctxt "CLOCK_VALUE_HAND"
+msgid "Hand"
+msgstr "用户"
+
+#: core/ui/ui_clock.c core/ui/ui_menus.c core/ui/ui_pager.c
+msgctxt "PAGER_TITLE"
+msgid "Pager"
+msgstr "BP机"
+
+#: core/ui/ui_clock.c core/ui/ui_ook.c
+msgctxt "CLOCK_TOAST_BAD"
+msgid "Not a time or date"
+msgstr "时间或日期无效"
+
+#: core/ui/ui_clock.c core/ui/ui_menus.c
+msgctxt "CLOCK_TITLE"
+msgid "Clock"
+msgstr "时间"
+
+#: core/ui/ui_clock.c core/ui/ui_fmradio.c core/ui/ui_ook.c core/ui/ui_pager.c core/ui/ui_tetra.c
+msgctxt "OOK_HINT_EDIT"
+msgid "OK change  Back"
+msgstr "OK修改  返回"
+
 #: core/ui/ui_dual.c core/ui/ui_screens.c
 msgctxt "HOME_CHIP_AIR_BAND_AM"
 msgid "Air Band AM"
@@ -1703,11 +1753,6 @@ msgstr "已删除"
 msgctxt "TETRA_TITLE_MEM"
 msgid "Memory"
 msgstr "存储"
-
-#: core/ui/ui_fmradio.c core/ui/ui_ook.c core/ui/ui_pager.c core/ui/ui_tetra.c
-msgctxt "OOK_HINT_EDIT"
-msgid "OK change  Back"
-msgstr "OK修改  返回"
 
 #: core/ui/ui_gps.c
 msgctxt "GPS_TITLE_STATUS"
@@ -3884,11 +3929,6 @@ msgctxt "OOK_TITLE"
 msgid "OOK remote"
 msgstr "OOK开关"
 
-#: core/ui/ui_menus.c core/ui/ui_pager.c
-msgctxt "PAGER_TITLE"
-msgid "Pager"
-msgstr "BP机"
-
 #: core/ui/ui_menus.c core/ui/ui_pano.c
 msgctxt "PANO_TITLE"
 msgid "Panorama"
@@ -5205,9 +5245,24 @@ msgid "Code"
 msgstr "编码"
 
 #: core/ui/ui_ook.c
+msgctxt "OOK_LABEL_TIMER"
+msgid "Timer 1"
+msgstr "定时 1"
+
+#: core/ui/ui_ook.c
+msgctxt "OOK_LABEL_TIMER2"
+msgid "Timer 2"
+msgstr "定时 2"
+
+#: core/ui/ui_ook.c
 msgctxt "OOK_ROW_SAVE"
 msgid "Save"
 msgstr "保存"
+
+#: core/ui/ui_ook.c
+msgctxt "OOK_WHY_SAVE_FIRST"
+msgid "Save the remote first"
+msgstr "请先保存"
 
 #: core/ui/ui_ook.c
 msgctxt "OOK_WHY_FREQ"
@@ -5228,6 +5283,46 @@ msgstr "0 1 2=F  上/下  OK"
 msgctxt "OOK_HINT_BITS"
 msgid "0 1 set  Up/Dn move  OK"
 msgstr "0 1  上/下  OK"
+
+#: core/ui/ui_ook.c
+msgctxt "OOK_LABEL_DAYS"
+msgid "Days"
+msgstr "日期"
+
+#: core/ui/ui_ook.c
+msgctxt "OOK_LABEL_LENGTH"
+msgid "Length"
+msgstr "时长"
+
+#: core/ui/ui_ook.c
+msgctxt "OOK_VALUE_ONCE"
+msgid "Once"
+msgstr "一次"
+
+#: core/ui/ui_ook.c
+msgctxt "OOK_VALUE_DAILY"
+msgid "Every day"
+msgstr "全部"
+
+#: core/ui/ui_ook.c
+msgctxt "OOK_VALUE_WORKDAYS"
+msgid "Mon-Fri"
+msgstr "工作日"
+
+#: core/ui/ui_ook.c
+msgctxt "OOK_VALUE_WEEKEND"
+msgid "Sat-Sun"
+msgstr "周末"
+
+#: core/ui/ui_ook.c
+msgctxt "OOK_TOAST_NO_CLOCK"
+msgid "Saved. Set the clock too"
+msgstr "已保存, 请设置时间"
+
+#: core/ui/ui_ook.c
+msgctxt "OOK_TITLE_TIMER"
+msgid "Timer"
+msgstr "定时"
 
 #: core/ui/ui_pager.c
 msgctxt "PAGER_BODY_WAITING"

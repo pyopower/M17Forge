@@ -31,6 +31,7 @@ static struct {
 	uint16_t pi, pi_cand;
 	uint8_t pi_n;
 	uint8_t pty, pty_cand;		// + 1, 0 not known
+	uint32_t clock;
 } s;
 
 void rds_reset(void) { memset(&s, 0, sizeof s); }
@@ -151,6 +152,26 @@ static bool text_piece(uint16_t b, uint16_t c, uint16_t d)
 	return news;
 }
 
+// 4A: the minute that begins now in UTC, as a modified Julian day, the hour and the minute, and the local offset in half
+// hours. Nothing says whether C and D came right: the caller asks for a second one that agrees
+static void clock_take(uint16_t b, uint16_t c, uint16_t d)
+{
+	uint32_t mjd = (uint32_t)(b & 3u) << 15 | c >> 1, h = (c & 1u) << 4 | d >> 12, m = d >> 6 & 63u;
+	int32_t half = d & 0x1F;
+
+	if ((b & 0x0800u) || mjd < 58000u || mjd > 80000u || h > 23u || m > 59u || half > 28)
+		return;
+	s.clock = ((mjd - 40587u) * 24u + h) * 3600u + m * 60u + (uint32_t)((d & 0x20 ? -half : half) * 1800);
+}
+
+uint32_t rds_clock(void)
+{
+	uint32_t t = s.clock;
+
+	s.clock = 0;
+	return t;
+}
+
 bool rds_feed(const rds_group_t *g)
 {
 	const uint16_t *b = &g->block[1];
@@ -177,6 +198,7 @@ bool rds_feed(const rds_group_t *g)
 	switch (b[0] >> 12) {
 	case 0: return name_piece(b[0] & 3u, printable((uint8_t)(b[2] >> 8)), printable((uint8_t)b[2])) || news;
 	case 2: return text_piece(b[0], b[1], b[2]) || news;
+	case 4: clock_take(b[0], b[1], b[2]); return news;
 	default: return news;
 	}
 }

@@ -70,6 +70,7 @@ is `tools/bringup.py list --radio <id>`.
 | `dstar` | not recorded | not recorded | off | off | off | not recorded | not recorded | off |
 | `ysf` | not recorded | not recorded | off | off | off | not recorded | not recorded | off |
 | `tetra` | not recorded | off | off | off | off | off | off | off |
+| `clock` | not recorded | off | off | off | off | off | off | off |
 | `pocsag` | not recorded | not recorded | off | off | off | not recorded | not recorded | off |
 | `mbe2400` | not recorded | not recorded | off | off | off | not recorded | not recorded | off |
 | `dmr_voice` | pass (seed) | pass (seed) | pass (seed) | pass (seed) | pass (seed) | not recorded | partial, needs re-run | partial, needs re-run |
@@ -157,8 +158,8 @@ is `tools/bringup.py list --radio <id>`.
 | `net_usrp` | not written | off | not written | not written | not recorded | off | off | not written |
 | `net_aprsis` | off | off | not recorded | not recorded | not recorded | off | off | off |
 | `mdns` | off | off | not recorded | not recorded | not recorded | off | off | off |
-| `tftp` | not recorded | off | not recorded | not recorded | not recorded | off | off | off |
-| `tftp_iddb` | not recorded | off | not recorded | not recorded | not recorded | off | off | off |
+| `tftp` | off | off | not recorded | not recorded | not recorded | off | off | off |
+| `tftp_iddb` | off | off | not recorded | not recorded | not recorded | off | off | off |
 | `dmr_iddb` | not recorded | not recorded | not recorded | not recorded | not recorded | not recorded | pass | ✕ |
 | `iddb_compact` | not recorded | not recorded | not recorded | not recorded | not recorded | not recorded | pass, needs re-run | pass, needs re-run |
 | `snmp` | off | off | not recorded | not recorded | not recorded | off | off | off |
@@ -252,8 +253,8 @@ clock`; ? = not known yet). No driver reads the clock yet ([radio-features.md](s
 | `NET_APRSIS` | ○ | ○ | ● | ● | ● | ○ | ○ | ○ |
 | `NET_USRP` | … | ○ | … | … | ● | ○ | ○ | … |
 | `MDNS` | ○ | ○ | ● | ● | ● | ○ | ○ | ○ |
-| `TFTP` | ● | ○ | ● | ● | ● | ○ | ○ | ○ |
-| `TFTP_IDDB` | ● | ○ | ● | ● | ● | ○ | ○ | ○ |
+| `TFTP` | ○ | ○ | ● | ● | ● | ○ | ○ | ○ |
+| `TFTP_IDDB` | ○ | ○ | ● | ● | ● | ○ | ○ | ○ |
 | `IDDB_COMPACT` | ● | ● | ● | ● | ● | ● | ● | ● |
 | `DMR_CONTROL_STATION` | ● | ○ | ● | ● | ● | ○ | ○ | ○ |
 | `SNMP` | ○ | ○ | ● | ● | ● | ○ | ○ | ○ |
@@ -346,6 +347,7 @@ clock`; ? = not known yet). No driver reads the clock yet ([radio-features.md](s
 | `DSTAR` | ● | ● | ○ | ○ | ○ | ● | ● | ○ |
 | `YSF` | ● | ● | ○ | ○ | ○ | ● | ● | ○ |
 | `OOK` | ● | ● | ○ | ○ | ○ | ● | ○ | ○ |
+| `CLOCK` | ● | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
 | `PANORAMA` | ● | ○ | ● | ● | ● | ○ | ● | ● |
 | `SSTV` | ● | ○ | ● | ○ | ○ | ○ | ● | ● |
 | `TETRA` | ● | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
@@ -382,6 +384,7 @@ clock`; ? = not known yet). No driver reads the clock yet ([radio-features.md](s
 | dPMR Mode 1 voice (ETSI TS 102 658) on the NXDN engine: the frames, receive with late entry, the dial-string IDs, dPMR as a mode of the VFO and the channel editors | `DPMR` | ~4,000 | — | Needs `NXDN`. Checked on air on the MD-UV380: transmit against dsd-fme, receive from an SDR ([dpmr.md](spec/dpmr.md)) |
 | AES-256 on dPMR, receive and transmit: M17Forge's own format on DMR's scheme, with the NXDN AES keys | `DPMR_AES` | 2,000 | — | Needs `DPMR` and `NXDN_AES_TX`. Between radios with this firmware only. Not tried between two radios ([dpmr.md](spec/dpmr.md) 5) |
 | OOK remote controls: fixed-code 433 MHz remotes (EV1527, PT2262, binary) in named memories, sent with PTT (Tools > OOK remote) | `OOK` | ~4,600 | ~700 | Needs a board that keys its carrier fast enough (`hal_radio_t.ook_start`). Checked on the MD-UV380 against a real receiver; not yet on air on the DM-32UV ([ook.md](spec/ook.md)) |
+| The time of day (Tools > Clock, the status strip): by hand, RDS or the pager, kept by the board's real-time clock; the OOK remotes' timers | `CLOCK` | 4,792 (DM-32UV) | 272 | A board without a real-time clock driver (`board_t.rtc`) forgets it at power-off. Host tests only ([clock.md](spec/clock.md)) |
 | POCSAG paging channels (1200 bit/s, ITU-R M.584): pages for the channel's RIC to the message inbox, messages sent as pages; Tools > Pager, a DAPNET pager: pages, news and the network's clock | `POCSAG` | ~9,500 | — | Needs an air-framed mode and DMR SMS; the engine borrows the DMR vocoder's memory while it runs. Pages received on air from a hotspot; transmit and the pager on host tests only ([pocsag.md](spec/pocsag.md)) |
 | TETRA receive, Tools > TETRA: a network (TMO) or direct mode (DMO), the cell, the groups talking, a group filter, roaming, voice with ETSI's tables added by the user | `TETRA` | ~32,600 | ~4,300 | On on the DM-32UV only, the only board with samples for it ([tetra.md](spec/tetra.md)) |
 | RF waterfall, Tools > Panorama: 64 bins swept around the channel, 160 kHz to 6.4 MHz wide, spectrum and waterfall | `PANORAMA` | 2,820* | 2,580 | DM-1701 and UV380: in the release profiles only (measured in scanner), the full image has no flash left. The rows live in the air modes' idle block ([panorama.md](spec/panorama.md)) |

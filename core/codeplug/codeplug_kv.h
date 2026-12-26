@@ -43,6 +43,7 @@
 
 #define CODEPLUG_KEY_TETRA	0x1E10u		// TETRA memories, 0x1E10 + slot (0x1E10-0x1E1F; core/tetra/tetra_mem.h)
 #define CODEPLUG_KEY_FM_RADIO	0x1E20u		// FM radio memories, 0x1E20 + slot (0x1E20-0x1E33), and 0x1E3F the last station
+#define CODEPLUG_KEY_OOK_TIMERS	0x1E50u	// when they are sent (core/ook/ook_timer.h)
 #define CODEPLUG_KEY_PAGER	0x1E40u		// the pager's settings (core/ui/ui_pager.c)
 
 // How a key's value is encoded (docs/spec/codeplug-settings.md 3.1): the encoding, never a width. A type is never

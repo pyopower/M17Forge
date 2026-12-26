@@ -59,3 +59,24 @@ than it turns on shortens each pulse's last chip and lengthens the gap after it 
 
 A reader takes longer records (fields appended later) and fixes fields out of range (`ook_mem_valid`). Nothing is
 written to another firmware's codeplug.
+
+## 5. Timers
+
+With `CONFIG_CLOCK` each memory has two timers (`core/ook/ook_timer.c`), so a lamp can go on and off again. All of them
+are one codeplug key, `0x1E50`: 64 bytes, two little-endian 16-bit words a memory.
+
+| Bits | Field |
+| --- | --- |
+| 0-10 | Minute of the day, local time ([clock.md](clock.md)) |
+| 11-13 | Days: 0 off, 1 once (then off), 2 every day, 3 Monday to Friday, 4 Saturday and Sunday |
+| 14-15 | How long the frame repeats: 1, 2, 5 or 10 s |
+
+The UI task looks at the timers as each minute begins. Minutes missed (up to 5) are looked at too, a small step back of
+the clock repeats nothing, and after a larger change only the minute it is now counts. The minute the radio comes on in
+isn't sent: it may have been before.
+
+A remote due is asked of the radio core twice a second (`radio_req_ook_timed`) until it goes on air, 10 minutes at most.
+The core sends it only from rest: no reception or call, PTT, scan, hotspot or data, transmitting allowed and the battery
+not critical. So it cuts no call short, but a radio that is off, scanning or a hotspot sends nothing. Each request has
+a number, so one remote is never sent twice for one time. PTT, or a channel change, ends a send. `view.ook_timed` is the
+number of the last one sent.

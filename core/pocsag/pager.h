@@ -58,11 +58,4 @@ uint8_t pager_count(const pager_t *p);
 const pager_item_t *pager_item(const pager_t *p, uint8_t i);	// the pages, then the news; NULL past them
 const char *pager_label(const pager_t *p, uint8_t rubric);	// "" while its name wasn't heard
 
-typedef struct {
-	uint16_t year;
-	uint8_t month, day, hour, min, sec;
-} pager_date_t;
-uint32_t pager_epoch(const pager_date_t *d);
-void pager_date(uint32_t epoch, pager_date_t *d);
-
 #endif

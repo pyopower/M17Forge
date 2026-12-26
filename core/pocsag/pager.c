@@ -2,6 +2,7 @@
 // Copyright (c) 2026 M17Forge contributors
 // A pager on a POCSAG network (pager.h)
 #include "pager.h"
+#include "clock/calendar.h"
 
 #include <string.h>
 
@@ -14,49 +15,10 @@
 #define RIC_RUBRIC		4512u	// '1', the rubric + 0x1F, a length, its name with 1 added to each character
 #define RIC_NEWS		4520u	// the rubric + 0x1F, the place + 0x20, the text with 1 added to each character
 
-// ── The calendar ──
-static bool leap(uint32_t y) { return y % 4u == 0 && (y % 100u != 0 || y % 400u == 0); }
-
-static uint8_t month_days(uint32_t y, uint8_t m)
-{
-	return m == 2 ? (leap(y) ? 29 : 28) : (uint8_t)(30u + ((m + (m > 7u)) & 1u));
-}
-
-uint32_t pager_epoch(const pager_date_t *d)
-{
-	uint32_t days = d->day - 1u;
-
-	for (uint32_t y = 1970; y < d->year; y++)
-		days += leap(y) ? 366u : 365u;
-	for (uint8_t m = 1; m < d->month; m++)
-		days += month_days(d->year, m);
-	return ((days * 24u + d->hour) * 60u + d->min) * 60u + d->sec;
-}
-
-void pager_date(uint32_t epoch, pager_date_t *d)
-{
-	uint32_t days = epoch / 86400u, s = epoch % 86400u, n;
-
-	d->hour = (uint8_t)(s / 3600u);
-	d->min = (uint8_t)(s / 60u % 60u);
-	d->sec = (uint8_t)(s % 60u);
-	d->year = 1970;
-	while (days >= (n = leap(d->year) ? 366u : 365u)) {
-		days -= n;
-		d->year++;
-	}
-	d->month = 1;
-	while (days >= (n = month_days(d->year, d->month))) {
-		days -= n;
-		d->month++;
-	}
-	d->day = (uint8_t)(days + 1u);
-}
-
 // ── The clock ──
 // The digit pairs of t in the order of fields: 'y' year, 'M' month, 'd' day, 'H' hour, 'm' minute, 's' second; a space
 // stands for itself
-static bool read_time(const char *t, const char *fields, pager_date_t *d)
+static bool read_time(const char *t, const char *fields, cal_date_t *d)
 {
 	memset(d, 0, sizeof *d);
 	for (; *fields; fields++) {
@@ -79,14 +41,14 @@ static bool read_time(const char *t, const char *fields, pager_date_t *d)
 		}
 	}
 	return d->year >= 2024 && d->month >= 1 && d->month <= 12 && d->day >= 1 &&
-	       d->day <= month_days(d->year, d->month) && d->hour < 24 && d->min < 60 && d->sec < 60;
+	       d->day <= cal_month_days(d->year, d->month) && d->hour < 24 && d->min < 60 && d->sec < 60;
 }
 
 static bool take_time(pager_t *p, const pocsag_page_t *g, uint32_t now_ms)
 {
 	bool local = g->ric == RIC_XTIME_LOCAL || g->ric == RIC_ALPHA_LOCAL;
 	bool got;
-	pager_date_t d;
+	cal_date_t d;
 
 	switch (g->ric) {
 	case RIC_TIME_UTC:
@@ -105,7 +67,7 @@ static bool take_time(pager_t *p, const pocsag_page_t *g, uint32_t now_ms)
 	}
 	if (got && !g->errors) {
 		pager_clock_t *c = local ? &p->local : &p->utc;
-		c->s = pager_epoch(&d);
+		c->s = cal_epoch(&d);
 		c->ms = now_ms;
 		c->set = true;
 	}

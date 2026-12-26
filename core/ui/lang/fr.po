@@ -102,7 +102,7 @@ msgctxt "ABOUT_VALUE_HWOPT_UNSET"
 msgid "not set"
 msgstr "non défini"
 
-#: core/ui/fmt.c core/ui/ui_aprs.c core/ui/ui_menus.c core/ui/ui_pager.c core/ui/ui_satellite.c core/ui/ui_screens.c core/ui/ui_tetra.c
+#: core/ui/fmt.c core/ui/ui_aprs.c core/ui/ui_menus.c core/ui/ui_ook.c core/ui/ui_pager.c core/ui/ui_satellite.c core/ui/ui_screens.c core/ui/ui_tetra.c
 msgctxt "VALUE_OFF"
 msgid "Off"
 msgstr "Désactivé"
@@ -1112,6 +1112,56 @@ msgctxt "HINT_OK_CHOOSE_BACK"
 msgid "OK choose  Back"
 msgstr "OK choisir  Retour"
 
+#: core/ui/ui_clock.c core/ui/ui_ook.c
+msgctxt "CLOCK_LABEL_TIME"
+msgid "Time"
+msgstr "Heure"
+
+#: core/ui/ui_clock.c
+msgctxt "CLOCK_LABEL_DATE"
+msgid "Date"
+msgstr "Date"
+
+#: core/ui/ui_clock.c
+msgctxt "CLOCK_LABEL_SOURCE"
+msgid "Set by"
+msgstr "Réglée par"
+
+#: core/ui/ui_clock.c
+msgctxt "CLOCK_VALUE_NOT_SET"
+msgid "Not set"
+msgstr "Non réglée"
+
+#: core/ui/ui_clock.c
+msgctxt "CLOCK_VALUE_KEPT"
+msgid "Own battery"
+msgstr "Pile interne"
+
+#: core/ui/ui_clock.c
+msgctxt "CLOCK_VALUE_HAND"
+msgid "Hand"
+msgstr "À la main"
+
+#: core/ui/ui_clock.c core/ui/ui_menus.c core/ui/ui_pager.c
+msgctxt "PAGER_TITLE"
+msgid "Pager"
+msgstr "Pager"
+
+#: core/ui/ui_clock.c core/ui/ui_ook.c
+msgctxt "CLOCK_TOAST_BAD"
+msgid "Not a time or date"
+msgstr "Heure ou date invalide"
+
+#: core/ui/ui_clock.c core/ui/ui_menus.c
+msgctxt "CLOCK_TITLE"
+msgid "Clock"
+msgstr "Horloge"
+
+#: core/ui/ui_clock.c core/ui/ui_fmradio.c core/ui/ui_ook.c core/ui/ui_pager.c core/ui/ui_tetra.c
+msgctxt "OOK_HINT_EDIT"
+msgid "OK change  Back"
+msgstr "OK changer  Retour"
+
 #: core/ui/ui_dual.c core/ui/ui_screens.c
 msgctxt "HOME_CHIP_AIR_BAND_AM"
 msgid "Air Band AM"
@@ -1701,11 +1751,6 @@ msgstr "Supprimée"
 msgctxt "TETRA_TITLE_MEM"
 msgid "Memory"
 msgstr "Mémoire"
-
-#: core/ui/ui_fmradio.c core/ui/ui_ook.c core/ui/ui_pager.c core/ui/ui_tetra.c
-msgctxt "OOK_HINT_EDIT"
-msgid "OK change  Back"
-msgstr "OK changer  Retour"
 
 #: core/ui/ui_gps.c
 msgctxt "GPS_TITLE_STATUS"
@@ -3882,11 +3927,6 @@ msgctxt "OOK_TITLE"
 msgid "OOK remote"
 msgstr "Télécommande OOK"
 
-#: core/ui/ui_menus.c core/ui/ui_pager.c
-msgctxt "PAGER_TITLE"
-msgid "Pager"
-msgstr "Pager"
-
 #: core/ui/ui_menus.c core/ui/ui_pano.c
 msgctxt "PANO_TITLE"
 msgid "Panorama"
@@ -5203,9 +5243,24 @@ msgid "Code"
 msgstr "Code"
 
 #: core/ui/ui_ook.c
+msgctxt "OOK_LABEL_TIMER"
+msgid "Timer 1"
+msgstr "Minuterie 1"
+
+#: core/ui/ui_ook.c
+msgctxt "OOK_LABEL_TIMER2"
+msgid "Timer 2"
+msgstr "Minuterie 2"
+
+#: core/ui/ui_ook.c
 msgctxt "OOK_ROW_SAVE"
 msgid "Save"
 msgstr "Enregistrer"
+
+#: core/ui/ui_ook.c
+msgctxt "OOK_WHY_SAVE_FIRST"
+msgid "Save the remote first"
+msgstr "Enregistrez d'abord"
 
 #: core/ui/ui_ook.c
 msgctxt "OOK_WHY_FREQ"
@@ -5226,6 +5281,46 @@ msgstr "0 1 2=F  Haut/Bas  OK"
 msgctxt "OOK_HINT_BITS"
 msgid "0 1 set  Up/Dn move  OK"
 msgstr "0 1  Haut/Bas  OK"
+
+#: core/ui/ui_ook.c
+msgctxt "OOK_LABEL_DAYS"
+msgid "Days"
+msgstr "Jours"
+
+#: core/ui/ui_ook.c
+msgctxt "OOK_LABEL_LENGTH"
+msgid "Length"
+msgstr "Durée"
+
+#: core/ui/ui_ook.c
+msgctxt "OOK_VALUE_ONCE"
+msgid "Once"
+msgstr "Une fois"
+
+#: core/ui/ui_ook.c
+msgctxt "OOK_VALUE_DAILY"
+msgid "Every day"
+msgstr "Chaque jour"
+
+#: core/ui/ui_ook.c
+msgctxt "OOK_VALUE_WORKDAYS"
+msgid "Mon-Fri"
+msgstr "Lun-Ven"
+
+#: core/ui/ui_ook.c
+msgctxt "OOK_VALUE_WEEKEND"
+msgid "Sat-Sun"
+msgstr "Sam-Dim"
+
+#: core/ui/ui_ook.c
+msgctxt "OOK_TOAST_NO_CLOCK"
+msgid "Saved. Set the clock too"
+msgstr "Enregistré. Réglez l'horloge"
+
+#: core/ui/ui_ook.c
+msgctxt "OOK_TITLE_TIMER"
+msgid "Timer"
+msgstr "Minuterie"
 
 #: core/ui/ui_pager.c
 msgctxt "PAGER_BODY_WAITING"

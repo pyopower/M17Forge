@@ -14,6 +14,8 @@
 #include "font.h"
 #include "gfx.h"
 #include "i18n.h"
+#include "clock/calendar.h"
+#include "clock/wallclock.h"
 #include "codeplug/codeplug_kv.h"
 #include "radio/radio.h"
 #include "radio/radio_bands.h"
@@ -108,6 +110,10 @@ static void save(void)
 	ui_toast(TR(OOK_WHY_BUSY, "Busy saving: try again"));
 }
 
+#if CONFIG_CLOCK
+static void clock_keep(void);
+#endif
+
 static void pager_enter(void)
 {
 	at = 0;
@@ -130,35 +136,54 @@ bool ui_pager_tick(const radio_view_t *v, uint32_t now_ms)
 	if (now_ms - drawn < 500u)
 		return false;
 	drawn = now_ms;
+#if CONFIG_CLOCK
+	clock_keep();
+#endif
 	return true;
 }
 
-// The time to show. "": the zone the user picked or the network's local one, "UTC": only that was heard
-static const char *clock_now(pager_date_t *d)
+// The time to show: when the network said it, and what it said. NULL: none yet. "": the zone the user picked or the network's local one, "UTC": only that was heard
+static const char *clock_now(uint32_t *at_s, uint32_t *at_ms)
 {
 	pager_clock_t utc, local, *c = &local;
 	const char *name = "";
-	uint32_t s;
 
 	ui_svc_pager_clocks(&utc, &local);
 	if (utc.set && (set.zone != ZONE_AUTO || !local.set))
 		c = &utc;
 	if (!c->set)
 		return NULL;
-	s = c->s + (now - c->ms) / 1000u;
+	*at_s = c->s;
+	*at_ms = c->ms;
 	if (c == &utc && set.zone != ZONE_AUTO)
-		s += (uint32_t)((int32_t)set.zone * 3600);
+		*at_s += (uint32_t)((int32_t)set.zone * 3600);
 	else if (c == &utc)
 		name = " UTC";
-	pager_date(s, d);
 	return name;
 }
+
+#if CONFIG_CLOCK
+// The radio's own clock takes it, unless only UTC was heard
+static void clock_keep(void)
+{
+	static uint32_t kept_s, kept_ms;
+	uint32_t s, ms;
+	const char *zone = clock_now(&s, &ms);
+
+	if (zone == NULL || *zone || (s == kept_s && ms == kept_ms))
+		return;
+	kept_s = s;
+	kept_ms = ms;
+	wallclock_set(s, ms, CLOCK_PAGER);
+}
+#endif
 
 static void draw_clock(int y)
 {
 	const font_t *big = ui_layout.medium, *sm = ui_layout.small;
-	pager_date_t d;
-	const char *zone = clock_now(&d);
+	cal_date_t d;
+	uint32_t s, ms;
+	const char *zone = clock_now(&s, &ms);
 	char buf[24];
 	sbuf_t b;
 
@@ -166,6 +191,7 @@ static void draw_clock(int y)
 		gfx_text(big, 0, y, "--:--", ui_col.dim);
 		return;
 	}
+	cal_date(s + (now - ms) / 1000u, &d);
 	sb_init(&b, buf, sizeof buf);
 	sb_u32(&b, d.hour, 2);
 	sb_chr(&b, ':');

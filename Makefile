@@ -151,6 +151,7 @@ endif
 ifeq ($(CONFIG_YSF),y)
 CORE_DIRS += core/ysf
 endif
+CORE_DIRS += core/clock
 ifeq ($(CONFIG_OOK),y)
 CORE_DIRS += core/ook
 endif

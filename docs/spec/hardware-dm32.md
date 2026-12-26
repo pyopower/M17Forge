@@ -207,6 +207,10 @@ DATA_CMD.
 | 0x11 | RTC_CCR: bit 0 interrupt enable, bit 1 run, bit 2 load (self clearing); RadioFoundry writes 0x07 |
 | 0x12 | RTC_LOAD_VSTAT bit 0: set to 0 before loading, 1 after (marks the time valid) |
 
+RadioFoundry (`platform/hrc7000/hrc_rtc.c`) keeps local time and counts the days from 1970-01-01, as the original
+firmware does. It clears 0x12, loads, reads back and sets 0x12 again, with INTR_MASK 0 and no interrupt. Not run on a
+radio yet.
+
 Datasheet first-power-up order: reset the RTC I2C interface, soft-reset the RTC (RTC_SOFT_RST_N = 0, wait 25 ms, = 1),
 optionally set the match (alarm) registers, load time, CCR.
 

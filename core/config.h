@@ -420,6 +420,10 @@
 #ifndef CONFIG_OOK
 #define CONFIG_OOK			0
 #endif
+// The time of day (core/clock)
+#ifndef CONFIG_CLOCK
+#define CONFIG_CLOCK			0
+#endif
 // M17 stream voice (core/m17, Codec2 3200 in software)
 #ifndef CONFIG_M17
 #define CONFIG_M17			0

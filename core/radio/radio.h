@@ -511,6 +511,7 @@ typedef struct {
 				// APRS beacon. It doesn't light the screen (radio_view_wakes)
 	bool aprs_tx;		// APRS has keyed the FM transmitter; the channel in ch is not the one on air
 	uint8_t ook;		// RADIO_OOK_*: an OOK remote's memory armed for PTT (CONFIG_OOK, Tools > OOK remote)
+	uint8_t ook_timed;	// the last radio_req_ook_timed that went on air, its id
 	uint32_t last_tx_ms;	// hal_millis() when the last transmission began, 0 = none yet
 	uint16_t tot_s;		// TX time-out, 0 = none
 	uint32_t last_rx_ms;	// hal_millis() at the end of the last reception, 0 = none yet
@@ -756,6 +757,11 @@ void radio_req_nxdn_settings(const radio_nxdn_settings_t *s);
 // the lowest power); NULL disarms. Leaving the OOK screen disarms
 enum { RADIO_OOK_OFF, RADIO_OOK_ARMED, RADIO_OOK_SENDING, RADIO_OOK_CUT };
 void radio_req_ook(const ook_mem_t *m);
+#if CONFIG_CLOCK
+// m sent now for secs without PTT, if the radio has nothing else to do (view.ook_timed is id then). Asked again with
+// the same id until it is, it is sent once; PTT ends it. id: not 0
+void radio_req_ook_timed(const ook_mem_t *m, uint8_t secs, uint8_t id);
+#endif
 #endif
 #if CONFIG_DMR
 #if CONFIG_POCSAG

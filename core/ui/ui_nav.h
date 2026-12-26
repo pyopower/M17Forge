@@ -46,7 +46,8 @@ typedef enum {
 	SCR_SATELLITE,			// selected satellite: live pass details and tracking controls
 	SCR_SATELLITE_TEXT,		// one 69-character TLE line
 	SCR_SIG_CHAIN,			// Settings > Signaling tones: one event's five steps (arg = sig_event_t)
-	SCR_OOK, SCR_OOK_EDIT, SCR_OOK_CODE,	// Tools > OOK remote: memories, one memory, its code (CONFIG_OOK)
+	SCR_OOK, SCR_OOK_EDIT, SCR_OOK_CODE, SCR_OOK_TIMER,	// Tools > OOK remote: memories, one memory, its code, a timer (CONFIG_OOK)
+	SCR_CLOCK,			// Tools > Clock (CONFIG_CLOCK)
 	SCR_TETRA, SCR_TETRA_GROUPS, SCR_TETRA_VOICE, SCR_TETRA_SEARCH, SCR_TETRA_MEMS, SCR_TETRA_MEM, SCR_TETRA_KEY,
 	SCR_TETRA_INFO,			// Tools > TETRA: the system, its options and groups, why no call is heard, searches,
 					// memories, one memory, the network (CONFIG_TETRA)
@@ -87,6 +88,15 @@ typedef struct {
 } ui_target_t;
 
 void ui_fmr_search(uint32_t khz, int dir);	// opens the FM radio at a station, searching the next one
+#if CONFIG_CLOCK
+bool ui_clock_tick(const radio_view_t *v, uint32_t now_ms);	// always: true when the minute changed
+const char *ui_clock_text(void);				// "21:05", "" while it isn't set
+void ui_sb_hm(sbuf_t *b, uint8_t h, uint8_t m);
+bool ui_digits_key(const input_event_t *ev, char *buf, uint8_t *n, uint8_t max, bool *done, bool *off);
+#if CONFIG_OOK
+void ui_ook_timers(const radio_view_t *v, uint32_t now_ms, uint32_t local_min);	// the remotes due by now
+#endif
+#endif
 bool ui_pager_tick(const radio_view_t *v, uint32_t now_ms);	// while the pager is on the stack: the same
 bool ui_fmr_tick(const radio_view_t *v, uint32_t now_ms);	// while the FM radio is open: true, draw it again
 #if CONFIG_TETRA

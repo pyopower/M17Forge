@@ -211,6 +211,7 @@ typedef enum {
 	RREQ_AIR_TX,		// ... arg 1 key (arg2: the longest time in ms), 0 unkey
 	RREQ_NXDN_SET,		// radio_task.c: the pending NXDN settings were copied (radio_nxdn_set_settings); applied here
 	RREQ_SPLIT,		// arg: RADIO_SPLIT_*
+	RREQ_OOK_TIMED,		// radio_task.c: arg the id | the seconds << 8, sm.ook_next the memory
 	RREQ_OOK,		// radio_task.c: arg 1 arm the pending OOK memory (radio_sm_ook_pending), 0 disarm
 	RREQ_PAGER,		// the pager (CONFIG_POCSAG, radio_req_pager): arg its frequency in Hz, 0 = end
 	RREQ_POCSAG_PAGE,	// arg: the RIC, arg2: the channel's RX frequency; the text staged (radio_pocsag_set_text)
@@ -659,6 +660,11 @@ typedef struct {
 	uint8_t ook_phase;		// OOK_PH_* in radio_sm.c
 	uint32_t ook_ms;		// when PTT keyed it
 	ook_mem_t ook_mem;
+	ook_mem_t ook_send;		// the one on air
+#if CONFIG_CLOCK
+	ook_mem_t ook_next;		// RREQ_OOK_TIMED's
+	uint8_t ook_auto_s;		// sent without PTT, for this long; 0 by PTT
+#endif
 #endif
 	bool tx_no_ptt;		// on the air without PTT (a DMR data burst list): not the user's transmission, no "after PTT"
 #if CONFIG_SATELLITE_TLE

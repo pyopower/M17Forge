@@ -4,7 +4,7 @@
 // Copyright (c) 2026 M17Forge contributors
 // RDS (IEC 62106 / EN 50067): a broadcast station's name (PS), radio text (RT), programme type (PTY) and PI code from
 // the groups its receiver decodes. From WaveX's decoder with EA7JRS's character set and programme type; the parts the
-// FM radio screen doesn't show (alternative frequencies, other networks, RT+, the clock) are left out. One station at a
+// FM radio screen doesn't show (alternative frequencies, other networks, RT+) are left out. One station at a
 // time, one task feeds it.
 #ifndef RDS_H
 #define RDS_H
@@ -26,6 +26,7 @@ bool rds_feed(const rds_group_t *g);		// true: something shown changed
 void rds_name(char out[RDS_NAME_MAX]);		// "" none yet
 void rds_text(char out[RDS_TEXT_MAX]);
 uint8_t rds_pty(void);				// 0-31, RDS_PTY_NONE not known yet
+uint32_t rds_clock(void);			// the time just sent (group 4A), local, seconds since 1970; 0 none since the last call
 uint16_t rds_pi(void);				// 0 not known yet
 
 #endif

@@ -494,6 +494,10 @@ static const hal_vocoder_t vocoder = { .options = v_options };
 
 // A receiver that does AM (the "am" token): radio_am_channel() reads only that rx_am is there
 static bool r_rx_am(uint32_t hz, radio_bw_t bw) { (void)hz; (void)bw; return true; }
+#if CONFIG_OOK
+static bool r_ook_start(const uint8_t *chips, uint16_t n, uint16_t te_us) { return true; }
+static const hal_radio_t ook_radio = { .ook_start = r_ook_start };
+#endif
 static const hal_radio_t am_radio = { .rx_am = r_rx_am };
 
 // The support info on About (docs/spec/support-info.md): an STM32F4, a small image to hash, a DMR and an RF chip
@@ -1691,6 +1695,24 @@ void radio_req_fmr(uint32_t hz)
 	changed();
 }
 void radio_req_fmr_seek(int8_t dir) { radio_req_fmr(dir > 0 ? 98000000u : 96200000u); }
+#if CONFIG_OOK
+void radio_req_ook(const ook_mem_t *m)
+{
+	view.ook = m != NULL ? RADIO_OOK_ARMED : RADIO_OOK_OFF;
+	changed();
+}
+#if CONFIG_CLOCK
+// A timer's send: on air at once, and Home shows it as the channel's name (view.ook_timed)
+void radio_req_ook_timed(const ook_mem_t *m, uint8_t secs, uint8_t id)
+{
+	if (view.ook_timed == id)
+		return;
+	view.ook_timed = id;
+	snprintf(view.ch.name, sizeof view.ch.name, "OOK %u %us", (unsigned)(m->hz / 1000u), secs);
+	changed();
+}
+#endif
+#endif
 #if CONFIG_POCSAG
 // Tools > Pager, with the pager itself (core/pocsag/pager.c) and the pages the tokens put on the air
 static bool pocsag_radio;	// the "pocsag" token
@@ -2563,7 +2585,7 @@ bool ui_svc_position(ui_position_t *out)
 // The codeplug's keys for the TETRA and FM radio memories, saved at once
 #include "codeplug/codeplug_kv.h"
 #include "storage/storage.h"
-#define SIM_KV	64u		// 0x1E00-0x1E3F
+#define SIM_KV	128u		// 0x1E00-0x1E7F
 static struct { uint16_t key; int len; uint8_t rec[64]; } sim_kv[SIM_KV];
 
 int codeplug_kv_get(uint16_t key, void *buf, uint16_t max)
@@ -3275,7 +3297,11 @@ void sim_reset(const sim_geom_t *g, sim_map_t map)
 	view.p25.rx_nac = 0x293;	// the P25 settings' defaults (radio_p25.c): NAC 293, talk group 1
 	view.p25.talk = 1;
 #endif
+#if CONFIG_OOK
+	board.radio = &ook_radio;
+#else
 	board.radio = NULL;
+#endif
 	ref_trim = false;
 	knob_radio = false;
 	vol_held = false;

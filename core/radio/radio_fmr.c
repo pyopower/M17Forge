@@ -6,6 +6,7 @@
 #if CONFIG_FM_RADIO
 #include <string.h>
 #include "board.h"
+#include "hal_time.h"
 #include "radio_fmr.h"
 
 static struct {
@@ -92,6 +93,27 @@ static uint32_t seek_poll(const bcast_status_t *st)
 	return go(next);
 }
 
+#if CONFIG_CLOCK
+// The station's time, once two in a row are as far apart as they came: a bad group isn't believed
+static void clock_heard(void)
+{
+	static uint32_t was_s, was_ms;
+	uint32_t s = rds_clock(), ms = hal_millis();
+
+	if (s == 0)
+		return;
+	uint32_t ds = s - was_s, dms = ms - was_ms;
+	if (ds >= 30u && ds <= 600u && dms + 3000u >= ds * 1000u && dms <= ds * 1000u + 3000u) {
+		open_();
+		pub.clock_s = s;
+		pub.clock_ms = ms;
+		close_();
+	}
+	was_s = s;
+	was_ms = ms;
+}
+#endif
+
 uint32_t radio_fmr_poll(const bcast_status_t *st)
 {
 	rds_group_t g;
@@ -100,7 +122,11 @@ uint32_t radio_fmr_poll(const bcast_status_t *st)
 	pub.rds = st->rds;
 	if (seek.dir != 0)
 		return seek_poll(st);
-	if (board.bcast->rds != NULL && !st->tuning && board.bcast->rds(g.block, &g.err_a, &g.err_b) && rds_feed(&g)) {
+	bool news = board.bcast->rds != NULL && !st->tuning && board.bcast->rds(g.block, &g.err_a, &g.err_b) && rds_feed(&g);
+#if CONFIG_CLOCK
+	clock_heard();
+#endif
+	if (news) {
 		open_();
 		rds_name(pub.name);
 		rds_text(pub.text);

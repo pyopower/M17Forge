@@ -179,8 +179,8 @@ tetraDmoTest: tetraDmoTest.c tetraSignal.h $(TETRA) $(CORE)/tetra/tetra_follow.c
 tetraFollowTest: tetraFollowTest.c $(TETRA) $(CORE)/tetra/tetra_follow.c $(wildcard $(CORE)/tetra/*.h)
 	$(CC) $(CFLAGS) -Wshadow -o $@ tetraFollowTest.c $(TETRA) $(CORE)/tetra/tetra_follow.c -lm
 
-pocsagTest: pocsagTest.c $(CORE)/pocsag/pager.c $(CORE)/pocsag/pocsag.c $(CORE)/pocsag/pocsag_engine.c $(wildcard $(CORE)/pocsag/*.h) $(CORE)/air/air_session.c $(CORE)/air/air_framer.c $(CORE)/air/air_softmodem.c
-	$(CC) $(CFLAGS) -I$(ROOT)/hal -Wshadow -o $@ pocsagTest.c $(CORE)/pocsag/pager.c $(CORE)/pocsag/pocsag.c $(CORE)/pocsag/pocsag_engine.c $(CORE)/air/air_session.c $(CORE)/air/air_framer.c $(CORE)/air/air_softmodem.c -lm
+pocsagTest: pocsagTest.c $(CORE)/pocsag/pager.c $(CORE)/clock/calendar.c $(CORE)/pocsag/pocsag.c $(CORE)/pocsag/pocsag_engine.c $(wildcard $(CORE)/pocsag/*.h) $(CORE)/air/air_session.c $(CORE)/air/air_framer.c $(CORE)/air/air_softmodem.c
+	$(CC) $(CFLAGS) -I$(ROOT)/hal -Wshadow -o $@ pocsagTest.c $(CORE)/pocsag/pager.c $(CORE)/clock/calendar.c $(CORE)/pocsag/pocsag.c $(CORE)/pocsag/pocsag_engine.c $(CORE)/air/air_session.c $(CORE)/air/air_framer.c $(CORE)/air/air_softmodem.c -lm
 TESTS   += nxdnScrambleTest nxdnAesVectorTest
 nxdnScrambleTest: nxdnScrambleTest.c $(CORE)/nxdn/nxdn_scramble.c $(CORE)/nxdn/nxdn_scramble.h $(CORE)/dmr/ambe/ambeFec.c
 	$(CC) $(CFLAGS) -Wshadow -o $@ nxdnScrambleTest.c $(CORE)/nxdn/nxdn_scramble.c $(CORE)/dmr/ambe/ambeFec.c
@@ -501,13 +501,13 @@ radioCoreTestP25: $(RCP25) $(wildcard $(CORE)/radio/*.h) $(wildcard $(CORE)/dmr/
 	$(CC) $(CFLAGS) $(CORE_HAL) -I. -DDMR_RX_TRACE=0 -DCONFIG_DMR_IP_GATEWAY=0 -DCONFIG_SFR=1 -DCONFIG_APRS=0 \
 		-DCONFIG_P25=1 -DCONFIG_P25_AES=1 -DCONFIG_P25_AES_TX=1 -DCONFIG_AIR_RAW=1 -DCONFIG_SATELLITE_TLE=1 -DHAL_VOCODER_LEND_BYTES=0x4000 -o $@ $(RCP25) -lm
 
-# The same with POCSAG (CONFIG_POCSAG): Tools > Pager on the fake air
+# The same with POCSAG (CONFIG_POCSAG): Tools > Pager on the fake air; and the OOK remotes with their timers
 TESTS   += radioCoreTestPocsag
-POCSAG  := $(CORE)/pocsag/pocsag.c $(CORE)/pocsag/pocsag_engine.c $(CORE)/pocsag/pager.c
-RCPOC   := $(RCP25) $(CORE)/radio/radio_pocsag.c $(POCSAG)
+POCSAG  := $(CORE)/pocsag/pocsag.c $(CORE)/pocsag/pocsag_engine.c $(CORE)/pocsag/pager.c $(CORE)/clock/calendar.c
+RCPOC   := $(RCP25) $(CORE)/ook/ook.c $(CORE)/radio/radio_pocsag.c $(POCSAG)
 radioCoreTestPocsag: $(RCPOC) $(wildcard $(CORE)/radio/*.h) $(wildcard $(CORE)/pocsag/*.h) $(wildcard $(CORE)/air/*.h)
 	$(CC) $(CFLAGS) $(CORE_HAL) -I. -DDMR_RX_TRACE=0 -DCONFIG_DMR_IP_GATEWAY=0 -DCONFIG_SFR=1 -DCONFIG_APRS=0 \
-		-DCONFIG_P25=1 -DCONFIG_AIR_RAW=1 -DCONFIG_POCSAG=1 -DHAL_VOCODER_LEND_BYTES=0x4000 -o $@ $(RCPOC) -lm
+		-DCONFIG_P25=1 -DCONFIG_AIR_RAW=1 -DCONFIG_POCSAG=1 -DCONFIG_OOK=1 -DCONFIG_CLOCK=1 -DHAL_VOCODER_LEND_BYTES=0x4000 -o $@ $(RCPOC) -lm
 
 # The same with P25 trunking (CONFIG_P25_TRUNK): a trunked site on the fake air, the follower in the radio core
 TESTS   += radioCoreTestP25T
@@ -754,12 +754,18 @@ run-text: textEditTest
 
 # OOK remote control codes (core/ook): each protocol's chips, the stored record
 TESTS += ookTest
-ookTest: ookTest.c $(CORE)/ook/ook.c $(CORE)/ook/ook.h
-	$(CC) $(CFLAGS) -o $@ ookTest.c $(CORE)/ook/ook.c
+ookTest: ookTest.c $(CORE)/ook/ook.c $(CORE)/ook/ook_timer.c $(CORE)/ook/ook.h $(CORE)/ook/ook_timer.h
+	$(CC) $(CFLAGS) -DCONFIG_OOK=1 -o $@ ookTest.c $(CORE)/ook/ook.c $(CORE)/ook/ook_timer.c
 
 run: run-ook
-run-ook: ookTest
+run-ook: ookTest wallclockTest
 	./ookTest
+	./wallclockTest
+
+# The time of day (core/clock) over a fake real-time clock
+TESTS += wallclockTest
+wallclockTest: wallclockTest.c $(CORE)/clock/wallclock.c $(CORE)/clock/calendar.c $(wildcard $(CORE)/clock/*.h) $(ROOT)/hal/hal_rtc.h
+	$(CC) $(CFLAGS) -I$(ROOT)/hal -Wshadow -DCONFIG_CLOCK=1 -o $@ wallclockTest.c $(CORE)/clock/calendar.c
 .PHONY: run-ook
 run-tetra: tetraScanTest tetraTest tetraFollowTest tetraRxTest tetraVoiceTest tetraDmoTest tetraTeaTest
 	./tetraScanTest | tail -1
@@ -953,8 +959,8 @@ i18nTestDefault: i18nTest.c $(I18N) $(LANG_H) $(wildcard $(CORE)/ui/*.h $(CORE)/
 # (ui_svc_stub.c) give way to the simulator's.
 UIAPP   := $(UI) $(CORE)/ui/ui_app.c $(CORE)/ui/ui_menus.c $(CORE)/ui/ui_find.c $(CORE)/ui/ui_aprs.c $(CORE)/ui/ui_position.c $(CORE)/ui/ui_gps.c $(CORE)/ui/ui_satellite.c $(CORE)/ui/ui_dual.c $(CORE)/radio/tones.c \
            $(CORE)/codeplug/codeplug_talk.c $(CORE)/codeplug/zone_edit.c $(CORE)/codeplug/zone_shift.c $(CORE)/radio/radio_am.c \
-           $(CORE)/radio/radio_bcast.c $(CORE)/ui/ui_fmradio.c $(CORE)/ui/ui_pager.c $(CORE)/pocsag/pager.c $(CORE)/support/sha256.c $(CORE)/support/image_hash.c \
-           $(CORE)/support/support_info.c sim/ui_sim.c sim/ui_png.c $(CORE)/ui/ui_pano.c $(CORE)/pano/pano.c $(CORE)/ui/ui_sstv.c
+           $(CORE)/radio/radio_bcast.c $(CORE)/ui/ui_fmradio.c $(CORE)/ui/ui_pager.c $(CORE)/pocsag/pager.c $(CORE)/clock/calendar.c $(CORE)/support/sha256.c $(CORE)/support/image_hash.c \
+           $(CORE)/support/support_info.c sim/ui_sim.c sim/ui_png.c $(CORE)/ui/ui_clock.c $(CORE)/ui/ui_ook.c $(CORE)/ook/ook.c $(CORE)/ook/ook_timer.c $(CORE)/clock/wallclock.c $(CORE)/ui/ui_pano.c $(CORE)/pano/pano.c $(CORE)/ui/ui_sstv.c
 # The About page's data header, as the firmware build makes it (tools/gen_about.py; the STM32F4 list stands in)
 ABOUT_H := out/gen/rfoundry_about.h
 $(shell python3 $(ROOT)/tools/gen_about.py $(ROOT)/MAINTAINERS $(ROOT)/platform/stm32f4/THIRD_PARTY $(ABOUT_H) >/dev/null)
@@ -962,7 +968,7 @@ UIFLAGS := -std=gnu99 -Wall -Wextra -Wno-unused-parameter -Wshadow -g $(COVFLAGS
            '-DGFX_FB_BYTES=(320u*320u*2u)' -DGFX_MAX_ROWS=320 -DCONFIG_FONT_XL=1 -DFONT_BOTH -DGFX_INDEXED=1 -DGFX_FIT_TRACE
 UIDEPS  := $(UIAPP) $(ABOUT_H) $(LANG_H) $(wildcard $(CORE)/ui/*.h $(CORE)/ui/fonts/*.inc sim/ui_sim.h)
 TESTS   += uiFlowTest uiFlowTestNoColor uiSim
-TESTS   += uiFlowTestSatellite uiFlowTestYsf
+TESTS   += uiFlowTestSatellite uiFlowTestYsf uiFlowTestOok
 
 uiFlowTest: uiFlowTest.c $(UIDEPS)
 	$(CC) $(UIFLAGS) -DCONFIG_P25=1 -DCONFIG_P25_TRUNK=1 -DCONFIG_NXDN=1 -DCONFIG_DPMR=1 -o $@ uiFlowTest.c $(UIAPP) -lz
@@ -970,6 +976,10 @@ uiFlowTest: uiFlowTest.c $(UIDEPS)
 # The YSF flows (WIRES-X, the channel editor's DG-ID and data type) in a build with YSF
 uiFlowTestYsf: uiFlowTest.c $(UIDEPS)
 	$(CC) $(UIFLAGS) -DCONFIG_P25=1 -DCONFIG_NXDN=1 -DCONFIG_DPMR=1 -DCONFIG_YSF=1 -DCONFIG_HOTSPOT_YSF=1 -DUI_FLOW_YSF=1 -o $@ uiFlowTest.c $(UIAPP) -lz
+
+# The OOK remotes, their timers and the clock in a build with them
+uiFlowTestOok: uiFlowTest.c $(UIDEPS)
+	$(CC) $(UIFLAGS) -DCONFIG_P25=1 -DCONFIG_NXDN=1 -DCONFIG_DPMR=1 -DCONFIG_OOK=1 -DCONFIG_CLOCK=1 -DUI_FLOW_OOK=1 -o $@ uiFlowTest.c $(UIAPP) -lz
 
 # The same flows built as a radio with only a monochrome screen builds them (CONFIG_UI_COLOR=n): no color rows;
 # without a translation (CONFIG_LANG_ES=n): the Language screen dims Spanish; and with the backlight tests
@@ -1027,7 +1037,7 @@ ui-sheets: uiSim
 	UI_GALLERY_COLORS="$(UI_GALLERY_COLORS)" ./uiSim --sheets out/sheets $(GEOM)
 
 run: run-ui
-run-ui: gfxTest gfxTestZh gfxFbEdgeTest i18nTest i18nTestNoLang i18nTestDefault uiFlowTest uiFlowTestNoColor uiFlowTestSatellite uiFlowTestYsf uiSim beepReel
+run-ui: gfxTest gfxTestZh gfxFbEdgeTest i18nTest i18nTestNoLang i18nTestDefault uiFlowTest uiFlowTestNoColor uiFlowTestSatellite uiFlowTestYsf uiFlowTestOok uiSim beepReel
 	./gfxTest
 	./gfxTestZh
 	./gfxFbEdgeTest
@@ -1038,6 +1048,7 @@ run-ui: gfxTest gfxTestZh gfxFbEdgeTest i18nTest i18nTestNoLang i18nTestDefault 
 	./uiFlowTestNoColor
 	./uiFlowTestSatellite
 	./uiFlowTestYsf
+	./uiFlowTestOok
 	./uiSim --layout
 	./beepReel --out out/beep-reel --no-frames > /dev/null	# checks every beep has a scene and the scenes still run
 .PHONY: run-ui ui-gallery ui-sheets

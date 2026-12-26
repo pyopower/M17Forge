@@ -8,6 +8,7 @@
 #include "power_levels.h"
 #include "platform.h"
 #include "hrc_afsk.h"
+#include "hrc_rtc.h"
 #include "hrc_bcast.h"
 #include "ui/fmt.h"
 #if CONFIG_BCAST_FM
@@ -159,6 +160,9 @@ const board_t board = {
 	.system = &hrc_system,
 	.chip_reg = dm32_chip_reg,
 	.hw_line = hw_line,
+#if CONFIG_CLOCK
+	.rtc = &hrc_rtc,
+#endif
 #if CONFIG_BCAST_FM
 	.bcast = &rda5807m_hal,
 #endif
