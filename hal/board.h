@@ -28,6 +28,7 @@
 #include "hal_baseband.h"
 #include "hal_rx2.h"
 #include "hal_hwopt.h"
+#include "hal_traits.h"
 
 typedef struct {
 	uint32_t lo_hz;
@@ -159,6 +160,9 @@ typedef struct {
 	const hal_rtc_t *rtc;
 	// Optional: a second receiver, so dual watch hears both channels at once (hal_rx2.h); NULL on one-receiver radios
 	const hal_rx2_t *rx2;
+	// Optional: the radio is about to jump to the RAM monitor (CONFIG_STUB_ENTRY), past the transmit checks and
+	// tx_off, interrupts still on. For what the monitor can't do itself: status LEDs on another SoC show it is running
+	void (*stub_entering)(void);
 	// Optional: bench access to the radio's RF chip registers (the debug link's CHIP_REG, docs/spec/debuglink.md
 	// 3.24). chip and page are the board's numbering (its hardware page lists them), chip below 0xFF (the SoC's).
 	// Writes val when write, then sets *val to the register as read back (a write-only register: the value written).
@@ -175,6 +179,12 @@ typedef struct {
 } board_t;
 
 extern const board_t board;
+// board.rx2 for the core: NULL at compile time on a radio without one (hal_traits.h RX2)
+#if RFOUNDRY_RX2
+#define board_rx2	(board.rx2)
+#else
+#define board_rx2	((const hal_rx2_t *)0)
+#endif
 
 // The entries of board.bands in force now: the receive-only extension counts only while it is on
 static inline uint8_t board_band_count(void)

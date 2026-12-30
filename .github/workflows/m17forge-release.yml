@@ -89,8 +89,11 @@ jobs:
           - { name: dm1701, board: dm1701, toolchain: arm, builds: "-;VARIANT=hamdv;VARIANT=scanner" }
           - { name: md9600, board: md9600, toolchain: arm, builds: "-;VARIANT=hamdv;VARIANT=scanner" }
           - { name: dm32, board: dm32, toolchain: csky, builds: "-" }
+          # the GD-88 has two SoCs: the installer writes both images of one release. The second has no screen: no language
+          - { name: gd88, board: gd88, toolchain: csky, builds: "-" }
+          - { name: gd88b, board: gd88b, toolchain: csky, builds: "-", langs: "-" }
     env:
-      LANGS: en es fr it pt
+      LANGS: ${{ matrix.langs || 'en es fr it pt' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -137,15 +140,16 @@ jobs:
               esac
             done
             for lang in $LANGS; do
-              set -- BOARD="$BOARD" $opts UI_LANG="$lang" RELEASE="$REL"
+              [ "$lang" != - ] || lang=
+              set -- BOARD="$BOARD" $opts ${lang:+UI_LANG="$lang"} RELEASE="$REL"
               $RUN make "$@" -j"$(nproc)" > build.log 2>&1 || { tail -40 build.log; exit 1; }
-              grep -E '^ +(FLASH|RAM|CCMRAM):' build.log | sed "s/^/$BOARD $opts $lang: /"
+              grep -E '^ +(FLASH|RAM|CCMRAM):' build.log | sed "s/^/$BOARD $opts ${lang}: /"
               $RUN make "$@" stack-check | tail -1
               # the tools kept in the data flash, on a radio that has them
               if $RUN make -s "$@" print-config | tr ' ' '\n' | grep -qx APPS=y; then
                 $RUN make "$@" -j"$(nproc)" apps > build.log 2>&1 || { tail -40 build.log; exit 1; }
               fi
-              $PY tools/release.py --board "$BOARD" "${args[@]}" --lang "$lang" --version "$V" --out "$D"
+              $PY tools/release.py --board "$BOARD" "${args[@]}" ${lang:+--lang "$lang"} --version "$V" --out "$D"
             done
           done
           ls -l "$D"

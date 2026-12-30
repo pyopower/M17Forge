@@ -18,8 +18,12 @@ static bool by_board(void)
 
 bool fm_rx_audio_can(void)
 {
-	return by_board() ||
-	       (board.audio != NULL && board.audio_tap != NULL && (board.audio_tap->caps & AUDIO_TAP_FM_RX) != 0);
+#if RFOUNDRY_APRS_TAP
+	if (board.audio != NULL && board.audio_tap != NULL && (board.audio_tap->caps & AUDIO_TAP_FM_RX) != 0) {
+		return true;
+	}
+#endif
+	return by_board();
 }
 
 uint32_t fm_rx_audio_rate(void)
@@ -35,9 +39,12 @@ bool fm_rx_audio_start(uint8_t user)
 	if (by_board()) {
 		if (!board.afsk->rx_start())
 			return false;
-	} else {
+	}
+#if RFOUNDRY_APRS_TAP
+	else {
 		audio_mux_aprs_rx(true);
 	}
+#endif
 	holder = user;
 	return true;
 }
@@ -49,9 +56,12 @@ void fm_rx_audio_stop(uint8_t user)
 	if (by_board()) {
 		if (board.afsk->rx_stop != NULL)
 			board.afsk->rx_stop();
-	} else {
+	}
+#if RFOUNDRY_APRS_TAP
+	else {
 		audio_mux_aprs_rx(false);
 	}
+#endif
 	holder = 0;
 }
 
@@ -66,6 +76,7 @@ size_t fm_rx_audio_read(int16_t *buf, size_t max)
 		return 0;
 	if (by_board())
 		return board.afsk->rx_read(buf, (uint16_t)(max > 0xFFFFu ? 0xFFFFu : max));
+#if RFOUNDRY_APRS_TAP
 	// The stream's ring is read in place: copied out, the writer gets the space back at once
 	const int16_t *pcm;
 	uint32_t k = audio_mux_aprs_peek(&pcm);
@@ -76,5 +87,8 @@ size_t fm_rx_audio_read(int16_t *buf, size_t max)
 		audio_mux_aprs_consume(k);
 	}
 	return k;
+#else
+	return 0;
+#endif
 }
 #endif

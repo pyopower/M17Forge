@@ -7,6 +7,7 @@
 // No RTOS here: radio_task.c serializes the calls, and the host tests drive it directly.
 #include <string.h>
 #include "board.h"
+#include "radio/voice_gain.h"
 #include "radio/radio_sm.h"
 #include "radio/tones.h"
 #include "settings/settings.h"
@@ -58,7 +59,7 @@
 #include "p25/p25Voice.h"
 #endif
 #endif
-#if CONFIG_NET_USRP || CONFIG_APRS_RX
+#if AUDIO_MUX_BUILT
 #include "usbaudio/audio_mux.h"	// the PCM stream shared with a host audio session and APRS
 #endif
 #if CONFIG_DMR_DATA_CORE
@@ -532,17 +533,6 @@ static uint8_t channel_power(const channel_t *ch)
 		return default_power();
 	}
 	return ch->power;
-}
-
-uint8_t radio_sm_squelch_open_below(uint8_t level)
-{
-	if (level == 0) {
-		return 255;
-	}
-	if (level > RADIO_SQUELCH_MAX) {
-		level = RADIO_SQUELCH_MAX;
-	}
-	return (uint8_t)(RADIO_SQL_OPEN_L1 - (level - 1) * RADIO_SQL_DB_PER_STEP);
 }
 
 bool radio_view_wakes(const radio_view_t *v)
@@ -1058,11 +1048,11 @@ static void outputs(radio_sm_t *sm)
 	}
 #if CONFIG_DUAL_WATCH
 	// The second receiver has the speaker while the selected channel is quiet: that one's calls always win
-	if (board.rx2 != NULL) {
+	if (board_rx2 != NULL) {
 		int8_t on = (int8_t)(sm->rx2_on && !tx && !(green && !muted));	// a muted APRS carrier doesn't hold it
 		if (sm->rx2_audio_out != on) {
 			sm->rx2_audio_out = on;
-			board.rx2->audio(on != 0);
+			board_rx2->audio(on != 0);
 		}
 	}
 #endif
@@ -1791,7 +1781,7 @@ static void channel_step(radio_sm_t *sm, int dir, uint32_t now_ms)
 static bool carrier_heard(const radio_sm_t *sm, uint8_t noise)
 {
 	uint8_t sq = sm->view.squelch != 0 ? sm->view.squelch : RADIO_SQUELCH_DEFAULT;
-	return noise < radio_sm_squelch_open_below(sq);
+	return noise < radio_squelch_open_below(sq);
 }
 
 // Busy channel lockout (FM): refuse while the channel is in use (by anyone, or by a group with another tone)
@@ -5168,9 +5158,9 @@ static void rx2_publish(radio_sm_t *sm)
 
 static void rx2_release(radio_sm_t *sm)
 {
-	if (sm->rx2_on) {
+	if (RFOUNDRY_RX2 && sm->rx2_on) {
 		sm->rx2_on = false;
-		board.rx2->stop();
+		board_rx2->stop();
 		outputs(sm);
 		rx2_publish(sm);
 	}
@@ -5181,7 +5171,7 @@ static bool rx2_engage(radio_sm_t *sm, uint32_t now_ms)
 {
 	rx2_tune_t t;
 	sm->rx2_try_ms = sm->rx2_refresh_ms = now_ms;
-	if (board.rx2 == NULL || !rx2_settings(sm, (uint8_t)!sm->dual_sel, &t) || !board.rx2->tune(&t)) {
+	if (board_rx2 == NULL || !rx2_settings(sm, (uint8_t)!sm->dual_sel, &t) || !board_rx2->tune(&t)) {
 		rx2_release(sm);
 		return false;
 	}
@@ -5202,7 +5192,7 @@ static bool rx2_engage(radio_sm_t *sm, uint32_t now_ms)
 static bool rx2_service(radio_sm_t *sm, uint32_t now_ms)
 {
 	rx2_status_t st;
-	board.rx2->status(&st);
+	board_rx2->status(&st);
 	if (!sm->rx2_on) {
 		if (st.up && now_ms - sm->rx2_try_ms >= RADIO_RX2_RETRY_MS) {
 			return rx2_engage(sm, now_ms);
@@ -5221,7 +5211,7 @@ static bool rx2_service(radio_sm_t *sm, uint32_t now_ms)
 		rx2_tune_t t;
 		sm->rx2_refresh_ms = now_ms;
 		if (rx2_settings(sm, (uint8_t)!sm->dual_sel, &t)) {
-			board.rx2->tune(&t);	// a codeplug edit or a squelch change; the same settings again send nothing
+			board_rx2->tune(&t);	// a codeplug edit or a squelch change; the same settings again send nothing
 		}
 	}
 	if (!dual_here(sm, sm->dual_sel) && dual_tune(sm, sm->dual_sel, now_ms)) {
@@ -5624,7 +5614,7 @@ static void dual_start(radio_sm_t *sm, const radio_dual_ref_t ref[2], uint8_t se
 	}
 	if (running && here) {
 #if CONFIG_DUAL_WATCH
-		if (board.rx2 != NULL) {
+		if (board_rx2 != NULL) {
 			rx2_engage(sm, now_ms);	// the selection may have changed: the receivers swap channels
 			scan_publish(sm);
 		}
@@ -5638,7 +5628,7 @@ static void dual_start(radio_sm_t *sm, const radio_dual_ref_t ref[2], uint8_t se
 		activity(sm, now_ms);
 	}
 #if CONFIG_DUAL_WATCH
-	if (board.rx2 != NULL && rx2_engage(sm, now_ms)) {
+	if (board_rx2 != NULL && rx2_engage(sm, now_ms)) {
 		scan_publish(sm);
 		return;
 	}
@@ -5793,7 +5783,7 @@ static void scan_service(radio_sm_t *sm, const radio_status_t *st, uint32_t now_
 {
 	scan_t *sc = &sm->scan;
 #if CONFIG_DUAL_WATCH
-	if (sc->kind == SCAN_DUAL && board.rx2 != NULL && rx2_service(sm, now_ms)) {
+	if (sc->kind == SCAN_DUAL && board_rx2 != NULL && rx2_service(sm, now_ms)) {
 		scan_publish(sm);
 		return;
 	}
@@ -6405,9 +6395,9 @@ static bool at_rest_but_scan(const radio_sm_t *sm)
 	if (dual_peeking(sm)) {
 		return false;
 	}
-	if (sm->rx2_on) {
+	if (RFOUNDRY_RX2 && sm->rx2_on) {
 		rx2_status_t st;
-		board.rx2->status(&st);
+		board_rx2->status(&st);
 		if (st.active) {
 			return false;
 		}
@@ -6478,7 +6468,8 @@ static bool at_rest(const radio_sm_t *sm)
 
 static bool aprs_can_start(const radio_sm_t *sm)
 {
-	return board.afsk != NULL && board.afsk->tx_start != NULL && at_rest(sm);
+	return board.afsk != NULL && board.afsk->tx_start != NULL &&
+	       (board.afsk->tx_ready == NULL || board.afsk->tx_ready()) && at_rest(sm);
 }
 
 // Back to the user's channel; how it ended for the engine
@@ -6505,7 +6496,7 @@ static void aprs_rf_end(radio_sm_t *sm, aprs_rf_result_t r, uint32_t now_ms)
 		scan_tuned(&sm->scan, now_ms);
 		scan_publish(sm);
 #if CONFIG_DUAL_WATCH
-		if (board.rx2 != NULL) {
+		if (board_rx2 != NULL) {
 			rx2_engage(sm, now_ms);
 		}
 #endif
@@ -6559,7 +6550,7 @@ static void aprs_rf_service(radio_sm_t *sm, const radio_status_t *st, uint32_t n
 			return;
 		}
 		sm->aprs_ms = now_ms - APRS_SETTLE_MS;	// the next check a slot later
-		if (st->noise < radio_sm_squelch_open_below(RADIO_SQUELCH_DEFAULT)) {
+		if (st->noise < radio_squelch_open_below(RADIO_SQUELCH_DEFAULT)) {
 			return;		// a carrier: wait
 		}
 		sm->aprs_rand = sm->aprs_rand * 1103515245u + 12345u;
@@ -6718,7 +6709,7 @@ static void ook_end(radio_sm_t *sm, uint32_t now_ms)
 		scan_tuned(&sm->scan, now_ms);
 		scan_publish(sm);
 #if CONFIG_DUAL_WATCH
-		if (board.rx2 != NULL) {
+		if (board_rx2 != NULL) {
 			rx2_engage(sm, now_ms);
 		}
 #endif
@@ -6885,7 +6876,7 @@ static uint8_t lora_key(radio_sm_t *sm, uint32_t hz, uint8_t power, bool timed, 
 		scan_tuned(&sm->scan, now_ms);
 		scan_publish(sm);
 #if CONFIG_DUAL_WATCH
-		if (dual_running(sm) && board.rx2 != NULL) {
+		if (dual_running(sm) && board_rx2 != NULL) {
 			rx2_engage(sm, now_ms);
 		}
 #endif
@@ -10001,7 +9992,7 @@ static void host_audio_watch(radio_sm_t *sm, uint32_t now_ms)
 // second output while the stream's can't be heard (spk_aux.h), shared with a host audio session
 static const hal_audio_t *pcm_audio(void)
 {
-#if CONFIG_NET_USRP || CONFIG_APRS_RX
+#if AUDIO_MUX_BUILT
 	return audio_mux_wrap(board.audio);	// the mux runs the second output's step itself
 #else
 	return spk_aux_stream(board.audio);
@@ -10144,6 +10135,7 @@ void radio_sm_init(radio_sm_t *sm, uint32_t now_ms)
 	sm->view.dmr.codec = sm->codec;
 	dmr_call_init(board.dmr);	// board.dmr NULL: DMR channels receive nothing and refuse PTT
 	ambeVoiceInit(pcm_audio(), board.vocoder);
+	ambeVoiceSetSpkGainQ8(radio_voice_gain_q8());
 	dmr_call_set_voice(ambeVoiceSink(), ambeVoiceSource());
 #if CONFIG_BEEP
 	ambeVoiceSetMixer(beep_mix);	// beeps while the voice stream owns the PCM audio
@@ -11591,11 +11583,13 @@ static bool save_poll(radio_sm_t *sm, uint32_t now_ms)
 }
 #endif
 
+_Static_assert(RADIO_SQL_CLOSE_POLLS * RADIO_POLL_MS == RADIO_SQL_CLOSE_MS, "the close polls make the close time");
+
 // Polls of noise above the line before the squelch closes
 static uint8_t close_polls(void)
 {
 #if CONFIG_APRS_RX
-	if (aprs_rx_listening()) {
+	if (aprs_rx_listening() && !(board.afsk != NULL && board.afsk->rx_ungated)) {
 		return RADIO_SQL_CLOSE_POLLS_APRS;
 	}
 #endif
@@ -11770,7 +11764,7 @@ void radio_sm_poll(radio_sm_t *sm, uint32_t now_ms)
 #if CONFIG_VIBRATE
 	vibe_service(now_ms, board.power != NULL ? board.power->vibrate : NULL);
 #endif
-#if CONFIG_NET_USRP || CONFIG_APRS_RX
+#if AUDIO_MUX_BUILT
 	audio_mux_service(now_ms);	// the stream for a host audio session or APRS (after the beep: it may have stopped it)
 #endif
 #if CONFIG_NET_USRP
@@ -11911,7 +11905,7 @@ void radio_sm_poll(radio_sm_t *sm, uint32_t now_ms)
 	if (sm->hotspot) {
 		// Carrier for the host's listen before talk: the noise reading against the squelch level's threshold
 		uint8_t sq = sm->view.squelch != 0 ? sm->view.squelch : RADIO_SQUELCH_DEFAULT;
-		sm->hs_carrier = st.noise < radio_sm_squelch_open_below(sq);
+		sm->hs_carrier = st.noise < radio_squelch_open_below(sq);
 		if (sm->hs_power_due && !board.dmr->is_transmitting()) {
 			hotspot_arm(sm);	// a level that came during a transmission (hotspot_arm)
 		}
@@ -12010,12 +12004,11 @@ void radio_sm_poll(radio_sm_t *sm, uint32_t now_ms)
 	// Open on carrier (noise below the level's threshold) and the RX tone, both; the monitor overrides (outputs())
 	follow_tone(sm, st.tone_ok);
 	uint8_t sq = sm->view.squelch;
-	uint8_t open_below = radio_sm_squelch_open_below(sq);
+	uint8_t open_below = radio_squelch_open_below(sq);
+	radio_squelch_read_t sql = radio_squelch_read(sq, st.noise, sm->view.tone_ok);
 	bool listening = bcast_listening(sm);
-	bool opens = (listening || (sm->view.tone_ok && (sq == 0 || st.noise < open_below))) && !dual_peeking(sm) &&
-		     !sm->view.app_rx &&
-		     !parked(&sm->view.ch);
-	bool holds = listening || (sm->view.tone_ok && (sq == 0 || st.noise < open_below + RADIO_SQL_HYST_DB));
+	bool opens = (listening || sql.opens) && !dual_peeking(sm) && !sm->view.app_rx && !parked(&sm->view.ch);
+	bool holds = listening || sql.holds;
 	uint8_t need = close_need(sm, &st, sq);		// for the close below
 
 	if (sm->view.state == RS_IDLE) {
@@ -12031,9 +12024,7 @@ void radio_sm_poll(radio_sm_t *sm, uint32_t now_ms)
 		activity(sm, now_ms);
 		sm->close_count = 0;
 		sm->sql_rssi = held_rssi(&st, sq, open_below);
-	} else if (++sm->close_count >= need ||
-		   (sq != 0 && need == RADIO_SQL_CLOSE_POLLS &&
-		    st.noise >= open_below + RADIO_SQL_HYST_DB + RADIO_SQL_FAST_CLOSE_DB)) {
+	} else if (++sm->close_count >= need || (sql.fast && need == RADIO_SQL_CLOSE_POLLS)) {
 		bool was_rx = sm->view.state == RS_RX;
 		sm->view.sql_close = sm->close_count;
 		if (sm->view.state == RS_TX_DENIED) {

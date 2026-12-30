@@ -5,5 +5,15 @@
  "variant.hamdv.title": "Voz digital de radioaficionado",
  "variant.hamdv.summary": "DMR, M17, D-STAR, YSF, FM y buscapersonas. Quita los modos profesionales y de escucha, y deja más memoria para el resto.",
  "variant.scanner.title": "Profesional y escucha",
- "variant.scanner.summary": "DMR, P25 (troncal fase 1 y 2), NXDN, dPMR, buscapersonas y FM. Quita los modos de voz digital de radioaficionado, y deja más memoria para el resto."
+ "variant.scanner.summary": "DMR, P25 (troncal fase 1 y 2), NXDN, dPMR, buscapersonas y FM. Quita los modos de voz digital de radioaficionado, y deja más memoria para el resto.",
+ "flash.loader.dm32.1": "Apaga la radio y conecta el cable de programación.",
+ "flash.loader.dm32.2": "Mantén pulsados PTT y SK1.",
+ "flash.loader.dm32.3": "Enciende la radio sin soltar las dos teclas. Se enciende el LED verde.",
+ "flash.loader.dm32.4": "Suelta las teclas.",
+ "flash.loader.gd88.1": "Apaga la radio y conecta el cable de programación.",
+ "flash.loader.gd88.2": "Mantén pulsado SK1 y enciende la radio con el mando de volumen. Cuando el LED se ponga rojo y la línea superior de la pantalla muestre IAP_A o IAP_B, suelta SK1. Puede hacer falta más de un intento.",
+ "flash.loader.gd88.3": "Si la línea superior muestra IAP_B, mantén pulsado SK1 hasta que muestre IAP_A.",
+ "flash.loader.gd88b.1": "Apaga la radio y conecta el cable de programación.",
+ "flash.loader.gd88b.2": "Mantén pulsado SK1 y enciende la radio con el mando de volumen. Cuando el LED se ponga rojo y la línea superior de la pantalla muestre IAP_A o IAP_B, suelta SK1. Puede hacer falta más de un intento.",
+ "flash.loader.gd88b.3": "Si la línea superior muestra IAP_A, mantén pulsado SK1 hasta que muestre IAP_B."
 }

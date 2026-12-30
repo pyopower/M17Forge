@@ -42,4 +42,10 @@
 #define RFOUNDRY_TEMP		1
 #endif
 
+// A second receiver (board_t.rx2, hal_rx2.h): dual watch hears both channels at once. The core reads it as board_rx2
+// (board.h), a constant NULL without the trait, so the compiler drops every path that needs it
+#ifndef RFOUNDRY_RX2
+#define RFOUNDRY_RX2		1
+#endif
+
 #endif

@@ -163,6 +163,7 @@ bool ui_name_is_id(const char *name, uint32_t id, bool private_call);
 
 // The card look (docs/spec/ui.md 1.1), for color displays of the 240 px class with the larger text
 #define UI_CARDS	(CONFIG_FONT_BIG && CONFIG_UI_COLOR)
+#define UI_CARDS_PX	300	// the rows its Home and call screens take: a 320x240 panel keeps the plain look
 
 // Fonts and region positions for the current display, from gfx_width() / gfx_height()
 typedef struct {

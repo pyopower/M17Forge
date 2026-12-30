@@ -36,6 +36,11 @@ MCU_DEFS += -DRFOUNDRY_COLD_RAM_SECTION='".modem_bss"'
 # Above the RTOS heap (common.ld .above_heap): memory a task borrows as its stack for a while (M17's Codec2 calls), so
 # FreeRTOS' stack check, which takes a stack pointer below the task's stack for an overflow, still holds
 MCU_DEFS += -DRFOUNDRY_ABOVE_HEAP_SECTION='".above_heap"'
+# The host port is a UART (hrc_host_uart_stream): the host link checks a lone 0xE0 or 0xC0 for line noise
+MCU_DEFS += -DHAL_HOST_PORT_UART=1
+# and a debug client may hold it, with the link watch (core/config.h RFOUNDRY_LINK_HOLD). A USB port has neither the
+# noise nor the need: unplugged and back, it is a new port
+BOARD_LINK_HOLD ?= y
 LDSCRIPT ?= boards/$(BOARD)/memory.ld
 # The DMR vocoder lends its one codec state block (vocoder.c) to P25 voice while no DMR voice runs (hal_vocoder.h lend)
 MCU_DEFS += $(if $(filter y,$(CONFIG_DMR)),-DHAL_VOCODER_LEND_BYTES=0x1C00)

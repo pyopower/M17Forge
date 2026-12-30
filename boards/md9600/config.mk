@@ -42,6 +42,9 @@ BOARD_DIRS += $(if $(filter y,$(CONFIG_MD9600_V1V3) $(CONFIG_MD9600_V4)),drivers
 CONFIG_UI_COLOR ?= n
 CONFIG_AM_RX ?= n
 CONFIG_BCAST_FM ?= n
+# Peek and poke on the debug link, a bench tool: no room for its 0.8 KB beside what a user needs. CONFIG_DEBUG_MEM=y
+# builds it, with something else off
+CONFIG_DEBUG_MEM ?= n
 # What the hardware can't do, and what the hardware can do but this board's code doesn't yet, one switch per line with
 # the reason (docs/build-config.md, "Unsupported, not written, unconfirmed"; tools/boards.py checks there is one). ci's
 # maximal configuration leaves both lists off

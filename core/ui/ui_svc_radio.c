@@ -351,7 +351,7 @@ bool ui_svc_dual_get(ui_dual_ref_t ref[2], uint8_t *sel)
 // alternates
 uint8_t ui_svc_receivers(void)
 {
-	return board.rx2 != NULL ? 2 : 1;
+	return board_rx2 != NULL ? 2 : 1;
 }
 
 // Each pane's own receiver: the main one on the selected pane, the second on the other. False while the second
@@ -362,7 +362,7 @@ bool ui_svc_dual_rx(uint8_t pane, ui_dual_rx_t *out)
 	radio_dual_ref_t ref[2];
 	uint8_t sel, at;
 	memset(out, 0, sizeof(*out));
-	if (board.rx2 == NULL || pane > 1 || !radio_get_dual(ref, &sel, &at)) {
+	if (board_rx2 == NULL || pane > 1 || !radio_get_dual(ref, &sel, &at)) {
 		return false;
 	}
 	radio_get_view(v);
@@ -385,7 +385,7 @@ bool ui_svc_dual_rx(uint8_t pane, ui_dual_rx_t *out)
 		return true;
 	}
 	rx2_status_t st;
-	board.rx2->status(&st);
+	board_rx2->status(&st);
 	out->active = st.tuned && st.active;
 	out->heard = out->active && st.heard;
 	out->dmr = st.dmr;

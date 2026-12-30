@@ -69,6 +69,10 @@ static bool cb_mixing;
 static bool cb_tx_on, cb_dec_fresh;
 static uint16_t mic_gain_q8 = MICLIMIT_UNITY;	// ambeVoiceSetMicGainQ8: the mic samples times this / 256 before encoding
 static miclimit_t cb_limit;		// its limiter (audio callback)
+#if RFOUNDRY_SPK_BOOST
+static miclimit_t cb_spk_limit;		// decoded voice's gain on the speaker (spk_gain_q8; audio callback)
+static volatile uint16_t spk_gain_q8 = MICLIMIT_UNITY;	// ambeVoiceSetSpkGainQ8
+#endif
 static bool test_signal;		// ambeVoiceSetTestSignal
 
 #if CONFIG_SIG_TONES
@@ -654,6 +658,10 @@ void ambeVoiceAudioBlock(const int16_t *mic, int16_t *spk, void *ctx)
 	// DMR is simplex: TX first (a fresh transmission resets the vocoder), then RX playback (silent while transmitting)
 	tx_block(mic);
 	rx_block(spk);
+#if RFOUNDRY_SPK_BOOST
+	// the voice's gain before the beeps are mixed in
+	miclimit_play_block(&cb_spk_limit, LOAD(spk_gain_q8), cb_rx_playing, spk, AUDIO_BLOCK_SAMPLES);
+#endif
 	ambe_voice_mixer_t mix = LOAD(mixer);
 	if (mix != NULL && mix(spk)) {
 		cb_mixing = true;
@@ -750,6 +758,15 @@ void ambeVoiceSetMixer(ambe_voice_mixer_t m)
 void ambeVoiceSetMicGate(ambe_voice_mic_gate_t g)
 {
 	STORE(mic_gate, g);
+}
+
+void ambeVoiceSetSpkGainQ8(uint16_t q8)
+{
+#if RFOUNDRY_SPK_BOOST
+	STORE(spk_gain_q8, q8);
+#else
+	(void)q8;
+#endif
 }
 
 ambe_voice_mic_gate_t ambeVoiceMicGate(void)
