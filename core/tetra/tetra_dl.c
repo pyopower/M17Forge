@@ -587,8 +587,10 @@ static void block(tetra_dl_t *m, uint32_t a, uint32_t b, unsigned n, unsigned ks
 			break;
 		}
 		if (!again(m)) {
-			if (!m->guess)
-				m->crc_bad++;	// a guessed burst's is no measure of the reception
+			// No measure of the reception: a guessed burst's, and a stolen half's (networks send many that are bad as
+			// sent, in the middle of a clean signal)
+			if (!m->guess && !m->stolen)
+				m->crc_bad++;
 			return;
 		}
 	}
@@ -687,6 +689,34 @@ static void fill(tetra_dl_t *m, uint8_t tn, uint8_t fn)
 	m->on_slot(m->res_ctx, m->talk_um, NULL, NULL, false);
 }
 
+// A traffic timeslot with signaling in both halves: no speech, and none lost
+static void signaled(tetra_dl_t *m, uint8_t um)
+{
+	m->traffic++;
+	if (!m->on_slot || (m->only_um && m->only_um != um))
+		return;
+	m->talk_um = um;
+	m->talk_tn = m->pend_tn;
+	m->fills = 0;
+	m->filled++;
+	m->on_slot(m->res_ctx, um, NULL, NULL, true);
+}
+
+// Whether the pending burst's second half is signaling, by its CRC. Networks steal both halves without the first one
+// saying so (21.4.3.1, length indication 62): on one measured, 28 of 39 times
+static bool second_signals(tetra_dl_t *m)
+{
+	uint8_t c[27];
+
+	for (unsigned i = 0; i < 216; i++) {
+		uint32_t at = m->pending + 282 + i;
+
+		tetra_put(c, i, hist(m, at) ^ tetra_get(m->seq, i));
+		m->sure[i] = hist_sure(m, at);
+	}
+	return tetra_decode(c, m->sure, 216, m->surv, m->bits);
+}
+
 static void burst_read(tetra_dl_t *m)
 {
 	uint32_t s = m->pending, w;
@@ -733,11 +763,15 @@ static void burst_read(tetra_dl_t *m)
 		block(m, s + 14, 0, 216, 0);
 		block(m, s + 282, 0, 216, 216);
 	} else if (m->pend_type == BURST_HALVES) {	// a stolen half slot, and maybe the other one
+		m->stolen = true;
 		block(m, s + 14, 0, 216, 0);
-		if (m->second_stolen)
+		if (m->second_stolen || second_signals(m)) {
 			block(m, s + 282, 0, 216, 216);
-		else
+			signaled(m, (uint8_t)f1);
+		} else {
 			traffic(m, (uint8_t)f1, true);
+		}
+		m->stolen = false;
 	} else {
 		traffic(m, (uint8_t)f1, false);
 	}

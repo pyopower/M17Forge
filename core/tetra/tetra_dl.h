@@ -52,7 +52,8 @@ typedef struct {
 
 typedef void (*tetra_res_fn)(void *ctx, const tetra_res_t *r);
 // A traffic timeslot: 432 bits, descrambled, most significant first. stolen: its first half was signaling.
-// sure: how sure each bit is (tetra_code.h), or NULL. slot NULL: one of the call's was lost, to be filled in.
+// sure: how sure each bit is (tetra_code.h), or NULL. slot NULL: one of the call's was lost, to be filled in,
+// or, stolen, signaling in both halves.
 // While it runs, slot_ks is the timeslot's key stream when the call is encrypted and the key is there, else NULL
 typedef void (*tetra_slot_fn)(void *ctx, uint8_t usage_marker, const uint8_t slot[54], const uint8_t *sure, bool stolen);
 
@@ -105,6 +106,7 @@ typedef struct {
 	uint8_t pend_type, pend_tn, pend_fn, pend_mn, missed, sb_count;
 	uint16_t pend_hn;
 	bool synced, have_pend, second_stolen, frag_on;
+	bool stolen;			// the block being read is a traffic timeslot's stolen half
 	bool guess;			// the pending burst's training sequence wasn't seen: read where the cadence puts it
 	uint8_t again_credit;		// timeslots gone by since the last ones read again
 	bool again_done;		// the pending burst was

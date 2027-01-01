@@ -520,7 +520,7 @@ static void on_speech(void *ctx, uint8_t um, const uint8_t slot[54], const uint8
 static void testFill(void)
 {
 	static tetra_dl_t dl;
-	unsigned due = 0, lost = 0, n = 0;
+	unsigned due = 0, lost = 0, taken = 0, n = 0;
 	uint8_t none[124] = { 0 };
 
 	tetra_dl_init(&dl, NULL, NULL);
@@ -550,24 +550,25 @@ static void testFill(void)
 			b[230 + 2 * i] ^= 1u;
 		due += mine && !ends;
 		lost += what == 3;
+		taken += what == 5;
 	}
 	for (unsigned i = 0; i < ntx / 2; i++)
 		tetra_dl_rx(&dl, (uint8_t)(tx[2 * i] * 2 + tx[2 * i + 1]));
 	CHECK(!speech.wrong && speech.got + speech.filled == due, "%u timeslots, %u with speech, %u filled, %u another's", due,
 	      speech.got, speech.filled, speech.wrong);
 	// A burst not seen is read where the cadence puts it: its speech comes out unless the noise took it too
-	CHECK(speech.filled == dl.filled && speech.filled <= lost && lost > 0, "%u filled of %u not seen", speech.filled, lost);
+	CHECK(speech.filled == dl.filled && speech.filled <= lost + taken && speech.filled >= taken && lost > 0, "%u filled of %u not seen", speech.filled, lost);
 	CHECK(dl.time_ok, "in step");
 }
 
 // A call's half timeslots taken by the users' own signaling (MAC-U-SIGNAL): the second half is speech, unless the first says
-// that it was taken as well
+// that it was taken as well, or its own CRC does. A stolen half that is bad is no measure of the reception
 static void testUserSignal(void)
 {
 	static tetra_dl_t dl;
 
-	for (unsigned both = 0; both < 2; both++) {
-		uint8_t first[124] = { 1, 1, (uint8_t)both }, second[124] = { 1, 1, 0 };
+	for (unsigned both = 0; both < 4; both++) {	// 0 the first half alone, 1 both, 2 both and not said, 3 and the first bad
+		uint8_t first[124] = { 1, 1, both == 1 }, second[124] = { 1, 1, 0 };
 		unsigned taken = 0, due = 0;
 
 		tetra_dl_init(&dl, NULL, NULL);
@@ -583,7 +584,11 @@ static void testUserSignal(void)
 				sync_burst(tn, fn, n / 72 + 1);
 				continue;
 			}
+			uint8_t *b = tx + ntx;
+
 			normal_burst(NULL, take ? first : NULL, take && both ? second : NULL, 1u << 12 | (MARKER + tn - 2) << 6);
+			for (unsigned i = 0; take && both == 3 && i < 216; i++)
+				b[14 + i] = rnd() & 1u;
 			due += tn == 2;
 			taken += take;
 		}

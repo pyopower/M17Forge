@@ -103,7 +103,7 @@ static void note(tetra_rx_t *m, char c, const uint8_t *slot, const uint8_t *sure
 
 	for (unsigned i = 0; sure && i < 432; i++)
 		weak += sure[i] <= 1u;
-	if (c == '.' || c == 'h') {
+	if (c == '.' || c == 'h' || c == 's') {
 		if (sure && c == '.') {
 			m->weak_avg = (uint16_t)((m->weak_avg * 15u + weak * 4u + 8u) / 16u);
 			m->cost_avg = (uint16_t)((m->cost_avg * 15u + (m->cost > 4000u ? 4000u : m->cost) * 4u + 8u) / 16u);
@@ -127,7 +127,8 @@ static void note(tetra_rx_t *m, char c, const uint8_t *slot, const uint8_t *sure
 // (an over ends with its signaling), fades out instead: its first two frames whole (the decoder's own fading), then half
 // and a quarter of the level, then silence. Silencing them was a hole of 30 to 90 ms in a call at a good level (a
 // timeslot or two lost now and then, the tap's margin), heard as a blink. One stolen in the middle of speech, as some
-// networks do every second, is carried over at half and at a quarter of the level
+// networks do every second, is carried over at half and at a quarter of the level; with both halves signaling (slot NULL,
+// stolen) whole, at half and at a quarter
 static void speak(tetra_rx_t *m, uint8_t um, const uint8_t slot[54], const uint8_t *sure, bool stolen, uint16_t *surv)
 {
 	uint8_t frame[2][TETRA_FRAME_BYTES], second[54];
@@ -156,9 +157,9 @@ static void speak(tetra_rx_t *m, uint8_t um, const uint8_t slot[54], const uint8
 	alone = !stolen && !m->bad_run && m->acelp.good_seen;	// the timeslot before had speech
 	dip = stolen && !m->bad_run && m->acelp.good_seen;
 	if (!m->bad_run)
-		m->in_speech = alone;
-	alone = m->in_speech && !stolen;
-	trail(m, !slot ? 'f' : stolen ? (bad[1] ? 'H' : 'h') : bad[0] && bad[1] ? 'x' : bad[0] ? 'a' : bad[1] ? 'b' : '.');
+		m->in_speech = alone ? 1 : !slot && dip ? 2 : 0;
+	alone = m->in_speech == 1 && !stolen;
+	trail(m, !slot ? (stolen ? 's' : 'f') : stolen ? (bad[1] ? 'H' : 'h') : bad[0] && bad[1] ? 'x' : bad[0] ? 'a' : bad[1] ? 'b' : '.');
 	if (!m->direct)
 		note(m, m->trail[(m->trail_n - 1) % TETRA_TRAIL], slot, slot ? sure : NULL);
 	if (!m->direct && !stolen)	// heard badly: a better cell is looked for (a stolen half is signaling, not lost)
@@ -171,7 +172,7 @@ static void speak(tetra_rx_t *m, uint8_t um, const uint8_t slot[54], const uint8
 		tetra_acelp_decode(&m->acelp, frame[i], bad[i], m->pcm);
 		{
 			// The level as a shift: whole, half, a quarter; 16 silence
-			unsigned sh = !m->bad_run ? 0 : alone ? (m->bad_run <= 2 ? 0u : m->bad_run <= 4 ? m->bad_run - 2u : 16u)
+			unsigned sh = !m->bad_run ? 0 : m->in_speech == 2 ? (m->bad_run <= 3 ? m->bad_run - 1u : 16u) : alone ? (m->bad_run <= 2 ? 0u : m->bad_run <= 4 ? m->bad_run - 2u : 16u)
 							      : (m->bad_run == 1 ? 1u : dip && m->bad_run == 2 ? 2u : 16u);
 
 			for (unsigned k = 0; sh && k < TETRA_PCM_SAMPLES; k++)
