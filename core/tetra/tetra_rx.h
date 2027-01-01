@@ -53,6 +53,7 @@ typedef struct {
 	bool filter;			// only the marked groups
 	bool private_calls;		// private calls are heard too
 	bool hide_enc;			// encrypted calls that can't be heard aren't shown as calls
+	bool light;			// the owner's: a call that plays lights the screen
 	bool hidden;			// ... and one is on now: its group hidden_ssi, 0 not known
 	uint32_t hidden_ssi;
 	bool roam;			// the receiver moves to a neighbor cell by the levels; off: it stays on its frequency

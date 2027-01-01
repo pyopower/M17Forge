@@ -557,7 +557,7 @@ bool ui_tetra_from_vfo(uint32_t hz)
 
 // --- The options: the mode, the filter, private calls; then the groups: marked ones, then the latest heard. Digits type one, as "Add group" does ---
 
-enum { G_MODE, G_SEARCH, G_MEMS, G_HEAR, G_PRIVATE, G_ROAM, G_ADD, G_KEY, G_ENC, G_FIRST };	// the rows above the groups
+enum { G_MODE, G_SEARCH, G_MEMS, G_HEAR, G_PRIVATE, G_ROAM, G_ADD, G_KEY, G_ENC, G_LIGHT, G_FIRST };	// the rows above the groups
 
 static char digits[8 + 1];
 static uint8_t ndigits;
@@ -613,6 +613,11 @@ static void groups_item(uint16_t i, ui_item_t *it)
 		if (i == G_ENC) {
 			str_copy(it->label, sizeof it->label, TR(TETRA_LABEL_ENC_CALLS, "Encrypted calls"));
 			sb_str(&b, v.hide_enc ? TR(TETRA_VALUE_HIDE, "Hide") : TR(TETRA_VALUE_SHOW, "Show"));
+			return;
+		}
+		if (i == G_LIGHT) {
+			str_copy(it->label, sizeof it->label, TR(TETRA_LABEL_LIGHT, "Light on calls"));
+			sb_str(&b, v.light ? TR(VALUE_ON, "On") : TR(VALUE_OFF, "Off"));
 			return;
 		}
 		if (i == G_PRIVATE) {
@@ -688,6 +693,8 @@ static void groups_select(uint16_t i, bool hold)
 		ui_svc_tetra_private(!v.private_calls);
 	} else if (i == G_ENC) {
 		ui_svc_tetra_hide_enc(!v.hide_enc);
+	} else if (i == G_LIGHT) {
+		ui_svc_tetra_light(!v.light);
 	} else if (i == G_ROAM) {
 		ui_svc_tetra_roam(!v.roam);
 	} else if (i == G_HEAR) {

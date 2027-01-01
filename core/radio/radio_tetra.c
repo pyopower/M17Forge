@@ -77,6 +77,7 @@ static radio_tetra_stats_t st;
 static struct {
 	bool direct, filter, individual;
 	bool hide_enc;			// encrypted calls aren't shown as calls
+	bool no_light;			// a call that plays doesn't light the screen (it does at first)
 	bool no_roam;			// stay on the cell whatever its neighbors' levels (off at first: it roams)
 	uint8_t n;
 	uint32_t hz[2];
@@ -99,10 +100,11 @@ static struct {
 static bool at_off;			// saving at power off: only then does the blob say that it was open
 
 // The blob: version, flags (bit 0 direct, 1 filter, 2 private calls, 3 by hand, 4 VFO's frequency, 5 open at power off,
-// 6 stays on its cell, 7 hides encrypted calls), the count, the band; the two frequencies,
+// 6 stays on its cell, 7 hides encrypted calls), the count, the band (bit 7: calls don't light the screen); the two frequencies,
 // the marked groups and the cells used, 32 bits little endian. After the marked groups the ones only heard, up to 48
 // in all (32 before v26.12.25: the cells are the last ones of the record): bits 24 and 25 tell them and an encrypted one. The cells were appended: an older one ends before them
 #define BLOB_VERSION	1u
+#define BLOB_NO_LIGHT	0x80u
 #define HEARD_ONLY	0x01000000u
 #define HEARD_ENC	0x02000000u
 #define SSI(x)		((x) & 0xFFFFFFu)
@@ -140,7 +142,7 @@ static void blob_fill(uint8_t *p, uint16_t len, void *ctx)
 			 (at_off && keep.open) << 5 | keep.no_roam << 6 | keep.hide_enc << 7);
 	h = h < TETRA_HEARD_MAX - n ? h : (uint8_t)(TETRA_HEARD_MAX - n);
 	p[2] = (uint8_t)(n + h);
-	p[3] = keep.band;
+	p[3] = (uint8_t)(keep.band | (keep.no_light ? BLOB_NO_LIGHT : 0u));
 	put32(p + 4, hz[0]);
 	put32(p + 8, hz[1]);
 	for (unsigned i = 0; i < n; i++)
@@ -164,7 +166,8 @@ static void blob_parse(const uint8_t *p, uint16_t len, void *ctx)
 	keep.resume = (p[1] & 32u) != 0;
 	keep.no_roam = (p[1] & 64u) != 0;
 	keep.hide_enc = (p[1] & 128u) != 0;
-	keep.band = p[3] <= TETRA_BAND_ALL ? p[3] : 0;
+	keep.no_light = (p[3] & BLOB_NO_LIGHT) != 0;
+	keep.band = (p[3] & ~BLOB_NO_LIGHT) <= TETRA_BAND_ALL ? (uint8_t)(p[3] & ~BLOB_NO_LIGHT) : 0;
 	keep.hz[0] = get32(p + 4);
 	keep.hz[1] = get32(p + 8);
 	keep.n = keep.heard_n = 0;
@@ -766,7 +769,13 @@ bool ui_svc_tetra_resume(void)
 	return true;
 }
 
-bool ui_svc_tetra_heard(void) { return radio_tetra_heard(); }
+bool ui_svc_tetra_lights(void) { return !keep.no_light && radio_tetra_heard(); }
+
+void ui_svc_tetra_light(bool on)
+{
+	keep.no_light = !on;
+	unsaved = true;
+}
 
 bool ui_svc_tetra_view(tetra_view_t *v)
 {
@@ -793,6 +802,7 @@ bool radio_tetra_view(tetra_view_t *v)
 		v->private_calls = keep.individual;
 		v->roam = !keep.no_roam;
 		v->hide_enc = keep.hide_enc;
+		v->light = !keep.no_light;
 		v->marks = keep.n;
 		v->hz = keep.hz[keep.direct];
 		v->band = keep.band;
@@ -811,6 +821,7 @@ bool radio_tetra_view(tetra_view_t *v)
 	if (v->scan != TETRA_SCAN_OFF)
 		v->hz = mem->scan.hz;
 	v->band = keep.band;
+	v->light = !keep.no_light;
 	v->search = !keep.by_hand;
 	v->vfo_last = !keep.vfo_freq;
 	xSemaphoreGive(lock);

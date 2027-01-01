@@ -3098,7 +3098,7 @@ bool ui_app_tick(const radio_view_t *v, uint32_t now_ms)
 	knob_tick(v);
 #endif
 #if CONFIG_TETRA
-	if (ui_svc_tetra_heard())	// its tool has the receiver as the bench does: no RS_RX for radio_view_wakes
+	if (ui_svc_tetra_lights())	// not radio_view_wakes's: the tool has the receiver as the bench does, with no RS_RX
 		wake_req = true;
 #endif
 	ui_svc_poll();

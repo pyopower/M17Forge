@@ -7693,6 +7693,11 @@ msgid "Show"
 msgstr "Mostrar"
 
 #: core/ui/ui_tetra.c
+msgctxt "TETRA_LABEL_LIGHT"
+msgid "Light on calls"
+msgstr "Pantalla al recibir"
+
+#: core/ui/ui_tetra.c
 msgctxt "TETRA_LABEL_PRIVATE"
 msgid "Private calls"
 msgstr "Privadas"

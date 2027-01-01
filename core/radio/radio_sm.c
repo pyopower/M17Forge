@@ -589,6 +589,11 @@ bool radio_view_wakes(const radio_view_t *v)
 			return (v->ysf.flags & RADIO_YSF_PLAYED) != 0;
 		}
 #endif
+#if CONFIG_TETRA
+		if (v->ch.mode == RADIO_MODE_TETRA) {
+			return false;	// the UI asks the receiver (ui_svc_tetra_lights): a setting of it
+		}
+#endif
 		return true;		// FM: the squelch opened, something plays
 	default:
 		return false;

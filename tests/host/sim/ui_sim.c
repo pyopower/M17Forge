@@ -2872,7 +2872,9 @@ bool ui_svc_tetra_resume(void)
 	sim_tetra_resume = false;
 	return r;
 }
-bool ui_svc_tetra_heard(void) { return !sim_tetra_none && sim_tetra.heard[0].ssi && sim_tetra_view.playing; }
+static bool sim_tetra_dark;
+void ui_svc_tetra_light(bool on) { sim_tetra_dark = !on; }
+bool ui_svc_tetra_lights(void) { return !sim_tetra_dark && !sim_tetra_none && sim_tetra.heard[0].ssi && sim_tetra_view.playing; }
 
 bool ui_svc_tetra_view(tetra_view_t *v)
 {
@@ -2885,6 +2887,7 @@ bool ui_svc_tetra_view(tetra_view_t *v)
 	v->private_calls = sim_tetra.follow.private_calls;
 	v->roam = sim_tetra.follow.roam;
 	v->hide_enc = sim_tetra.hide_enc;
+	v->light = !sim_tetra_dark;
 	if (v->hide_enc && v->enc) {		// as tetra_rx_view
 		v->hidden = true;
 		v->hidden_ssi = v->ssi;
@@ -3349,7 +3352,7 @@ void sim_reset(const sim_geom_t *g, sim_map_t map)
 #if CONFIG_TETRA
 	memset(&sim_tetra, 0, sizeof sim_tetra);
 	sim_tetra.follow.roam = true;		// as tetra_follow_init leaves it
-	sim_tetra_none = false;
+	sim_tetra_none = sim_tetra_dark = false;
 #endif
 	board.bands = bands;
 	board.band_count = sizeof bands / sizeof bands[0];

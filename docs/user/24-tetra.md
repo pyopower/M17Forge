@@ -46,12 +46,18 @@ Switched off with TETRA open, the radio starts in TETRA again, on the last cell.
 **Back**, and a long Back from any TETRA page, asks **Leave TETRA?** first: **OK** leaves, **Back** or 8 seconds stay. The
 receiver goes on meanwhile. On a TETRA channel it doesn't ask: the channel goes on receiving.
 
-The green LED lights while a call plays, and the backlight comes on.
+The green LED lights while a call plays, and the backlight comes on; **Light on calls** in the options,
+**Off**, leaves it as it is.
 
 **Cell during a call.** The radio looks for a better cell by itself when a call sounds bad for a few seconds. To ask
 for it at once, turn the knob while the call plays: the screen says **Looking for a better cell**. The radio has one
 receiver, so a moment of the call (about 100 ms a neighbor cell) is lost while it measures. With no better cell it
 goes back to the call.
+
+**The cleaner cell.** Two cells may arrive equally strong and one of them be received worse: interference, echoes. When
+more than 6 % of this cell's blocks fail for a minute or so and a neighbor is no more than 3 dB weaker, the radio tries
+that one and stays on it while it is the cleaner of the two. It remembers for half an hour how the cells it left were
+received, so it doesn't go back and forth. It never does this during a call.
 
 **Staying on one cell.** In some networks each cell carries different calls, and moving to a stronger one loses those
 you want. In the options, turn **Change cell** off: the radio stays on this cell whatever the neighbors' levels, which

@@ -7695,6 +7695,11 @@ msgid "Show"
 msgstr "显示"
 
 #: core/ui/ui_tetra.c
+msgctxt "TETRA_LABEL_LIGHT"
+msgid "Light on calls"
+msgstr "来电亮屏"
+
+#: core/ui/ui_tetra.c
 msgctxt "TETRA_LABEL_PRIVATE"
 msgid "Private calls"
 msgstr "单呼"
