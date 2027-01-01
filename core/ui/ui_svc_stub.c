@@ -34,6 +34,7 @@ WEAK uint32_t ui_svc_features(void)
 
 #if CONFIG_TETRA
 WEAK void ui_svc_tetra_run(bool on) { (void)on; }
+WEAK bool ui_svc_tetra_heard(void) { return false; }
 WEAK bool ui_svc_tetra_view(tetra_view_t *v) { (void)v; return false; }
 WEAK bool ui_svc_tetra_group(uint8_t i, tetra_heard_t *g) { (void)i; (void)g; return false; }
 WEAK bool ui_svc_tetra_mark(uint32_t ssi, bool on) { (void)ssi; (void)on; return false; }

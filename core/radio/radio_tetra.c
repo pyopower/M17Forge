@@ -766,6 +766,8 @@ bool ui_svc_tetra_resume(void)
 	return true;
 }
 
+bool ui_svc_tetra_heard(void) { return radio_tetra_heard(); }
+
 bool ui_svc_tetra_view(tetra_view_t *v)
 {
 	if (!radio_tetra_view(v))

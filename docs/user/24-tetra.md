@@ -46,7 +46,7 @@ Switched off with TETRA open, the radio starts in TETRA again, on the last cell.
 **Back**, and a long Back from any TETRA page, asks **Leave TETRA?** first: **OK** leaves, **Back** or 8 seconds stay. The
 receiver goes on meanwhile. On a TETRA channel it doesn't ask: the channel goes on receiving.
 
-The green LED lights while a call plays.
+The green LED lights while a call plays, and the backlight comes on.
 
 **Cell during a call.** The radio looks for a better cell by itself when a call sounds bad for a few seconds. To ask
 for it at once, turn the knob while the call plays: the screen says **Looking for a better cell**. The radio has one

@@ -3097,6 +3097,10 @@ bool ui_app_tick(const radio_view_t *v, uint32_t now_ms)
 #if CONFIG_VOLUME_BAR
 	knob_tick(v);
 #endif
+#if CONFIG_TETRA
+	if (ui_svc_tetra_heard())	// its tool has the receiver as the bench does: no RS_RX for radio_view_wakes
+		wake_req = true;
+#endif
 	ui_svc_poll();
 	ui_svc_keys_poll();
 #if CONFIG_ZONE_EDIT

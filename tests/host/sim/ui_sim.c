@@ -2872,6 +2872,8 @@ bool ui_svc_tetra_resume(void)
 	sim_tetra_resume = false;
 	return r;
 }
+bool ui_svc_tetra_heard(void) { return !sim_tetra_none && sim_tetra.heard[0].ssi && sim_tetra_view.playing; }
+
 bool ui_svc_tetra_view(tetra_view_t *v)
 {
 	if (sim_tetra_none)
