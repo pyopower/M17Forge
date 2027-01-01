@@ -636,6 +636,69 @@ static void testWatch(void)
 	CHECK(f.looks == m, "it stops");
 }
 
+// A cell that fell 7 dB is taken for what it is now
+static void testFell(void)
+{
+	start();
+	run(20000);
+	CHECK(f.avg_dbm == -80, "%d", f.avg_dbm);
+	level[A] = -87;
+	run(60000);
+	CHECK(f.avg_dbm <= -86 && f.avg_dbm >= -87, "-87 dBm averages %d", f.avg_dbm);
+}
+
+// Two cells as loud, one received worse: interference, echoes. The cleaner one is stayed on, and they don't take turns
+static void testCleaner(void)
+{
+	uint32_t t;
+
+	memset(f.left, 0, sizeof f.left);
+	start();
+	level[B] = -81;
+	bad_share = 3;
+	run(600000);
+	CHECK(f.cell_hz == HZ(A) && f.moves == 0, "3 %% bad: clean enough, %u moves", f.moves);
+	bad_share = 9;
+	bad_only = A;
+	run(420000);
+	CHECK(f.cell_hz == HZ(B) && f.moves == 1, "9 %% bad and another 1 dB weaker: there, %u moves", f.moves);
+	level[B] = -84;
+	run(900000);
+	CHECK(f.cell_hz == HZ(B) && f.moves == 1, "4 dB weaker and clean: no way back, %u moves", f.moves);
+	level[A] = -60;
+	run(420000);
+	CHECK(f.cell_hz == HZ(A) && f.moves == 2, "much louder: back, %u moves", f.moves);
+	// The other one 6 dB weaker, or as bad: no move for it
+	memset(f.left, 0, sizeof f.left);
+	start();
+	level[B] = -86;
+	bad_share = 9;
+	bad_only = A;
+	run(600000);
+	CHECK(f.cell_hz == HZ(A) && f.moves == 0, "6 dB weaker: stays");
+	start();
+	level[B] = -80;
+	bad_share = 9;
+	run(1500000);
+	CHECK(f.moves <= 1, "both bad: once to see, not in turns: %u moves", f.moves);
+	// Nor in a call, nor with the change of cell off
+	memset(f.left, 0, sizeof f.left);
+	start();
+	level[B] = -80;
+	bad_share = 9;
+	bad_only = A;
+	on_air[A] = 1ull << 10;
+	call(100, 10, A, TETRA_D_SETUP, GROUP_VOICE, 9);
+	t = tunes;
+	run(400000);
+	CHECK(tunes == t && f.play_um == 10, "a call goes on");
+	on_air[A] = 0;
+	f.roam = false;
+	run(600000);
+	CHECK(f.cell_hz == HZ(A) && f.moves == 0, "change of cell off");
+	bad_share = bad_only = 0;
+}
+
 // Roaming off (tetra_follow_roam): the cell is kept whatever the levels, in good and bad times
 static void testNoRoam(void)
 {
@@ -789,6 +852,8 @@ int main(void)
 	testFailing();
 	testInCall();
 	testWatch();
+	testFell();
+	testCleaner();
 	testNoRoam();
 	testLost();
 	printf("tetraFollowTest: %d checks, %d failed\n", checks, failures);

@@ -36,12 +36,24 @@
 					// within a call; none at all for 2 s is the cell going)
 #define FAILING_SCAN_MS	3000u		// ... and then again this often, whatever the measurements before found
 
+// Two cells with the same level may not be received the same: interference, echoes. The share of a cell's blocks that fail
+// is averaged over about half a minute, and the ones left are remembered
+#define DIRT_SHIFT	5u		// windows: 32
+#define DIRT_MIN	40u		// windows on a cell to know it
+#define DIRTY		(6u * 16u)	// 16ths of a percent: from here on a cell with a similar level is preferred
+#define DIRT_LEVEL_DBM	(-90)		// weaker than this they fail for the level, not for the cell
+#define DIRT_NEAR_DB	3		// how much weaker that one may be
+#define DIRT_KEEP_MS	1800000u	// a cell left is taken for what it was this long
+
 #define WATCH_MS	10000u		// watched: a round of all the neighbors, one at a time
 #define WATCH_NB_MS	2500u		// ... and no less between two (each takes 100 ms: 4 % of the time at most)
 #define WATCH_FIRST_MS	2000u		// ... and not at once on a cell or after a call's carrier
 #define WATCH_FILL_MS	500u		// between two until every one has a level
 #define WATCH_BETTER	2u		// looks in a row with the same neighbor better by the margin: moved there, not minutes later
 #define WATCH_HOLD_MS	5000u		// nobody asked for this long: not watched any more
+
+static uint16_t dirt_of(const tetra_follow_t *f, uint32_t hz);
+static void dirt_note(tetra_follow_t *f, uint32_t hz, uint16_t dirt);
 
 static void go(tetra_follow_t *f, uint32_t hz, tetra_follow_state_t state, bool same_cell)
 {
@@ -92,6 +104,9 @@ void tetra_follow_start(tetra_follow_t *f, uint32_t hz, uint32_t now_ms)
 	f->meas_n = 0;			// maybe another network's
 	f->avg_dbm = 0;
 	f->now = f->scan_ms = now_ms;
+	dirt_note(f, f->cell_hz, dirt_of(f, f->cell_hz));
+	f->dirt = f->dirt_n = 0;
+	f->cleaner = false;
 	f->cell_hz = hz;
 	f->bad_main = f->left_ssi = 0;
 	memset(f->call, 0, sizeof f->call);
@@ -455,6 +470,48 @@ static int margin(const tetra_follow_t *f, bool fast)
 	return !f->dl->resel ? 6 : db < 2 ? 2 : db;
 }
 
+// What is known of a cell's failing blocks, 0 nothing
+static uint16_t dirt_of(const tetra_follow_t *f, uint32_t hz)
+{
+	if (same_hz(hz, f->cell_hz))
+		return f->dirt_n >= DIRT_MIN ? f->dirt : 0;
+	for (unsigned i = 0; i < TETRA_DIRT_MAX; i++)
+		if (f->left[i].hz && same_hz(hz, f->left[i].hz) && f->now - f->left[i].ms < DIRT_KEEP_MS)
+			return f->left[i].dirt;
+	return 0;
+}
+
+static void dirt_note(tetra_follow_t *f, uint32_t hz, uint16_t dirt)
+{
+	unsigned at = 0;
+
+	if (!dirt)
+		return;
+	for (unsigned i = 0; i < TETRA_DIRT_MAX; i++) {
+		if (same_hz(f->left[i].hz, hz)) {
+			at = i;
+			break;
+		}
+		if (!f->left[i].hz || (f->left[at].hz && f->now - f->left[i].ms > f->now - f->left[at].ms))
+			at = i;
+	}
+	f->left[at].hz = hz;
+	f->left[at].ms = f->now;
+	f->left[at].dirt = dirt;
+}
+
+// How much better than this cell a neighbor is, in dB, over the margin db: 0 and up is enough to move. One that fails less
+// than half as much counts as louder, and the other way round: two cells can't send the receiver to each other in turns
+static int gain(const tetra_follow_t *f, uint32_t hz, int16_t dbm, int16_t cell_dbm, int db)
+{
+	unsigned here = dirt_of(f, f->cell_hz), there = dirt_of(f, hz);
+	int over = dbm - cell_dbm - db;
+
+	if (here >= DIRTY && there * 2u < here)
+		return over + db + DIRT_NEAR_DB;
+	return there >= DIRTY && here && here * 2u < there ? over - db - DIRT_NEAR_DB : over;
+}
+
 // One neighbor measured to be shown: its level among the others', and back. One better than the cell twice in a row, a
 // round of them all apart, asks for the measurement that moves
 static void looked(tetra_follow_t *f)
@@ -475,7 +532,7 @@ static void looked(tetra_follow_t *f)
 	f->meas_ms = f->now;
 	f->look = false;
 	f->looks++;
-	if (f->roam && f->avg_dbm && f->cand_dbm[0] >= f->avg_dbm + margin(f, f->weak >= WEAK_MIN)) {
+	if (f->roam && f->avg_dbm && gain(f, hz, f->cand_dbm[0], f->avg_dbm, margin(f, f->weak >= WEAK_MIN)) >= 0) {
 		if (f->better && same_hz(f->better_hz, hz)) {
 			f->better++;
 		} else if (!f->better || last_dbm(f, f->better_hz) < f->cand_dbm[0]) {
@@ -502,14 +559,14 @@ static void measured(tetra_follow_t *f)
 		f->meas_dbm[i] = f->cand_dbm[i];
 	}
 	for (unsigned i = 1; i < f->cand_n; i++)
-		if (f->cand_dbm[i] > f->cand_dbm[best])
+		if (gain(f, f->cand[i], f->cand_dbm[i], f->cell_dbm, db) > gain(f, f->cand[best], f->cand_dbm[best], f->cell_dbm, db))
 			best = i;
 	f->better = 0;
 	f->measures++;
 	f->meas_cell_dbm = f->cell_dbm;
 	f->meas_db = (uint8_t)db;
 	f->urgent = false;
-	if (f->cand_dbm[best] < f->cell_dbm + db) {
+	if (gain(f, f->cand[best], f->cand_dbm[best], f->cell_dbm, db) < 0) {
 		uint8_t weak = f->weak;
 
 		if (f->futile < FUTILE_MAX)
@@ -523,6 +580,7 @@ static void measured(tetra_follow_t *f)
 	f->speech_weak = 0;
 	f->call_dbm = 0;
 	to = f->cand[best];
+	f->cleaner = f->cand_dbm[best] < f->cell_dbm + db;
 	f->cand[0] = to;
 	f->cand[1] = f->cell_hz;
 	f->cand_n = 2;
@@ -594,10 +652,22 @@ static void camped(tetra_follow_t *f, int16_t rssi)
 		uint32_t g = d->crc_good - f->good, b = d->crc_bad - f->bad;
 
 		f->win_ms = f->now;
-		f->avg_dbm = f->avg_dbm ? (int16_t)((f->avg_dbm * 7 + rssi) / 8) : rssi;
+		// In 16ths: in whole dB the division left it up to 7 dB over a level that fell
+		f->avg_16 = (int16_t)(f->avg_dbm ? f->avg_16 + (rssi * 16 - f->avg_16) / 8 : rssi * 16);
+		f->avg_dbm = (int16_t)((f->avg_16 - 8) / 16);
 		f->good = d->crc_good;
 		f->bad = d->crc_bad;
 		f->poor = g + b == 0 || b * 3 > g + b;
+		if (g + b && f->avg_dbm >= DIRT_LEVEL_DBM) {
+			int share = (int)(b * 1600u / (g + b));
+
+			// The first ones weigh as much as the rest: a plain average until there are enough
+			if (f->dirt_n < (1u << DIRT_SHIFT))
+				f->dirt = (uint16_t)(f->dirt + (share - (int)f->dirt) / (int)(f->dirt_n + 1u));
+			else
+				f->dirt = (uint16_t)(f->dirt + (share - (int)f->dirt) / (1 << DIRT_SHIFT));
+			f->dirt_n = (uint8_t)(f->dirt_n < 0xFF ? f->dirt_n + 1u : 0xFF);
+		}
 		f->failing = g == 0 ? (uint8_t)(f->failing < 0xFF ? f->failing + 1u : 0xFF) : 0;
 		// Fading comes and goes: a good window takes back one bad one, not all
 		if (f->poor || b * 10 > g + b)
@@ -794,14 +864,21 @@ void tetra_follow_tick(tetra_follow_t *f, uint32_t now_ms, int16_t rssi_dbm)
 		break;
 	case TETRA_TRYING:
 		if (d->valid) {
-			if (f->cell_hz != f->hz)
+			if (f->cell_hz != f->hz) {
 				memset(f->call, 0, sizeof f->call);
+				dirt_note(f, f->cell_hz, dirt_of(f, f->cell_hz));
+				f->dirt = f->dirt_n = 0;
+			}
+			f->cleaner = false;
 			f->cell_hz = f->hz;
 			if (f->bad_main == f->hz)
 				f->bad_main = 0;
 			f->state = TETRA_CAMPED;
 			f->scan_ms = f->since = now_ms;
 		} else if (now_ms - f->since > TRY_MS) {
+			if (f->cleaner)		// as loud, but it can't be read at all: not again soon
+				dirt_note(f, f->hz, 100u * 16u);
+			f->cleaner = false;
 			next_candidate(f);
 		}
 		break;

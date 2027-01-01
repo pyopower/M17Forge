@@ -25,6 +25,8 @@ typedef struct {
 	uint16_t call_id;		// 0 not known
 } tetra_call_t;
 
+#define TETRA_DIRT_MAX	4u
+
 typedef enum {
 	TETRA_CAMPED,			// on a control carrier
 	TETRA_FOLLOWING,		// on a call's carrier
@@ -69,6 +71,7 @@ typedef struct {
 	uint8_t cand_n, cand_at, follow_um, weak;	// weak: two a bad window, less one a good one
 	uint8_t failing;		// windows in a row without a good block
 	uint8_t futile;			// measurements in a row that found no better cell: each doubles the wait
+	int16_t avg_16;			// avg_dbm in 16ths of a dB
 	int16_t avg_dbm;		// the cell's level over about 8 s: indoors it swings 15 dB from one second to the next
 	bool poor;
 	// A measurement in a call: where to come back to when no neighbor is better, and the speech heard meanwhile
@@ -80,6 +83,13 @@ typedef struct {
 	uint8_t better;			// times in a row better_hz was seen better than the cell
 	uint32_t better_hz;
 	uint32_t watch_ms;
+	uint16_t dirt;			// the share of this cell's blocks that fail, 16ths of a percent, and over how many seconds
+	uint8_t dirt_n;
+	bool cleaner;			// trying a cell no louder, for being received better
+	struct {
+		uint32_t hz, ms;
+		uint16_t dirt;
+	} left[TETRA_DIRT_MAX];		// what it was in the last cells left
 	tetra_follow_state_t back;
 	uint32_t back_hz, speech_win_ms;
 	uint16_t speech_n, speech_bad;
