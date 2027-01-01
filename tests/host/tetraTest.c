@@ -560,6 +560,41 @@ static void testFill(void)
 	CHECK(dl.time_ok, "in step");
 }
 
+// A call's half timeslots taken by the users' own signaling (MAC-U-SIGNAL): the second half is speech, unless the first says
+// that it was taken as well
+static void testUserSignal(void)
+{
+	static tetra_dl_t dl;
+
+	for (unsigned both = 0; both < 2; both++) {
+		uint8_t first[124] = { 1, 1, (uint8_t)both }, second[124] = { 1, 1, 0 };
+		unsigned taken = 0, due = 0;
+
+		tetra_dl_init(&dl, NULL, NULL);
+		dl.on_slot = on_speech;
+		dl.only_um = MARKER;
+		memset(&speech, 0, sizeof speech);
+		ntx = 0;
+		for (unsigned n = 0; n < 280; n++) {
+			unsigned tn = n % 4 + 1, fn = n / 4 % 18 + 1;
+			bool take = tn == 2 && n > 8 && n / 4 % 4 == 1;
+
+			if (tn == 1 || fn == 18) {
+				sync_burst(tn, fn, n / 72 + 1);
+				continue;
+			}
+			normal_burst(NULL, take ? first : NULL, take && both ? second : NULL, 1u << 12 | (MARKER + tn - 2) << 6);
+			due += tn == 2;
+			taken += take;
+		}
+		for (unsigned i = 0; i < ntx / 2; i++)
+			tetra_dl_rx(&dl, (uint8_t)(tx[2 * i] * 2 + tx[2 * i + 1]));
+		CHECK(taken > 10 && speech.got == due - (both ? taken : 0) && speech.filled == (both ? taken : 0),
+		      "both %u: %u timeslots, %u taken, %u read as speech, %u filled", both, due, taken, speech.got, speech.filled);
+		CHECK(!dl.crc_bad, "both %u: %u blocks bad", both, dl.crc_bad);
+	}
+}
+
 // ---- Air interface encryption: a cell with the key put in, and without it ----
 
 #define HN	0x4321u		// the cell's hyperframe
@@ -1069,6 +1104,7 @@ int main(void)
 	receive_moving(30, 0, 10, 3, 2, 225);	// followed, or no call is heard with the radio in the hand
 	receive_moving(40, 0, 20, 6, 12, 200);
 	testCallKind();
+	testUserSignal();
 	printf("tetraTest: %d checks, %d failed\n", checks, failures);
 	return failures ? 1 : 0;
 }

@@ -593,6 +593,8 @@ static void block(tetra_dl_t *m, uint32_t a, uint32_t b, unsigned n, unsigned ks
 		}
 	}
 	m->crc_good++;
+	// MAC-U-SIGNAL (21.4.5), the users' own signaling in a stolen half: its next bit says that the second half is too
+	m->second_stolen = n == 216 && tetra_val(m->bits, 0, 3) == 7u;
 	while (p + 16 <= nbits) {
 		unsigned type = tetra_val(m->bits, p, 2);
 
