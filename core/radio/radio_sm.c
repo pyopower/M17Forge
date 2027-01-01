@@ -742,6 +742,7 @@ static inline __attribute__((always_inline)) void keep_save(radio_sm_t *sm, radi
 	k->manual_ts = sm->manual_ts;
 	k->hear_all_latch = sm->hear_all_latch && sm->latch_ch == sm->view.channel_number &&
 			    sm->latch_vfo == sm->view.vfo;
+	k->monitor_off = sm->monitor_off && sm->monitor_off_ch == sm->view.channel_number && !sm->view.vfo;
 #endif
 }
 
@@ -785,6 +786,8 @@ static inline __attribute__((always_inline)) void keep_load(radio_sm_t *sm, cons
 	sm->hear_all_latch = k->hear_all_latch;
 	sm->latch_ch = sm->view.channel_number;
 	sm->latch_vfo = sm->view.vfo;
+	sm->monitor_off = k->monitor_off;
+	sm->monitor_off_ch = sm->view.channel_number;
 #endif
 }
 #endif
@@ -2061,6 +2064,9 @@ static void dmr_load_channel(radio_sm_t *sm)
 	if (sm->hear_all_latch && (sm->latch_vfo != sm->view.vfo || sm->latch_ch != sm->view.channel_number)) {
 		sm->hear_all_latch = false;	// so does the hear all latch
 	}
+	if (sm->monitor_off && (sm->view.vfo || sm->monitor_off_ch != sm->view.channel_number)) {
+		sm->monitor_off = false;	// and its own digital monitor turned off
+	}
 	if (sm->one_shot && (sm->view.vfo || sm->one_shot_ch != sm->view.channel_number)) {
 		sm->one_shot = false;		// and a one-shot target
 	}
@@ -2150,9 +2156,9 @@ static bool permit_before_key(const radio_sm_t *sm)
 	return CONFIG_BEEP && (board.caps & CAP_BEEP_NOT_ON_AIR) != 0 && permit_local(sm) && !sm->view.ch.no_beep;
 }
 
-// Digital monitor on now: latched on this channel, or carried by a zone or VFO scan started with it on, so every
-// stop hears every talkgroup and a call on any of them holds the scan (#595)
-static bool hear_all_on(const radio_sm_t *sm)
+// Digital monitor turned on by the user: latched on this channel, or carried by a zone or VFO scan started with it on,
+// so every stop hears every talkgroup and a call on any of them holds the scan (#595)
+static bool hear_all_latched(const radio_sm_t *sm)
 {
 #if CONFIG_SCAN
 	if (sm->scan_hear_all && scan_on(&sm->scan) && sm->scan.kind != SCAN_DUAL) {
@@ -2160,6 +2166,20 @@ static bool hear_all_on(const radio_sm_t *sm)
 	}
 #endif
 	return sm->hear_all_latch;
+}
+
+// The channel's own digital monitor (channel_t.monitor): on this channel only, at a scan's stop there too, until the
+// user turns it off (for the channel, or during a scan for the rest of it). A scan doesn't carry it to other channels
+static bool channel_monitor_on(const radio_sm_t *sm)
+{
+	const channel_t *ch = &sm->view.ch;
+	return ch->monitor && ch->mode == RADIO_MODE_DMR && ch->kind == 0 && !sm->view.vfo && !sm->scan_monitor_off &&
+	       !(sm->monitor_off && sm->monitor_off_ch == sm->view.channel_number);
+}
+
+static bool hear_all_on(const radio_sm_t *sm)
+{
+	return hear_all_latched(sm) || channel_monitor_on(sm);
 }
 
 static void dmr_configure(radio_sm_t *sm)
@@ -2191,6 +2211,7 @@ static void dmr_configure(radio_sm_t *sm)
 	cfg.talk_target.id = sm->one_shot ? sm->one_shot_id : sm->manual ? sm->manual_id : sm->talk_id;
 	cfg.talk_target.private_call = sm->one_shot ? sm->one_shot_private : sm->manual ? sm->manual_private :
 		sm->talk_private;
+	cfg.monitor_ch = ch->monitor && !sm->view.vfo ? sm->view.channel_number : 0;
 	cfg.listen.hear_all = sm->view.monitor || hear_all_on(sm);
 	// Digital monitor hears everything on the frequency: any color code, either timeslot (dmr-voice.md 1)
 	cfg.listen.any_cc = cfg.listen.both_ts = cfg.listen.hear_all;
@@ -2371,6 +2392,11 @@ static void set_hear_all_latch(radio_sm_t *sm, bool on)
 	}
 	sm->hear_all_latch = on;
 	sm->scan_hear_all = on;
+	sm->monitor_off = !on;
+	sm->monitor_off_ch = sm->view.channel_number;
+#if CONFIG_SCAN
+	sm->scan_monitor_off = !on && scan_on(&sm->scan) && sm->scan.kind != SCAN_DUAL;
+#endif
 	sm->latch_ch = sm->view.channel_number;
 	sm->latch_vfo = sm->view.vfo;
 	sm->view.dmr.hear_all_latch = on;
@@ -2566,6 +2592,7 @@ static void dmr_end(radio_sm_t *sm)
 	sm->one_shot = false;
 	sm->view.dmr.one_shot = false;
 	sm->hear_all_latch = false;	// and so does the hear all latch
+	sm->monitor_off = false;
 	sm->view.dmr.hear_all_latch = false;
 	sm->view.dmr.hear_all = sm->view.monitor;
 	memset(&sm->view.dmr.call, 0, sizeof(sm->view.dmr.call));
@@ -5278,7 +5305,7 @@ static void scan_stop(radio_sm_t *sm, bool cancel, uint32_t now_ms)
 		dual_busy_set(sm, 0);
 	}
 #if CONFIG_DMR
-	bool hear_all = hear_all_on(sm);	// never in dual watch (hear_all_on)
+	bool hear_all = hear_all_latched(sm);	// never in dual watch. Not the channel's own: it stays on its channel
 #endif
 	scan_end(sc);
 	if (cancel) {
@@ -5300,8 +5327,14 @@ static void scan_stop(radio_sm_t *sm, bool cancel, uint32_t now_ms)
 		}
 	}
 #if CONFIG_DMR
-	// A scan with digital monitor leaves it on, latched on the channel it ends on (the stack still hears all)
+	// A scan with digital monitor leaves it on, latched on the channel it ends on (the stack still hears all). One
+	// where it was turned off leaves a channel's own off on that channel
 	sm->scan_hear_all = false;
+	if (sm->scan_monitor_off) {
+		sm->scan_monitor_off = false;
+		sm->monitor_off = true;
+		sm->monitor_off_ch = sm->view.channel_number;
+	}
 	if (hear_all && sm->view.ch.mode == RADIO_MODE_DMR) {
 		set_hear_all_latch(sm, true);
 	}
@@ -5588,6 +5621,7 @@ static void scan_start(radio_sm_t *sm, uint8_t kind, uint32_t lo_hz, uint32_t hi
 	// Digital monitor on here (latched on this channel, not one left behind): on at every stop (#595)
 	sm->scan_hear_all = sm->hear_all_latch && sm->latch_ch == sm->view.channel_number &&
 			    sm->latch_vfo == sm->view.vfo;
+	sm->scan_monitor_off = false;
 #endif
 	sm->scan_twin_fm = sm->scan_fm_heard = SCAN_NO_POS;
 	sc->origin_vfo = sm->view.vfo;
@@ -9947,7 +9981,7 @@ static bool detour_return(radio_sm_t *sm, uint8_t why, uint32_t now_ms)
 	}
 	keep_load(sm, &h->keep);	// the home channel's changes for now, its talk target and hear all
 #if CONFIG_DMR
-	sm->view.dmr.hear_all_latch = sm->hear_all_latch;
+	sm->view.dmr.hear_all_latch = hear_all_on(sm);
 #endif
 	tune(sm, now_ms);
 #if CONFIG_P25

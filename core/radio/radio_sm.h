@@ -287,6 +287,7 @@ typedef struct {
 	subtone_t rx_tone, tx_tone;
 	uint8_t split;			// talkaround or reverse
 	bool manual, manual_private, hear_all_latch;	// DMR: a talk target for now, hear all latched
+	bool monitor_off;		// ... the channel's own digital monitor turned off
 	uint8_t manual_ts;
 	uint32_t manual_id;
 } radio_dual_keep_t;
@@ -554,6 +555,9 @@ typedef struct {
 	bool hear_all_latch;
 	uint16_t latch_ch;
 	bool latch_vfo;
+	bool monitor_off;	// the channel's own digital monitor (channel_t.monitor) turned off, on channel monitor_off_ch
+	bool scan_monitor_off;	// ... or for the rest of the scan
+	uint16_t monitor_off_ch;
 	bool scan_hear_all;	// ... and carried by a scan (not dual watch) started with it on: on at every stop
 	// The focused row's target (RREQ_DMR_FOCUS) and the one-shot target PTT took from it: the talk target until
 	// one_shot_until (0 = while the call goes on), on channel one_shot_ch

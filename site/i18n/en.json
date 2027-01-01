@@ -1845,6 +1845,7 @@
  "editor.col.alt_rx": "AM (65-108 MHz: Narrow FM)",
  "editor.col.channel_id": "Channel DMR ID",
  "editor.col.accept_bad_crc": "Accept Invalid CRC",
+ "editor.col.digital_monitor": "Digital Monitor (every talkgroup, both slots)",
  "editor.col.dmo": "Force Direct Mode",
  "editor.col.alias_ts1": "Talker Alias TS1",
  "editor.col.alias_ts2": "Talker Alias TS2",

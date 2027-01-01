@@ -24,7 +24,7 @@ function print(x, ids) {
 const CHANNEL_IDLE = { kind: 0, system: null, tagTx: false, baseOwn: false, fallback: null, params: null, privacy: 0 };
 
 // What an FM and a DMR channel don't use: a stored value there makes no difference
-const FM_IDLE = { colorCode: 0, timeslot: 1, contact: null, rxList: null, dmrId: 0, dmo: false, roam: false, aliasTs1: 0, aliasTs2: 0, acceptBadCrc: false, privacy: 0 };
+const FM_IDLE = { colorCode: 0, timeslot: 1, contact: null, rxList: null, dmrId: 0, dmo: false, roam: false, aliasTs1: 0, aliasTs2: 0, monitor: false, acceptBadCrc: false, privacy: 0 };
 const DMR_IDLE = { bw: 12.5, rxTone: "", txTone: "", squelch: 0, toneBurst: false, altRx: false };
 
 function channelPrint(c, ids) {

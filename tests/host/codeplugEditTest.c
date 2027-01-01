@@ -169,6 +169,19 @@ static void test_encode(void)
 	CHECK(r[0x2A] == 0xAF && codeplug_openfw_decode(r, &d) && d.accept_bad_crc && !d.tone_burst);
 	r[0x2A] = 0x30;
 	CHECK(codeplug_openfw_decode(r, &d) && !d.accept_bad_crc);
+	// Digital monitor is the same bits = 1, on a DMR channel only (on an FM one it is alt_rx)
+	static const uint8_t no_mon[] = { 0xFF, 0xBF, 0x30, 0x20, 0x00 };
+	r[0x18] = 1;
+	for (unsigned i = 0; i < sizeof no_mon; i++) {
+		r[0x2A] = no_mon[i];
+		CHECK(codeplug_openfw_decode(r, &d) && !d.monitor);
+	}
+	d.monitor = true;
+	codeplug_openfw_encode(&d, r);
+	CHECK(r[0x2A] == 0x10 && codeplug_openfw_decode(r, &d) && d.monitor && !d.accept_bad_crc && !d.alt_rx);
+	d.mode = RADIO_MODE_FM;
+	codeplug_openfw_encode(&d, r);
+	CHECK(r[0x2A] == 0 && codeplug_openfw_decode(r, &d) && !d.monitor && !d.alt_rx);
 }
 
 static void test_materialize(void)

@@ -247,6 +247,19 @@ test("an FM channel's AM or narrow FM is bits 5-4 of byte 0x2A = 1, never on a D
 	assert.equal(decodeChannel(d).altRx, false);
 });
 
+test("a DMR channel's digital monitor is bits 5-4 of byte 0x2A = 1, never on an FM channel", () => {
+	const c = newChannel({ name: "RX", mode: "dmr", monitor: true, acceptBadCrc: true });
+	const r = encodeChannel(c, blankChannel());
+	assert.equal(r[0x2A], 0x10);
+	assert.deepEqual([decodeChannel(r).monitor, decodeChannel(r).altRx, decodeChannel(r).acceptBadCrc], [true, false, false]);
+	for (const b of [0xFF, 0xBF, 0x30, 0x20, 0x00]) {
+		r[0x2A] = b;
+		assert.equal(decodeChannel(r).monitor, false, b.toString(16));
+	}
+	const f = encodeChannel({ ...c, mode: "fm", acceptBadCrc: false }, blankChannel());
+	assert.equal(f[0x2A] & 0x30, 0);
+});
+
 test("an edit rewrites only what changed", () => {
 	const img = encode(rich());
 	const m = decode(img);

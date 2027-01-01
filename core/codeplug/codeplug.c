@@ -63,6 +63,9 @@ static uint32_t fl_base = DEFAULT_FLASH_BASE;
 #define SFRB_BAD_CRC_ON		0x20u
 // On an FM channel, which has no DMR checks, 1 = channel_t.alt_rx
 #define SFRB_ALT_RX		0x10u
+// On a DMR channel the same 1 = channel_t.monitor. It hears what Accept invalid CRC does (dmr-voice.md 1), so the two
+// share the bits
+#define SFRB_MONITOR		0x10u
 #define CH_RX_GROUP	0x2Bu
 #define CH_CC		0x2Cu
 #define CH_CONTACT	0x2Eu
@@ -729,6 +732,7 @@ bool codeplug_openfw_decode(const uint8_t *r, channel_t *out)
 	out->tone_burst = r[CH_SFR_B] != 0xFFu && (r[CH_SFR_B] & SFRB_TONE_BURST) != 0;	// 0xFF: a writer that fills unknown bytes
 	out->alt_rx = out->mode == RADIO_MODE_FM && (r[CH_SFR_B] & SFRB_BAD_CRC_MASK) == SFRB_ALT_RX;
 	out->accept_bad_crc = (r[CH_SFR_B] & SFRB_BAD_CRC_MASK) == SFRB_BAD_CRC_ON;
+	out->monitor = out->mode == RADIO_MODE_DMR && (r[CH_SFR_B] & SFRB_BAD_CRC_MASK) == SFRB_MONITOR;
 	if (r[CH_LFLAG1] & LFLAG1_SFR) {
 		out->sfr_flag1 = LFLAG1_SFR;
 		out->sfr_a = r[CH_SFR_A];
@@ -794,7 +798,8 @@ void codeplug_openfw_encode(const channel_t *ch, uint8_t *r)
 	// byte is never 0xFF, which reads as "not set"
 	r[CH_SFR_B] = (uint8_t)((r[CH_SFR_B] & ~(SFRB_TONE_BURST | SFRB_BAD_CRC_MASK)) |
 				(ch->tone_burst ? SFRB_TONE_BURST : 0) | 
-				(ch->alt_rx && ch->mode != RADIO_MODE_DMR ? SFRB_ALT_RX : ch->accept_bad_crc ? SFRB_BAD_CRC_ON : 0));
+				(ch->mode == RADIO_MODE_DMR && ch->monitor ? SFRB_MONITOR :
+				 ch->alt_rx && ch->mode != RADIO_MODE_DMR ? SFRB_ALT_RX : ch->accept_bad_crc ? SFRB_BAD_CRC_ON : 0));
 	uint32_t tot = (ch->tot_s + 14u) / 15u;
 	r[CH_TOT] = (uint8_t)(tot > 255u ? 255u : tot);
 	// Each timeslot's talker alias field: its text bit and its position (APRS) bit

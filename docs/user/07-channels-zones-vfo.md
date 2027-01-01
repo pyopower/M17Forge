@@ -332,7 +332,8 @@ radio that runs them ([P25 in the VFO](#p25-in-the-vfo), [NXDN in the VFO](#nxdn
 - Pick the color code and timeslot of the repeater or the simplex frequency you use. The radio talks to talkgroup 9 until
   you pick another target, with your own DMR ID.
 - The VFO has no listen list. It plays calls to its talk target, all calls and private calls to you. Other talkgroups
-  show as "Other TG: not played". To hear everything on the slot, turn on digital monitor.
+  show as "Other TG: not played". To hear everything on the slot, turn on digital monitor. A stored
+  channel can have it on each time you select it: **Digital Monitor** in the Codeplug Editor.
 - Home shows the frequency, the talk target, the timeslot and the color code. Changes here don't show a dot and
   **Back** doesn't undo them.
 - The DMR VFO sends data messages and can start an emergency, as a DMR channel does. It sends no talker alias.

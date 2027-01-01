@@ -31,6 +31,8 @@ If dual watch is running, starting a scan stops it. The radio stays on the selec
 - Turn on [digital monitor](09-dmr.md) before you start the scan to stop on a call to any talkgroup, not only
   the channel's talkgroup and RX group list. It stays on at every channel and on the one the scan ends on. Pressing
   **Monitor** on a DMR channel during the scan turns it off or on for the rest of the scan.
+- A channel with its own **Digital Monitor** (set in the Codeplug Editor) stops the scan on a call to any talkgroup
+  there. The zone's other channels keep to their talkgroup and RX group list.
 - On a signal the scan holds. It moves on 2 s after the signal ends, and stays if the signal comes back.
 - Holding **Monitor** pauses the scan.
 

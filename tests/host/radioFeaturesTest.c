@@ -1801,6 +1801,85 @@ static void test_scan_dmr_digital_monitor(void)
 	CHECK(!sm.hear_all_latch && !sm.view.dmr.hear_all_latch);
 }
 
+// A channel's own digital monitor (channel_t.monitor): on when it is selected, off on the next channel; a scan that
+// passes it holds on a call to any talkgroup there and nowhere else, whether or not it started with the monitor on;
+// turned off, it stays off on the channel or for the rest of the scan
+static void test_channel_digital_monitor(void)
+{
+	start();
+	all_dmr();
+	req(RREQ_ZONE_POS, 6);
+	CHECK(!sm.view.dmr.hear_all);
+	req(RREQ_ZONE_POS, 5);
+	uint16_t n = sm.view.channel_number;
+	CHECK(sm.view.ch.mode == RADIO_MODE_DMR && !sm.view.dmr.hear_all);
+	chans[n].monitor = true;
+	req(RREQ_ZONE_POS, 6);
+	req(RREQ_ZONE_POS, 5);
+	CHECK(sm.view.dmr.hear_all && sm.view.dmr.hear_all_latch && !sm.hear_all_latch);
+	req(RREQ_MONITOR, 1);		// the key turns it off, and on again
+	req(RREQ_MONITOR, 0);
+	CHECK(!sm.view.dmr.hear_all && !sm.view.dmr.hear_all_latch);
+	req(RREQ_MONITOR, 1);
+	req(RREQ_MONITOR, 0);
+	CHECK(sm.view.dmr.hear_all && sm.view.dmr.hear_all_latch);
+	req(RREQ_DMR_HEAR_ALL, 0);
+	CHECK(!sm.view.dmr.hear_all);
+	req(RREQ_ZONE_POS, 6);		// not on the next one; selected again, on again
+	CHECK(!sm.view.dmr.hear_all && !sm.view.dmr.hear_all_latch);
+	req(RREQ_ZONE_POS, 5);
+	CHECK(sm.view.dmr.hear_all);
+
+	enum { PASSED, OTHER_CHANNEL, OFF_MID_SCAN, FROM_IT };
+	for (int how = PASSED; how <= FROM_IT; how++) {
+		start();
+		all_dmr();
+		signal_on(0, 438500000, 30, no_tone);
+		hw.sig[0].tdma = true;
+		air.on = true;
+		air.hz = 438500000;
+		air.t0 = now + 1500;
+		air.dst = 99;
+		air.lc_at = 1;
+		req(RREQ_ZONE_POS, 5);
+		uint16_t on = sm.view.channel_number;
+		req(RREQ_ZONE_POS, 6);
+		if (how == OTHER_CHANNEL || how == FROM_IT) {
+			on = sm.view.channel_number;	// the scan starts on it: not carried to the call's channel
+		}
+		chans[on].monitor = true;
+		req(RREQ_ZONE_POS, 0);
+		req(RREQ_ZONE_POS, how == OTHER_CHANNEL ? 0 : 6);
+		CHECK(sm.view.dmr.hear_all == (how == FROM_IT));
+		req(RREQ_SCAN, RSCAN_ZONE);
+		run(100);
+		if (how == OFF_MID_SCAN) {
+			bool seen = false;
+			for (int i = 0; i < 300 && !seen; i++) {
+				run(25);
+				seen = sm.view.zone_pos == 5 && sm.view.dmr.hear_all_latch;
+			}
+			CHECK(seen);
+			req(RREQ_DMR_HEAR_ALL, 0);
+		}
+		bool held = false;
+		for (int i = 0; i < 300 && !held; i++) {
+			run(25);
+			CHECK(sm.view.ch.mode != RADIO_MODE_DMR ||
+			      sm.view.dmr.hear_all == (how != OFF_MID_SCAN && sm.view.channel_number == on));
+			held = sm.view.zone_pos == 5 && sm.view.scan_phase == SCAN_PH_HOLD && sm.view.dmr.state == RDMR_RX;
+		}
+		CHECK(held == (how == PASSED));
+		req(RREQ_SCAN, RSCAN_STOP);
+		run(25);
+		CHECK(!sm.hear_all_latch);
+		req(RREQ_ZONE_POS, 1);		// never left on for the channel after it
+		CHECK(!sm.view.dmr.hear_all);
+		air.on = false;
+		hw.sig[0].hz = 0;
+	}
+}
+
 // HIL (test_scan_digital_monitor_any_talkgroup): a zone with an FM channel and a DMR channel on the call's frequency.
 // The DMR bursts opened the FM squelch, so the scan held the FM stop for the whole call, hold and resume with the
 // bursts, and never reached the DMR channel. Now an FM stop about to hold first checks the zone's DMR channel of that
@@ -5144,6 +5223,7 @@ int main(void)
 	test_mixed_scan();
 	test_scan_dmr_mid_call();
 	test_scan_dmr_digital_monitor();
+	test_channel_digital_monitor();
 	test_scan_mixed_frequency();
 	test_scan_dmr_kept_timing();
 	test_scan_dmr_noise_deaf();

@@ -1845,6 +1845,7 @@
  "editor.col.alt_rx": "AM (65-108 MHz: FM stretta)",
  "editor.col.channel_id": "ID DMR del canale",
  "editor.col.accept_bad_crc": "Accetta CRC non valido",
+ "editor.col.digital_monitor": "Monitor digitale (tutti i gruppi, entrambi gli slot)",
  "editor.col.dmo": "Forza modo diretto",
  "editor.col.alias_ts1": "Alias parlante TS1",
  "editor.col.alias_ts2": "Alias parlante TS2",

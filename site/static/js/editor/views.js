@@ -455,6 +455,7 @@ export function channelForm(m, t, { features = null } = {}) {
 		dmr(txt("dmrId", "editor.col.channel_id", dmrId(t), (v) => (v ? String(v) : ""))),
 		dmr(sel("privacy", "editor.col.privacy", () => privacyOptions(t), { help: t("editor.privacy.help") })),
 		dmr(chk("dmo", "editor.col.dmo")),
+		dmr({ ...chk("monitor", "editor.col.digital_monitor"), show: (r) => !r.kind }),
 		dmr(chk("acceptBadCrc", "editor.col.accept_bad_crc")),
 		dmr(sel("aliasTs1", "editor.col.alias_ts1", () => aliasOptions(t))),
 		dmr(sel("aliasTs2", "editor.col.alias_ts2", () => aliasOptions(t))),

@@ -130,6 +130,7 @@ export function decodeChannel(r, vfo = false) {
 		toneBurst: r[0x2A] !== 0xFF && (r[0x2A] & 0x40) !== 0,	// FM: SFR byte B bit 6, read without the SFR flag (7.3.3); 0xFF = not set
 		altRx: r[0x18] !== 1 && (r[0x2A] & 0x30) === 0x10,	// FM: the same bits = 1, AM (narrow FM in 65-108 MHz)
 		privacy: vfo ? PRIVACY.radio : getPrivacy(r),
+		monitor: r[0x18] === 1 && (r[0x2A] & 0x30) === 0x10,	// DMR: 1 = digital monitor, which takes what Accept invalid CRC does
 		acceptBadCrc: (r[0x2A] & 0x30) === 0x20,	// SFR byte B bits 5-4 = 2 (7.3.3); 0xFF and 0xBF read as off
 	};
 }
@@ -175,7 +176,7 @@ export function encodeChannel(c, r, vfo = false) {
 		r[0x24] = oh; r[0x1F] = om; r[0x1E] = ol;
 	}
 	r[0x25] = c.sfrA & 0xFF;
-	r[0x2A] = (c.sfrB & 0x8F) | (c.toneBurst ? 0x40 : 0) | (c.altRx && c.mode !== "dmr" ? 0x10 : c.acceptBadCrc ? 0x20 : 0);	// bits 5-4 always written: never 0xFF
+	r[0x2A] = (c.sfrB & 0x8F) | (c.toneBurst ? 0x40 : 0) | ((c.mode === "dmr" ? c.monitor : c.altRx) ? 0x10 : c.acceptBadCrc ? 0x20 : 0);	// bits 5-4 always written: never 0xFF
 	return r;
 }
 

@@ -536,6 +536,22 @@ test("AM and narrow FM: kept in the file, read from qdmr's am channels, and the 
 	assert.equal(m.channels[0].altRx, true);
 });
 
+test("a channel's digital monitor: kept in the file, on a DMR channel only, and the systems stay", () => {
+	const yaml = (type) => `channels:\n  - ${type}: {id: ch1, name: One, rxFrequency: 439.5 MHz, txFrequency: 439.5 MHz, radioFoundry: {digitalMonitor: true}}\nzones:\n  - {id: z1, name: Z, A: [ch1], B: []}\n`;
+	for (const [type, want] of [["dmr", true], ["fm", false]]) {
+		const m = empty();
+		importQdmr(m, MODES);
+		const systems = m.systems;
+		importQdmr(m, yaml(type));
+		assert.equal(m.systems, systems);
+		assert.equal(m.channels[0].monitor, want);
+		assert.equal(decode(encode(m)).channels[0].monitor, want);
+		const plain = empty();
+		importQdmr(plain, yaml(type));
+		assert.equal(/digitalMonitor: true/.test(exportQdmr(plain).text), want);
+	}
+});
+
 // --- Tools page converters ---
 
 test("converters: qdmr YAML to an image and an image to YAML", async () => {

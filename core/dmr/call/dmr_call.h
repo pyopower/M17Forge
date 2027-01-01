@@ -134,6 +134,8 @@ typedef struct {
 	void *privacy_ctx;
 	dmr_crypt_fn crypt;		// NULL = none: calls with a PI header are not played
 	void *crypt_ctx;
+	uint16_t monitor_ch;	// the channel tuned when it has a digital monitor of its own, 0 = none: to or from one is another
+				// channel, whatever its color code and slot, so a call heard before it is not played on it
 	// Our overs through crypt (tx_crypt_alg != 0, crypt and crypt_mi set): a PI header after the voice LC headers
 	// with this algorithm, key ID and a new MI, then every voice burst encrypted. tx_fid / tx_svc are the caller's
 	uint8_t tx_crypt_alg;

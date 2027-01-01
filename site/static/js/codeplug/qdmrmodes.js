@@ -124,6 +124,7 @@ export function exportModes(m, chRef, note, frequencyText) {
 		}
 		if (c.acceptBadCrc) b.acceptInvalidCrc = true;
 		if (c.altRx && c.mode !== "dmr") b.altRx = true;
+		if (c.monitor && c.mode === "dmr" && !c.kind) b.digitalMonitor = true;
 		return Object.keys(b).length ? flow(b) : undefined;
 	};
 	return { top, channel };
@@ -138,9 +139,10 @@ export function exportModes(m, chRef, note, frequencyText) {
 export function importModes(m, top, chans, chById, note, values) {
 	const { untag } = values;
 	const ref = (r) => (r == null ? null : chById.get(String(untag(r))) ?? null);
-	// a block with altRx alone says nothing about systems
-	const any = (top && typeof top === "object") || chans.some(([, b]) => b && Object.keys(b).some((k) => k !== "altRx"));
+	// a block with altRx or digitalMonitor alone says nothing about systems
+	const any = (top && typeof top === "object") || chans.some(([, b]) => b && Object.keys(b).some((k) => k !== "altRx" && k !== "digitalMonitor"));
 	for (const [c, b] of chans) if (b && b.altRx === true) c.altRx = c.mode !== "dmr";
+	for (const [c, b] of chans) if (b && b.digitalMonitor === true) c.monitor = c.mode === "dmr";
 	for (const [c, b] of chans) if (b && b.acceptInvalidCrc === true) c.acceptBadCrc = c.mode === "dmr";
 	if (!any) {
 		// the systems stay; a fallback to a channel the file replaced can't

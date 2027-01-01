@@ -1845,6 +1845,7 @@
  "editor.col.alt_rx": "AM（65-108 MHz：窄带调频）",
  "editor.col.channel_id": "信道 DMR ID",
  "editor.col.accept_bad_crc": "接受无效 CRC",
+ "editor.col.digital_monitor": "数字监听（所有通话组，两个时隙）",
  "editor.col.dmo": "强制直通模式",
  "editor.col.alias_ts1": "主叫别名 TS1",
  "editor.col.alias_ts2": "主叫别名 TS2",

@@ -282,6 +282,7 @@ bits, only when set), then the class's fields:
 | `settings` | The kind's parameter block | P25: `squelch`, `rxNac`, `txNac`. P25 trunked: `followAll`. NXDN: `rate9600`, `squelch`, `rxRan`, `txRan`, and `txKeyId` when set. Tier III: none |
 | `acceptInvalidCrc` | Accept Invalid CRC | A DMR channel's, plain or of a kind. Ignored on an FM channel |
 | `altRx` | AM, or narrow FM from 65 to 108 MHz | FM channels only. A file whose only key here is this one keeps the open codeplug's systems |
+| `digitalMonitor` | Digital Monitor | Plain DMR channels only. As `altRx`, it says nothing about the systems |
 
 The channel element around the block is the channel's record. A channel of a kind without frequencies of its own
 (Tier III, P25 trunked) is the stand-in of [channel-modes.md](channel-modes.md) 2.3: a receive-only DMR channel on
