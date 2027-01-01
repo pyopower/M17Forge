@@ -209,6 +209,19 @@ test("Bulk Edit gives DMR channels a system's key, takes it away, and refuses ot
 	assert.equal(bulkColumns("channels", m, t, { features: ["FM", "DMR"] }).find((x) => x.key === "encryption"), undefined);
 });
 
+test("a DMR channel's basic privacy: in its form and in Bulk Edit, not on FM or on a mode with keys of its own", () => {
+	const m = empty(), c = bulkColumns("channels", m, t).find((x) => x.key === "privacy");
+	const f = channelForm(m, t).find((x) => x.key === "privacy");
+	const ch = (name, extra) => ({ name, mode: "dmr", kind: 0, privacy: 0, ...extra });
+	const dmr = ch("D"), fm = ch("F", { mode: "fm" }), aes = ch("A", { kind: 5 }), t3 = ch("T", { kind: 1 });
+	assert.deepEqual([dmr, fm, aes, t3].map((r) => !!f.show(r)), [true, false, false, true]);
+	assert.deepEqual([c.options().length, c.options().at(-1)[0], f.options().length], [257, 255, 257]);
+	assert.equal(c.set(dmr, 7), undefined);
+	assert.equal(dmr.privacy, 7);
+	for (const r of [fm, aes]) assert.equal(c.set(r, 7), "editor.err.encryption_dmr");
+	assert.deepEqual([fm.privacy, aes.privacy], [0, 0]);
+});
+
 test("a Bulk Edit refused on one channel leaves the ones before it as they were", () => {
 	const m = empty(), h = new History();
 	m.systems.push(Object.assign(newSystem(m, 5, "One"), { trafficKeys: [{ id: 7, key: "11" }] }));

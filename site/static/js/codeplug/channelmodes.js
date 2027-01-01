@@ -18,6 +18,7 @@
 import { tetraEntries } from "./tetra.js";
 import { decodeArea, getValue, setValue, deleteValue, dedupe, putArea, messageEntries, KV_ADDR, KV_SIZE, KV_HDR, KEYS } from "./kv.js";
 import { getName, putName } from "./fields.js";
+import { privacyRecords, clearPrivacy } from "./records.js";
 import { KINDS, kindRow, typeRow, radioRuns } from "./modes.js";
 import { ysfKind, RF_KIND, rfParams } from "./mode_ysf.js";
 import { u16, u32, put16, put32, sameBytes, sameValue, nameCheck } from "./modebytes.js";
@@ -539,14 +540,15 @@ export function validateModes(m, err, warn, { features = null, baseNames } = {})
 const SECRET_FAMILIES = [[MODE_KEY.secret, 0x100], [MODE_KEY.traffic, MODE_LIMITS.traffic]];
 const isSecret = (key) => SECRET_FAMILIES.some(([b, n]) => inFamily(key, b, n));
 
-// How many secrets an image's settings area holds
+// How many secrets an image holds: those of its settings area and its channels' privacy keys
 export function countSecrets(b) {
 	const a = decodeArea(b);
-	return a.state === "valid" ? dedupe(a.entries).filter((e) => isSecret(e.key)).length : 0;
+	return privacyRecords(b).length + (a.state === "valid" ? dedupe(a.entries).filter((e) => isSecret(e.key)).length : 0);
 }
 
-// An image's bytes with every secret taken out of its settings area (a file export without keys)
+// An image's bytes with every secret taken out (a file export without keys)
 export function withoutSecrets(b) {
+	privacyRecords(b).forEach(clearPrivacy);
 	const a = decodeArea(b);
 	if (a.state !== "valid") return;
 	const entries = dedupe(a.entries);

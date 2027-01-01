@@ -58,8 +58,39 @@ export function blankChannel() {
 	return r;
 }
 
-// A record, or null if its frequencies don't decode (an erased or broken record)
-export function decodeChannel(r) {
+// A stored channel's own DMR Basic Privacy (7.3.3): a marker at 0x34, its key (1-255) at 0x36. Any other marker is the
+// radio's key
+const PRIV_KEY = 0x5AA6, PRIV_OFF = 0x5AA8;
+export const PRIVACY = { radio: 0, off: -1, max: 255 };	// else the key
+
+const getPrivacy = (r) => {
+	const mark = u16(r, 0x34);
+	return mark === PRIV_KEY ? r[0x36] : mark === PRIV_OFF ? PRIVACY.off : PRIVACY.radio;
+};
+
+function putPrivacy(r, v) {
+	if (getPrivacy(r) === v) return;	// another marker stays as read
+	put16(r, 0x34, v === PRIVACY.radio ? 0 : v === PRIVACY.off ? PRIV_OFF : PRIV_KEY);
+	r[0x36] = v > 0 ? v : 0;
+}
+
+// The records of an image's channels that carry a privacy key
+export function privacyRecords(b) {
+	const out = [];
+	for (let n = 1; n <= LIMITS.channels; n++) {
+		const k = (n - 1) % 128;
+		if (!(b[bankBitmap(Math.floor((n - 1) / 128)) + (k >> 3)] & (1 << (k & 7)))) continue;
+		const r = b.subarray(channelAddr(n), channelAddr(n) + CH_SIZE);
+		if (getPrivacy(r) > 0) out.push(r);
+	}
+	return out;
+}
+
+export const clearPrivacy = (r) => putPrivacy(r, PRIVACY.radio);
+
+// A record, or null if its frequencies don't decode (an erased or broken record). vfo: a VFO's, which has its offset
+// where a stored channel has its privacy
+export function decodeChannel(r, vfo = false) {
 	const rxHz = getFreq(r, 0x10), txHz = getFreq(r, 0x14);
 	if (rxHz === null || txHz === null) return null;
 	const l1 = r[0x26], f1 = r[0x30], f4 = r[0x33];
@@ -98,12 +129,13 @@ export function decodeChannel(r) {
 		sfrB: r[0x2A] & ~0x70,
 		toneBurst: r[0x2A] !== 0xFF && (r[0x2A] & 0x40) !== 0,	// FM: SFR byte B bit 6, read without the SFR flag (7.3.3); 0xFF = not set
 		altRx: r[0x18] !== 1 && (r[0x2A] & 0x30) === 0x10,	// FM: the same bits = 1, AM (narrow FM in 65-108 MHz)
+		privacy: vfo ? PRIVACY.radio : getPrivacy(r),
 		acceptBadCrc: (r[0x2A] & 0x30) === 0x20,	// SFR byte B bits 5-4 = 2 (7.3.3); 0xFF and 0xBF read as off
 	};
 }
 
 // Write a channel's fields onto its stored record r (a blank one if r doesn't decode); r is changed in place
-export function encodeChannel(c, r) {
+export function encodeChannel(c, r, vfo = false) {
 	if (getFreq(r, 0x10) === null) r.set(blankChannel());
 	putName(r, 0, 16, c.name);
 	putFreq(r, 0x10, c.rxHz);
@@ -115,6 +147,7 @@ export function encodeChannel(c, r) {
 	putTone(r, 0x22, c.txTone);
 	r[0x33] = (r[0x33] & ~0x76) | (c.bw === 25 ? 0x02 : 0) | (c.rxOnly ? 0x04 : 0) | (c.allSkip ? 0x10 : 0) |
 		(c.zoneSkip ? 0x20 : 0) | (c.vox ? 0x40 : 0);
+	if (!vfo) putPrivacy(r, c.privacy || PRIVACY.radio);
 	r[0x37] = clamp(c.squelch, 0, 21);
 	r[0x2C] = (r[0x2C] & 0xF0) | (c.colorCode & 0x0F);
 	r[0x31] = (r[0x31] & ~0x40) | (c.timeslot === 2 ? 0x40 : 0);

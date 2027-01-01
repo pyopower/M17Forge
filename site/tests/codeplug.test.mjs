@@ -15,7 +15,8 @@ import { CodeplugImage, CODEPLUG_SPAN } from "../static/js/codeplug/image.js";
 import { decode, encode, empty, remove, validate, newChannel, newContact, refNumber, listenBand } from "../static/js/codeplug/model.js";
 import { getTone, putTone, parseTone, parseFreq, mhz, getCoord, coordBytes, putName, getName, nameBytes } from "../static/js/codeplug/fields.js";
 import * as iddb from "../static/js/codeplug/iddb.js";
-import { blankChannel, decodeChannel, encodeChannel } from "../static/js/codeplug/records.js";
+import { blankChannel, decodeChannel, encodeChannel, channelAddr } from "../static/js/codeplug/records.js";
+import { countSecrets, withoutSecrets } from "../static/js/codeplug/channelmodes.js";
 import { targets } from "../static/js/flasher/restore.js";
 
 const DIR = process.env.RFOUNDRY_SITE_FIXTURES || "build/site-tests";
@@ -201,6 +202,32 @@ test("a channel's Accept invalid CRC is bits 5-4 of byte 0x2A = 2; 0xFF and 0xBF
 	assert.equal(decodeChannel(on).toneBurst, false);
 	c.acceptBadCrc = false;
 	assert.equal(encodeChannel(c, on.slice())[0x2A], 0x8F);
+});
+
+test("a channel's basic privacy is the marker at 0x34 and its key at 0x36, kept out of files without keys", () => {
+	// open-firmware-cps.md 7.3.3, as core/codeplug/codeplug.c reads it (tests/host/codeplugTest.c)
+	const m = empty(), dmr = (name, privacy) => newChannel({ name, mode: "dmr", rxHz: 433450000, txHz: 433450000, privacy });
+	m.channels.push(dmr("Radio", 0), dmr("Off", -1), dmr("Key 1", 1), dmr("Key 255", 255));
+	m.channels.push(newChannel({ name: "Import", mode: "dmr", privacy: undefined }));
+	const img = encode(m), rec = (n) => [...img.bytes.subarray(channelAddr(n) + 0x34, channelAddr(n) + 0x37)];
+	assert.deepEqual([1, 2, 3, 4, 5].map(rec), [[0, 0, 0], [0xA8, 0x5A, 0], [0xA6, 0x5A, 1], [0xA6, 0x5A, 255], [0, 0, 0]]);
+	const keys = (i) => decode(i).channels.map((c) => c.privacy);
+	assert.deepEqual(keys(img), [0, -1, 1, 255, 0]);
+	// a marker this editor doesn't know stays, and back to the radio's key clears ours
+	const r = encodeChannel(m.channels[0], blankChannel());
+	r.set([0xA7, 0x5A, 9], 0x34);
+	assert.equal(decodeChannel(r).privacy, 0);
+	assert.deepEqual([...encodeChannel({ ...decodeChannel(r), name: "New" }, r.slice()).subarray(0x34, 0x37)], [0xA7, 0x5A, 9]);
+	r.set([0xA6, 0x5A, 9], 0x34);
+	assert.deepEqual([...encodeChannel({ ...decodeChannel(r), privacy: 0 }, r.slice()).subarray(0x34, 0x37)], [0, 0, 0]);
+	// a VFO has its offset there, whatever it looks like
+	const v = decodeChannel(r, true);
+	assert.equal(v.privacy, 0);
+	assert.deepEqual([...encodeChannel({ ...v, squelch: 3 }, r.slice(), true).subarray(0x34, 0x38)], [0xA6, 0x5A, 9, 3]);
+	assert.equal(countSecrets(img.bytes), 2);
+	withoutSecrets(img.bytes);
+	assert.equal(countSecrets(img.bytes), 0);
+	assert.deepEqual(keys(img), [0, -1, 0, 0, 0]);
 });
 
 test("an FM channel's AM or narrow FM is bits 5-4 of byte 0x2A = 1, never on a DMR channel", () => {

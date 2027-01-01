@@ -6,7 +6,7 @@
 
 import { h, button } from "../flasher/dom.js";
 import { parseFreq, parseTone, mhz, TONES } from "../codeplug/fields.js";
-import { LIMITS, POWER_NAMES } from "../codeplug/records.js";
+import { LIMITS, POWER_NAMES, PRIVACY } from "../codeplug/records.js";
 import { refNumber, listenBand, followListen } from "../codeplug/model.js";
 import { keyValid } from "../codeplug/kv.js";
 import { parseGroups, TETRA_LIMITS } from "../codeplug/tetra.js";
@@ -170,8 +170,23 @@ const refLabel = (v, t) => (v == null ? "" : typeof v === "number" ? t("editor.m
 // table whose members are edited in its own dialog (zones, RX lists): Bulk Edit isn't offered there
 export const bulkColumns = (table, m, t, opts) => [
 	...columns(table, m, t, opts).filter((c) => c.readOnly !== true && c.key !== "name" && c.key !== "number"),
-	...(table === "channels" ? encryptionColumn(m, t, opts?.features ?? null) : []),
+	...(table === "channels" ? [...encryptionColumn(m, t, opts?.features ?? null), privacyColumn(t)] : []),
 ];
+
+// A DMR channel's basic privacy: the radio's key, none, or a key of its own. The firmware has 8-bit keys only here
+const privacyOptions = (t) => [[PRIVACY.radio, t("editor.privacy.radio")], [PRIVACY.off, t("editor.privacy.off")],
+	...Array.from({ length: PRIVACY.max }, (_, i) => [i + 1, t("editor.privacy.key", { n: i + 1 })])];
+const hasPrivacy = (r) => r.mode === "dmr" && recordField(r, "privacy");
+
+// For Bulk Edit only, as the AES-256 and ARC4 keys
+const privacyColumn = (t) => ({
+	key: "privacy", label: t("editor.col.privacy"), type: "select", options: () => privacyOptions(t),
+	get: (r) => (hasPrivacy(r) ? r.privacy ?? PRIVACY.radio : null),
+	set: (r, v) => {
+		if (!hasPrivacy(r)) return t("editor.err.encryption_dmr", { name: r.name });
+		r.privacy = v;
+	},
+});
 
 // DMR channels' AES-256 or ARC4 key, a system and one of its keys in one choice, for Bulk Edit only: the key makes a
 // plain DMR channel one of that kind, None makes it plain DMR again. Values are "<system's index>:<key>". Not there
@@ -438,6 +453,7 @@ export function channelForm(m, t, { features = null } = {}) {
 		dmr(sel("contact", "editor.col.contact", () => refOptions(m.contacts, t))),
 		dmr(sel("rxList", "editor.col.rx_list", () => refOptions(m.rxLists, t))),
 		dmr(txt("dmrId", "editor.col.channel_id", dmrId(t), (v) => (v ? String(v) : ""))),
+		dmr(sel("privacy", "editor.col.privacy", () => privacyOptions(t), { help: t("editor.privacy.help") })),
 		dmr(chk("dmo", "editor.col.dmo")),
 		dmr(chk("acceptBadCrc", "editor.col.accept_bad_crc")),
 		dmr(sel("aliasTs1", "editor.col.alias_ts1", () => aliasOptions(t))),

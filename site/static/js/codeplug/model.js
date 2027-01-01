@@ -56,7 +56,7 @@ export function decode(image) {
 	}
 	decodeModes(m, b);
 	for (const a of VFO) {
-		const c = decodeChannel(b.subarray(a, a + CH_SIZE));
+		const c = decodeChannel(b.subarray(a, a + CH_SIZE), true);
 		m.vfo.push(c ? linkRefs(m, c) : null);
 	}
 	const per = zoneLayout(b);
@@ -142,7 +142,7 @@ const CHANNEL_KEYS = [
 	"name", "rxHz", "txHz", "mode", "power", "tot", "rxTone", "txTone", "bw", "rxOnly", "allSkip", "zoneSkip", "vox",
 	"squelch", "colorCode", "timeslot", "contact", "rxList", "aprs", "dmrId", "noBeep", "noEco", "dmo", "roam",
 	"aliasTs1", "aliasTs2", "useLocation", "lat", "lon", "sfr", "sfrA", "sfrB", "toneBurst",
-	"altRx", "acceptBadCrc",
+	"altRx", "acceptBadCrc", "privacy",
 ];
 
 function flatChannel(c) {
@@ -151,9 +151,10 @@ function flatChannel(c) {
 	return out;
 }
 
-function putChannel(r, c) {
+function putChannel(r, c, vfo = false) {
 	const flat = flatChannel(c);
-	if (!same(decodeChannel(r), flat, CHANNEL_KEYS)) encodeChannel(flat, r);
+	flat.privacy ??= 0;	// an import's channel
+	if (!same(decodeChannel(r, vfo), flat, CHANNEL_KEYS)) encodeChannel(flat, r, vfo);
 }
 
 // The model written onto a copy of the image it was decoded from: the new image
@@ -171,7 +172,7 @@ export function encode(m) {
 		putChannel(b.subarray(channelAddr(c.number), channelAddr(c.number) + CH_SIZE), c);
 	}
 	for (let bank = 0; bank < 8; bank++) b.set(bits.subarray(bank * 16, bank * 16 + 16), bankBitmap(bank));
-	m.vfo.forEach((c, i) => c && putChannel(b.subarray(VFO[i], VFO[i] + CH_SIZE), c));
+	m.vfo.forEach((c, i) => c && putChannel(b.subarray(VFO[i], VFO[i] + CH_SIZE), c, true));
 
 	// Zones: packed into slots 0..n-1 in model order, the 80-channel layout. A 16-channel table is rewritten whole
 	const per = zoneLayout(b);
@@ -262,7 +263,7 @@ export function newChannel(fields = {}) {
 		txTone: "", bw: 12.5, rxOnly: false, allSkip: false, zoneSkip: false, vox: false, squelch: 0, colorCode: 1,
 		timeslot: 1, contact: null, rxList: null, aprs: null, dmrId: 0, noBeep: false, noEco: false, dmo: false,
 		roam: false, aliasTs1: 0, aliasTs2: 0, useLocation: false, lat: 0, lon: 0, sfr: false, sfrA: 0, sfrB: 0,
-		toneBurst: false, altRx: false, acceptBadCrc: false, kind: 0, ...fields,
+		toneBurst: false, altRx: false, acceptBadCrc: false, privacy: 0, kind: 0, ...fields,
 	};
 }
 
