@@ -71,6 +71,8 @@ static void on_res(void *ctx, const tetra_res_t *r)
 	tetra_rx_t *m = ctx;
 
 	tetra_follow_res(&m->follow, r);
+	if (r->ssi && r->ssi == m->ssi && (r->pdu == TETRA_D_TX_CEASED || r->pdu == TETRA_D_RELEASE))
+		m->over = true;
 	for (unsigned i = 0; i < TETRA_HEARD_MAX; i++)	// a radio taken for a group until it talked, now or in an earlier session
 		if (!m->heard[i].mark && tetra_follow_person(&m->follow, m->heard[i].ssi))
 			memset(&m->heard[i], 0, sizeof m->heard[i]);
@@ -121,18 +123,15 @@ static void note(tetra_rx_t *m, char c, const uint8_t *slot, const uint8_t *sure
 }
 
 // The two speech frames of a traffic timeslot. Someone starting or ending to talk brings a few without speech. Before
-// the first good one nothing plays: sound carried on from the last to talk would be a scrap of it. One bad frame is
-// carried over at half the level and the rest are silent: the network sends runs of them where nobody's speech reaches
-// it, and two carried over are heard as a stutter at the end of an over. But a run that begins in speech, not stolen
-// (an over ends with its signaling), fades out instead: its first two frames whole (the decoder's own fading), then half
-// and a quarter of the level, then silence. Silencing them was a hole of 30 to 90 ms in a call at a good level (a
-// timeslot or two lost now and then, the tap's margin), heard as a blink. One stolen in the middle of speech, as some
-// networks do every second, is carried over at half and at a quarter of the level; with both halves signaling (slot NULL,
-// stolen) whole, at half and at a quarter
+// the first good one nothing plays: sound carried on from the last to talk would be a scrap of it. Bad ones, lost or
+// taken by signaling (a position sent while someone talks takes a timeslot or two), are carried over: the decoder fades
+// by itself, three frames go out as it gives them and three more ever lower, then silence. Measured with a call's own
+// speech, a hole of 120 ms is then 10 dB down; silent from the third frame on it was 25 to 38, heard as a blink. But
+// once the network says that the talker stopped, two steps to silence: there is no more speech to bridge to
 static void speak(tetra_rx_t *m, uint8_t um, const uint8_t slot[54], const uint8_t *sure, bool stolen, uint16_t *surv)
 {
 	uint8_t frame[2][TETRA_FRAME_BYTES], second[54];
-	bool bad[2] = { true, true }, alone, dip;
+	bool bad[2] = { true, true };
 
 	if (um != m->voice_um || m->now - m->voice_ms > VOICE_GAP_MS) {
 		tetra_acelp_reset(&m->acelp, m->acelp.tab);
@@ -154,11 +153,6 @@ static void speak(tetra_rx_t *m, uint8_t um, const uint8_t slot[54], const uint8
 			tetra_speech_decrypt(frame, stolen, m->dl.slot_ks);
 	} else
 		memset(frame, 0, sizeof frame);
-	alone = !stolen && !m->bad_run && m->acelp.good_seen;	// the timeslot before had speech
-	dip = stolen && !m->bad_run && m->acelp.good_seen;
-	if (!m->bad_run)
-		m->in_speech = alone ? 1 : !slot && dip ? 2 : 0;
-	alone = m->in_speech == 1 && !stolen;
 	trail(m, !slot ? (stolen ? 's' : 'f') : stolen ? (bad[1] ? 'H' : 'h') : bad[0] && bad[1] ? 'x' : bad[0] ? 'a' : bad[1] ? 'b' : '.');
 	if (!m->direct)
 		note(m, m->trail[(m->trail_n - 1) % TETRA_TRAIL], slot, slot ? sure : NULL);
@@ -169,15 +163,17 @@ static void speak(tetra_rx_t *m, uint8_t um, const uint8_t slot[54], const uint8
 		if (bad[i] && !m->acelp.good_seen)
 			continue;
 		m->bad_run = !bad[i] ? 0 : m->bad_run < 0xFF ? m->bad_run + 1 : 0xFF;
-		tetra_acelp_decode(&m->acelp, frame[i], bad[i], m->pcm);
-		{
-			// The level as a shift: whole, half, a quarter; 16 silence
-			unsigned sh = !m->bad_run ? 0 : m->in_speech == 2 ? (m->bad_run <= 3 ? m->bad_run - 1u : 16u) : alone ? (m->bad_run <= 2 ? 0u : m->bad_run <= 4 ? m->bad_run - 2u : 16u)
-							      : (m->bad_run == 1 ? 1u : dip && m->bad_run == 2 ? 2u : 16u);
-
-			for (unsigned k = 0; sh && k < TETRA_PCM_SAMPLES; k++)
-				m->pcm[k] = (int16_t)(sh >= 16 ? 0 : m->pcm[k] >> sh);
+		if (!bad[i]) {
+			m->over = false;
+			m->level = 4;
+		} else if (m->over) {
+			m->level = (uint8_t)(m->level > 2u ? m->level - 2u : 0u);
+		} else {
+			m->level = m->bad_run <= 3u ? 4u : m->bad_run < 7u ? (uint8_t)(7u - m->bad_run) : 0u;
 		}
+		tetra_acelp_decode(&m->acelp, frame[i], bad[i], m->pcm);
+		for (unsigned k = 0; m->level < 4u && k < TETRA_PCM_SAMPLES; k++)
+			m->pcm[k] = (int16_t)(m->pcm[k] * m->level / 4);
 		m->on_pcm(m->pcm_ctx, m->pcm);
 	}
 }

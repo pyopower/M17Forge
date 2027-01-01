@@ -288,10 +288,10 @@ static void testReceiver(void)
 
 		for (unsigned k = 0; k < TETRA_PCM_SAMPLES; k++)
 			sound = sound || m.pcm[k];
-		CHECK(m.bad_run == 4 && sound, "the next one fades: a quarter of the level");
+		CHECK(m.bad_run == 4 && m.level == 3 && sound, "the next one goes on");
 	}
 	m.dl.on_slot(m.dl.res_ctx, 20, NULL, NULL, false);
-	CHECK(m.bad_run == 6 && !m.pcm[0] && !m.pcm[TETRA_PCM_SAMPLES / 2], "then silence");
+	CHECK(m.bad_run == 6 && m.level == 1, "180 ms: nearly out");
 	for (unsigned i = 0; i < 2; i++)
 		m.dl.on_slot(m.dl.res_ctx, 20, NULL, NULL, false);
 	CHECK(heard == 12 && !m.pcm[0] && !m.pcm[TETRA_PCM_SAMPLES - 1], "many in a row: silence, the queue goes on");
@@ -302,6 +302,19 @@ static void testReceiver(void)
 	CHECK(heard == 14 && !memcmp(m.trail, " .fffff f.", 10) && m.trail_n == 10, "then its speech");
 	tetra_rx_view(&m, &v);
 	CHECK(v.voice && v.playing, "the view");
+	// Signaling in the middle of speech is no hole in the sound; once the talker stopped there is nothing to bridge to
+	for (unsigned over = 0; over < 2; over++) {
+		tetra_res_t r = { .ssi = over ? 10 : 11, .pdu = TETRA_D_TX_CEASED };
+		uint32_t noted = m.ev_n;
+
+		m.dl.on_slot(m.dl.res_ctx, 20, slot, NULL, false);
+		CHECK(m.level == 4 && !m.over, "speech");
+		m.dl.on_res(m.dl.res_ctx, &r);
+		m.dl.on_slot(m.dl.res_ctx, 20, NULL, NULL, true);
+		CHECK(m.bad_run == 2 && m.level == (over ? 0 : 4) && m.ev_n == noted, "over %u: level %u", over, m.level);
+		m.dl.on_slot(m.dl.res_ctx, 20, NULL, NULL, true);
+		CHECK(m.level == (over ? 0 : 3), "over %u: then level %u", over, m.level);
+	}
 	tetra_dl_retune(&m.dl, false);
 	CHECK(m.dl.on_slot, "voice stays after a change of cell");
 }

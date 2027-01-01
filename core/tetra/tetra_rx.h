@@ -137,10 +137,11 @@ typedef struct {
 	void *pcm_ctx;
 	uint8_t voice_um;
 	uint8_t bad_run;		// the last of them in a row
-	uint8_t in_speech;		// ... and the run began in speech: 1 lost, 2 signaling in both halves (tetra_rx.c speak)
+	uint8_t level;			// what the last frame went out at, in quarters (tetra_rx.c speak)
+	bool over;			// the network said that the talker stopped, and no speech came since
 	char trail[TETRA_TRAIL];	// for the debug link, a character a timeslot: . speech, h its first half signaling (H the
 					// other with errors), x both frames with errors, a the first only, b the second only,
-	uint32_t trail_n;		// f filled in, a space before a turn
+	uint32_t trail_n;		// s both halves signaling, f filled in, a space before a turn
 	uint32_t voice_bad;		// speech frames without their bits: stolen, lost or with errors
 	uint32_t voice_ms;
 	tetra_ev_t ev[TETRA_EV];	// the last ones, ev_n of them since the start
