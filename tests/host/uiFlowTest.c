@@ -257,6 +257,8 @@ static const flow_t flows[] = {
 	{ "FM radio: dual watch waits", "bcast quick 7 " FMR_OPEN, "wait:3000", "screen=fmradio shows=100.0 shows=Mono hides=Paused", 0, false },
 	{ "FM radio: dual watch goes on after", "bcast quick 7 " FMR_OPEN " wait:3000", "long:back wait:2000", "dual=1 screen=home sel=A hides=FM_radio",
 	  1, false },
+	{ "FM radio: no DUAL in the strip, and A/B leaves the radio alone", "bcast quick 7 " FMR_OPEN " wait:1000", "abkey wait:100",
+	  "screen=fmradio shows=100.0 hides=DUAL hides=Paused toast=Dual_watch_waits:_a_tool_is_open", 1, false },
 	{ "FM radio: a frequency typed", "bcast " FMR_OPEN, "9 6 3 ok", "screen=fmradio shows=96.3", 4, false },
 	{ "FM radio: the point comes by itself", "bcast " FMR_OPEN, "1 0 3", "screen=fmradio shows=103.", 3, false },
 	{ "FM radio: * while typing is the point", "bcast " FMR_OPEN, "1 0 3 quick 3", "screen=fmradio shows=103.3 hides=1033", 5, false },
@@ -303,6 +305,8 @@ static const flow_t flows[] = {
 #if CONFIG_SSTV
 	{ "SSTV opens", "", "ok 6 up up ok", "screen=sstv shows=Martin_M1 shows=128/256 shows=1900_Hz", 5, false },
 	{ "SSTV: OK listens again, the screen stays", "ok 6 up up ok", "ok", "screen=sstv", 1, false },
+	{ "SSTV: dual watch waits, the receiver stays on the channel", "quick 7 wait:1000 ok 6 up up ok", "wait:2000", "screen=sstv hides=DUAL dual=0", 0, false },
+	{ "SSTV: dual watch goes on after", "quick 7 wait:1000 ok 6 up up ok wait:2000", "long:back wait:1000", "screen=home sel=A dual=1", 1, false },
 	{ "SSTV: Back to the tools", "ok 6 up up ok", "back", "screen=tools", 1, false },
 #endif
 	{ "Panorama opens", "", "ok 6 up ok", "screen=panorama shows=145.500 shows=+400k", 4, false },
@@ -314,6 +318,9 @@ static const flow_t flows[] = {
 #endif
 #if CONFIG_TETRA
 	{ "TETRA opens", "tetra:idle", "ok 6 up ok", "screen=tetra hides=No_sound", 4, false },
+	{ "TETRA: dual watch waits, DUAL leaves the strip", "tetra:idle quick 7 ok 6 up ok", "wait:2000", "screen=tetra hides=DUAL", 0, false },
+	{ "TETRA: dual watch goes on after, on the same channel", "tetra:idle quick 7 ok 6 up ok wait:2000", "long:back ok long:back wait:2000",
+	  "dual=1 screen=home sel=A shows=DUAL", 3, false },
 	{ "TETRA: Back asks first", "tetra:idle ok 6 up ok", "back", "screen=tetra shows=Leave_TETRA?", 1, false },
 	{ "TETRA: Back again stays", "tetra:idle ok 6 up ok", "back back", "screen=tetra hides=Leave_TETRA?", 2, false },
 	{ "TETRA: OK leaves", "tetra:idle ok 6 up ok back", "ok", "screen=tools", 1, false },

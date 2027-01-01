@@ -229,6 +229,8 @@ void ui_dual_key(void);				// the Dual watch key: on (the last B, or the picker)
 bool ui_dual_home_key(const input_event_t *ev);	// Home's keys while it runs (true: used)
 bool ui_dual_tick(const radio_view_t *v, uint32_t now);	// true: redraw
 const radio_view_t *ui_dual_view(const radio_view_t *v);	// the view with the selected channel's settings
+bool ui_dual_shown(void);			// it runs and no tool pauses it: the status strip's DUAL
+bool ui_tool_open(void);			// a tool that needs the receiver is open (or under the screen shown)
 void ui_dual_back(void);			// Back on Home with nothing to clear: twice stops the watch
 bool ui_dual_vfo_key(void);			// the VFO key: the selected channel to / from the VFO (false: off)
 #endif

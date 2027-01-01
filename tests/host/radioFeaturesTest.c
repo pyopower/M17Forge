@@ -2231,6 +2231,19 @@ static void test_dual_watch(void)
 	CHECK(on_ref(far) && sm.view.ch.bw == bw && sm.view.power != pw && sm.view.scan == SCAN_DUAL);
 	uint8_t far_pw = sm.view.power;
 	CHECK(wait_on(home, 2500) && sm.view.power == pw && sm.view.temp == 0);
+	// Paused for a tool with the receiver on the other channel: it waits on the selected one, it isn't the user's stop,
+	// and the changes for now are there when it goes on
+	uint8_t stops = sm.view.dual_stops;
+	req(RREQ_SCAN, RSCAN_PAUSE);
+	CHECK(sm.view.scan == SCAN_OFF && on_ref(far) && sm.view.ch.bw == bw && sm.view.dual_stops == stops);
+	run(3000);
+	CHECK(sm.view.scan == SCAN_OFF && on_ref(far));
+	req(RREQ_SCAN, RSCAN_PAUSE);		// nothing to pause
+	CHECK(on_ref(far) && sm.view.ch.bw == bw);
+	dual(home, far, 1);
+	CHECK(sm.view.scan == SCAN_DUAL && wait_on(home, 2500) && sm.view.power == pw);
+	CHECK(wait_on(far, 2500) && sm.view.ch.bw == bw && sm.view.power == far_pw);
+	CHECK(wait_on(home, 2500));
 	dual(home, far, 0);
 	CHECK(wait_on(far, 2500));
 	uint8_t sq = sm.view.squelch;

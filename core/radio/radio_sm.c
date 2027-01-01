@@ -5967,6 +5967,11 @@ static void scan_request(radio_sm_t *sm, const radio_req_t *req, uint32_t now_ms
 			scan_start(sm, sm->view.vfo ? SCAN_VFO : SCAN_ZONE, 0, 0, now_ms);
 		}
 		break;
+	case RSCAN_PAUSE:		// not the user's stop: not counted, and the channels' changes for now stay
+		if (dual_running(sm)) {
+			scan_stop(sm, true, now_ms);
+		}
+		break;
 	case RSCAN_NUISANCE:
 		if (scan_on(&sm->scan) && !dual_running(sm)) {	// dual watch: both channels were picked
 			bool ok = sm->scan.kind == SCAN_VFO ? scan_nuisance_hz(&sm->scan, sm->view.ch.rx_hz)
@@ -8889,7 +8894,7 @@ static void hotspot_enter(radio_sm_t *sm, uint32_t rx_hz, uint32_t now_ms)
 #if CONFIG_SFR_CWID
 	cw_cancel(sm);
 #endif
-	scan_stop(sm, false, now_ms);
+	scan_stop(sm, dual_running(sm), now_ms);	// dual watch: on the selected channel, where it goes on after
 	end_reception(sm, now_ms);
 #if CONFIG_BCAST_FM
 	bcast_power(sm, false);
@@ -9012,7 +9017,7 @@ static void bench_enter(radio_sm_t *sm, uint32_t now_ms)
 #if CONFIG_SFR_CWID
 	cw_cancel(sm);
 #endif
-	scan_stop(sm, false, now_ms);
+	scan_stop(sm, dual_running(sm), now_ms);	// dual watch: on the selected channel, where it goes on after
 	end_reception(sm, now_ms);
 #if CONFIG_BCAST_FM
 	bcast_power(sm, false);
@@ -11171,7 +11176,7 @@ void radio_sm_request(radio_sm_t *sm, const radio_req_t *req, uint32_t now_ms)
 		vfo_pick = o->vfo && o->pos == sm->vfo_idx ? !sm->vfo_idx : sm->vfo_idx;
 	}
 #endif
-	if ((flags & RQ_RETUNES) != 0 || req->type == RREQ_SCAN || req->type == RREQ_SCAN_VFO || req->type == RREQ_DUAL ||
+	if ((flags & RQ_RETUNES) != 0 || (req->type == RREQ_SCAN && req->arg != RSCAN_PAUSE) || req->type == RREQ_SCAN_VFO || req->type == RREQ_DUAL ||
 	    req->type == RREQ_HS_ENTER || (req->type == RREQ_TETRA && req->arg != 0) || (req->type == RREQ_PANO && req->arg != 0)) {
 		tool_off(sm, true, now_ms);	// the channel or VFO back before the change starts from it
 	}

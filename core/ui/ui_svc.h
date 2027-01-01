@@ -173,6 +173,7 @@ typedef struct {
 bool ui_svc_dual(const ui_dual_ref_t ref[2], uint8_t sel);
 // The radio's dual watch now: the pair and the selected one. False: it isn't watching
 bool ui_svc_dual_get(ui_dual_ref_t ref[2], uint8_t *sel);
+void ui_svc_dual_pause(void);	// a tool opens: the watch stops on the selected channel until ui_svc_dual asks again
 // How many channels the radio hears at once: 1 = dual watch alternates between them (no radio in the tree has more)
 uint8_t ui_svc_receivers(void);
 // On a radio with a receiver per dual watch channel (ui_svc_receivers() > 1): what pane's receiver hears. Both can

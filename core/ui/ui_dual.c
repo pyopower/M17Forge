@@ -43,6 +43,8 @@ static uint32_t serial_seen;	// codeplug_serial() then (the watch on: find_again
 #endif
 static uint8_t stops_seen, sel_seen;	// the view's dual_stops and dual_sel at the last tick (seen_ok: once read)
 static bool seen_ok;
+static bool paused;		// a tool is open: the watch waits for it
+static uint32_t pause_ms;	// when the radio was last asked to pause for it
 static uint32_t off_ms;		// the UI stopped the watch (the radio view may still show it this soon after)
 
 // The radio's view of a pane, the last time the receiver was on it: the selected channel as the screens and the
@@ -82,6 +84,7 @@ void ui_dual_reset(void)
 	serial_seen = codeplug_serial();
 #endif
 	seen_ok = false;
+	paused = false;
 	off_ms = 0;
 	dual()->back_to = UI_DUAL_NONE;
 }
@@ -172,10 +175,16 @@ static uint8_t tuned_pane(const radio_view_t *v)
 	return UI_DUAL_NONE;
 }
 
-// A tool has the receiver (Tools > FM radio, Pager, an app): the watch waits, and goes on when the tool ends
+// A tool needs the receiver (Tools > TETRA, Panorama, FM radio, Pager, DMR monitor, SSTV, an app): the watch waits, and
+// goes on when the tool ends. Its screen counts from the start, and the receiver until the radio has let go of it
 static bool tool_on(const radio_view_t *v)
 {
-	return v->fmr || v->pager || v->app_rx;
+	return ui_tool_open() || v->fmr || v->pager || v->app_rx;
+}
+
+bool ui_dual_shown(void)
+{
+	return dual()->on && !tool_on(ui_view());
 }
 
 // The mode a channel runs in: a stored channel of a kind keeps DMR in its record (channel-modes.md 2), its kind's mode
@@ -454,6 +463,12 @@ const radio_view_t *ui_dual_view(const radio_view_t *v)
 // Ask the radio for the watch as ref[] and sel say; false (and a toast saying what to do) when it can't
 static bool apply(uint8_t sel)
 {
+	if (dual()->on && tool_on(ui_view())) {
+		// A side key (A/B, a zone): the watch asked for now would take the receiver from the tool
+		ui_toast(TR(DUAL_TOAST_TOOL_OPEN, TEXT_ALT_OPEN "Dual watch waits: a tool is open"
+			    TEXT_ALT_NEXT "Dual watch: tool open" TEXT_ALT_CLOSE));
+		return false;
+	}
 	if (!ui_svc_dual(ref, sel)) {
 		ui_toast(TR(DUAL_TOAST_CANT_WATCH_CHANNEL, TEXT_ALT_OPEN "Can't watch that channel: pick another"
 			    TEXT_ALT_NEXT "Can't watch that channel" TEXT_ALT_CLOSE));
@@ -1120,10 +1135,25 @@ __attribute__((noinline)) bool ui_dual_tick(const radio_view_t *v, uint32_t now)
 		return false;	// a zone write under way: the codeplug and the zone indexes are read once it is done
 	follow_zones(d);
 #endif
+	bool tool = tool_on(v);
 	if (!d->on)
-		return resume_poll(d, v) || adopt_poll(d, v);
-	if (v->hotspot || tool_on(v))
-		return false;	// the host or a tool has the radio; the watch comes back after
+		return !tool && (resume_poll(d, v) || adopt_poll(d, v));
+	if (v->hotspot)
+		return false;	// the host has the radio; the watch comes back after
+	if (tool) {
+		// Most tools stop the watch as they take the receiver; one that listens on the channel (DMR monitor, SSTV)
+		// needs it stopped. Again if the radio couldn't (it transmitted)
+		if (v->scan == 3 /* SCAN_DUAL */ && (!paused || now - pause_ms >= START_GRACE_MS)) {
+			pause_ms = now;
+			ui_svc_dual_pause();
+		}
+		paused = true;
+		return false;
+	}
+	if (paused) {
+		paused = false;
+		started_ms = now - START_GRACE_MS;	// on again at once
+	}
 	if (stop_asked && v->scan != 3 /* SCAN_DUAL */) {
 		stop(false);
 		return true;

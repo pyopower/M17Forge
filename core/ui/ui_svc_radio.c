@@ -336,6 +336,8 @@ bool ui_svc_dual(const ui_dual_ref_t ref[2], uint8_t sel)
 	return true;
 }
 
+void ui_svc_dual_pause(void) { radio_req_scan(RSCAN_PAUSE); }
+
 bool ui_svc_dual_get(ui_dual_ref_t ref[2], uint8_t *sel)
 {
 	radio_dual_ref_t r[2];

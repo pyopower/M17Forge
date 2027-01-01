@@ -647,7 +647,7 @@ static int draw_top_as(const radio_view_t *v, radio_state_t st, const ui_state_t
 	if (st == RS_IDLE && v->monitor && v->ch.mode != RADIO_MODE_DMR)
 		st = RS_RX;
 #if CONFIG_DUAL_WATCH
-	if (st == RS_IDLE && s->dual.on && s->dual.rx != UI_DUAL_NONE)
+	if (st == RS_IDLE && ui_dual_shown() && s->dual.rx != UI_DUAL_NONE)
 		st = RS_RX;	// a channel's own receiver (two receivers) hears a call the view's one doesn't show
 #endif
 	switch (st) {
@@ -791,7 +791,7 @@ static int draw_top_as(const radio_view_t *v, radio_state_t st, const ui_state_t
 	// mode is the selected channel's (the tuned one alternates) and the word is DUAL
 	const char *mw = mode_word(v);
 #if CONFIG_DUAL_WATCH
-	if (s->dual.on && !v->aprs_tx)
+	if (ui_dual_shown() && !v->aprs_tx)
 		mw = dual_mode_word(&s->dual.pane[s->dual.sel]);
 #endif
 	if (v->aprs_tx)
@@ -812,7 +812,7 @@ static int draw_top_as(const radio_view_t *v, radio_state_t st, const ui_state_t
 #endif
 	lx = gfx_text(f, x, ty, mw, sfg);
 #if CONFIG_DUAL_WATCH
-	if (s->dual.on && !v->aprs_tx && strip_fits(f, lx, rx, TR(TOP_CHIP_DUAL, "DUAL")))
+	if (ui_dual_shown() && !v->aprs_tx && strip_fits(f, lx, rx, TR(TOP_CHIP_DUAL, "DUAL")))
 		lx = gfx_text(f, lx + f->w, ty, TR(TOP_CHIP_DUAL, "DUAL"), swarn);
 	else
 #endif

@@ -2503,6 +2503,14 @@ static bool sim_same(const ui_dual_ref_t *a, const ui_dual_ref_t *b)
 {
 	return a->vfo == b->vfo && a->pos == b->pos && (a->vfo || a->zone == b->zone);
 }
+void ui_svc_dual_pause(void)
+{
+	if (view.scan != 3)
+		return;
+	sim_tune(sim_sel);
+	view.scan = 0;
+	changed();
+}
 bool ui_svc_dual_get(ui_dual_ref_t ref[2], uint8_t *sel)
 {
 	if (view.scan != 3)

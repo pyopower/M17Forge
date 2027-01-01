@@ -1878,6 +1878,11 @@ msgid "No tone"
 msgstr "Sem tom"
 
 #: core/ui/ui_dual.c
+msgctxt "DUAL_TOAST_TOOL_OPEN"
+msgid "{Dual watch waits: a tool is open|Dual watch: tool open}"
+msgstr "{Escuta dupla em espera: ferramenta aberta|Escuta dupla em pausa}"
+
+#: core/ui/ui_dual.c
 msgctxt "DUAL_TOAST_CANT_WATCH_CHANNEL"
 msgid "{Can't watch that channel: pick another|Can't watch that channel}"
 msgstr "{Não se pode escutar esse canal: escolha outro|Não se pode escutar esse canal}"
@@ -4347,7 +4352,7 @@ msgctxt "ROAM_BODY_SEARCHING"
 msgid "Searching sites..."
 msgstr "A procurar repetidores..."
 
-#: core/ui/ui_menus.c
+#: core/ui/ui_menus.c core/ui/ui_screens.c
 msgctxt "ROAM_BODY_SITE"
 msgid "Site "
 msgstr "Local "

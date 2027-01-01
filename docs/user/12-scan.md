@@ -172,8 +172,11 @@ A channel you pick in Find, Channels or Zones becomes the selected channel; pick
 the selected channel into a VFO. A and B each get their own VFO, so both can be VFOs on different frequencies; the
 radio remembers both. To set a VFO pane's frequency, select it and type the frequency. The digits appear on that pane
 as you type; **Back** deletes a digit. Press **OK** or **#** to tune. Dual watch continues on the new frequency. With
-no frequency being typed, **#** opens the dual watch actions. Hotspot mode and a codeplug write don't stop dual watch. A tool that needs the
-receiver (FM radio, Pager, TETRA and the like) pauses it, and it goes on when you leave the tool.
+no frequency being typed, **#** opens the dual watch actions. Hotspot mode and a codeplug write don't stop dual watch.
+A tool that needs the receiver (TETRA, Panorama, FM radio, Pager, DMR monitor, SSTV and the tools loaded into the
+DM-32UV) pauses dual watch by itself: **DUAL** leaves the top of the screen, the receiver stays with the tool, and the
+A/B and zone keys wait. Dual watch goes on when you leave the tool, with the same channel selected. Satellite tracking
+turns dual watch off instead, because it goes on after you leave its screen.
 
 The zone keys (**Previous zone** and **Next zone**) move the selected channel to the
 previous or next zone, on the last channel you chose there ("A zone: Simplex"). If you chose none since power on, it

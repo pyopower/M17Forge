@@ -1480,6 +1480,21 @@ static void test_tetra_channels(void)
 	chans[6].kind = CODEPLUG_KIND_TETRA_DMO;	// read again at the next visit
 	req(RREQ_ZONE, 0);
 	CHECK(!tet_on && sm.view.ch.mode != RADIO_MODE_TETRA);
+#if CONFIG_DUAL_WATCH
+	{
+		// Opened with dual watch's receiver on the other channel: the radio is on the selected one under the tool, so
+		// the UI doesn't take the other for the user's choice
+		const radio_dual_ref_t two[2] = { { false, sm.view.zone_index, 0 }, { false, sm.view.zone_index, 1 } };
+		radio_req_dual(two, 0);
+		for (int i = 0; i < 100 && sm.dual_at != 1; i++)
+			tet_run(25);
+		CHECK(sm.view.scan == SCAN_DUAL && sm.dual_at == 1 && sm.view.zone_pos == 1);
+		req(RREQ_TETRA, 1);
+		CHECK(tet_on && sm.air_bench && sm.view.scan == SCAN_OFF && sm.view.zone_pos == 0);
+		req(RREQ_TETRA, 0);
+		CHECK(!tet_on && sm.view.zone_pos == 0);
+	}
+#endif
 	req(RREQ_TETRA, 1);				// the tool from another channel, as before
 	CHECK(tet_on && !tet_channel && sm.air_bench);
 #if CONFIG_DUAL_WATCH

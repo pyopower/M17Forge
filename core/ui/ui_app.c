@@ -203,6 +203,18 @@ static bool tetra_open;
 bool ui_tetra_on(void) { return tetra_open; }
 #endif
 
+#if CONFIG_DUAL_WATCH
+bool ui_tool_open(void)
+{
+	for (uint8_t i = 1; i <= sp; i++) {
+		uint8_t s = stack[i].scr;
+		if (s == SCR_TETRA || s == SCR_PANO || s == SCR_FMR || s == SCR_PAGER || s == SCR_APP || s == SCR_DMRMON || s == SCR_SSTV)
+			return true;
+	}
+	return false;
+}
+#endif
+
 void ui_push(uint8_t scr, uint16_t arg)
 {
 	if (sp + 1 >= UI_STACK_MAX) {

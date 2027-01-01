@@ -1878,6 +1878,11 @@ msgid "No tone"
 msgstr "Nessun tono"
 
 #: core/ui/ui_dual.c
+msgctxt "DUAL_TOAST_TOOL_OPEN"
+msgid "{Dual watch waits: a tool is open|Dual watch: tool open}"
+msgstr "{Doppio ascolto in attesa: strumento aperto|Doppio ascolto in pausa}"
+
+#: core/ui/ui_dual.c
 msgctxt "DUAL_TOAST_CANT_WATCH_CHANNEL"
 msgid "{Can't watch that channel: pick another|Can't watch that channel}"
 msgstr "{Canale non ascoltabile: scegline un altro|Canale non ascoltabile}"
@@ -4347,7 +4352,7 @@ msgctxt "ROAM_BODY_SEARCHING"
 msgid "Searching sites..."
 msgstr "Ricerca siti..."
 
-#: core/ui/ui_menus.c
+#: core/ui/ui_menus.c core/ui/ui_screens.c
 msgctxt "ROAM_BODY_SITE"
 msgid "Site "
 msgstr "Sito "

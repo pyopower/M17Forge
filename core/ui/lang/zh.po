@@ -1880,6 +1880,11 @@ msgid "No tone"
 msgstr "无亚音"
 
 #: core/ui/ui_dual.c
+msgctxt "DUAL_TOAST_TOOL_OPEN"
+msgid "{Dual watch waits: a tool is open|Dual watch: tool open}"
+msgstr "{双守候等待中：工具已打开|双守候已暂停}"
+
+#: core/ui/ui_dual.c
 msgctxt "DUAL_TOAST_CANT_WATCH_CHANNEL"
 msgid "{Can't watch that channel: pick another|Can't watch that channel}"
 msgstr "{无法守候该信道：请另选|无法守候该信道}"
@@ -4349,7 +4354,7 @@ msgctxt "ROAM_BODY_SEARCHING"
 msgid "Searching sites..."
 msgstr "正在搜索站点……"
 
-#: core/ui/ui_menus.c
+#: core/ui/ui_menus.c core/ui/ui_screens.c
 msgctxt "ROAM_BODY_SITE"
 msgid "Site "
 msgstr "站点 "

@@ -546,6 +546,9 @@ static void satellite_pass_select(uint16_t row_index, bool hold)
 	radio_satellite_pass_t pass;
 	if (!ui_svc_satellite_pass((uint8_t)(row_index - 1u), &pass))
 		return;
+#if CONFIG_DUAL_WATCH
+	ui_dual_stop();		// tracking keeps to one channel, and goes on after this screen: no watch beside it
+#endif
 	if (!ui_svc_satellite_track(true, pass.record_index)) {
 		ui_toast(TR(SATELLITE_UNAVAILABLE_4, "Satellite unavailable"));
 		return;

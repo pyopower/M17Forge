@@ -185,7 +185,8 @@ hold #. Every side key can take A/B or Dual watch in Settings › Keys (press or
   | Dual watch started over the debug link (`radio scan dual POS`) | Home shows it and the same rules apply, as if started with `*` `7` ("Dual watch on"), also right after a scan stop over the debug link |
   | A or B selected over the debug link (`radio scan select a\|b`) | That one becomes the selected one ("Talking on B"), as with the A/B key: the debug link's channel, zone and frequency requests then change it |
   | Hotspot mode | Paused while it runs, then goes on |
-  | A tool that has the receiver (FM radio, Pager, an app, TETRA, Panorama) | Paused while it runs, then goes on |
+  | A tool that needs the receiver (TETRA, Panorama, FM radio, Pager, DMR monitor, SSTV, an app) | Paused from its opening, on the selected channel: no DUAL in the strip, and A/B and the zone keys say "Dual watch waits: a tool is open". Goes on when it closes |
+  | Satellite tracking | Stops: tracking keeps to one channel and goes on after its screen |
   | A codeplug write | Goes on with the same channels, found again by number; a channel gone is replaced by the one the radio is on |
   | Power off and on | Starts again with the same A, B and selection |
   | A zone or band scan started over the debug link | Stops: "Dual watch off: scanning" |
