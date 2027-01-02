@@ -167,6 +167,9 @@
 #ifndef CONFIG_TASK_STACKS
 #define CONFIG_TASK_STACKS		CONFIG_DEBUGLINK
 #endif
+#ifndef CONFIG_DEBUGLINK_T3
+#define CONFIG_DEBUGLINK_T3		(CONFIG_DEBUGLINK && CONFIG_DMR_TRUNK)
+#endif
 // The debug link over the air (docs/spec/debuglink.md 7): a bench diagnostic, off by default. RADIO_DETOUR, derived
 // from it, is the radio core's and the settings store's part (temporary settings a deadline reverts), which host tests
 // build on its own
@@ -671,6 +674,9 @@
 #endif
 #if CONFIG_TASK_STACKS && !CONFIG_DEBUGLINK
 #error "CONFIG_TASK_STACKS needs CONFIG_DEBUGLINK"
+#endif
+#if CONFIG_DEBUGLINK_T3 && (!CONFIG_DEBUGLINK || !CONFIG_DMR_TRUNK)
+#error "CONFIG_DEBUGLINK_T3 needs CONFIG_DEBUGLINK and CONFIG_DMR_TRUNK"
 #endif
 #if CONFIG_CPS_OPENFW && !CONFIG_HOSTLINK
 #error "CONFIG_CPS_OPENFW needs CONFIG_HOSTLINK"

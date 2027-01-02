@@ -10,7 +10,7 @@
 #include "radio/radio_trunk.h"
 #include "hal_time.h"
 
-#if CONFIG_DMR_TRUNK
+#if CONFIG_DEBUGLINK_T3
 static uint16_t rd16(const uint8_t *p)
 {
 	return (uint16_t)(p[0] | (p[1] << 8));
@@ -54,7 +54,7 @@ size_t debuglink_cmd_t3(const uint8_t *req, uint16_t len, uint8_t *out, size_t c
 {
 	(void)cap;
 	out[0] = DL_ST_OK;
-#if CONFIG_DMR_TRUNK
+#if CONFIG_DEBUGLINK_T3
 	if (len < 1u) {
 		out[0] = DL_ST_BAD_ARG;
 		return 1u;
@@ -285,7 +285,7 @@ size_t debuglink_cmd_t3(const uint8_t *req, uint16_t len, uint8_t *out, size_t c
 #endif
 }
 
-#if CONFIG_DMR_TRUNK
+#if CONFIG_DEBUGLINK_T3
 static const char *const t3_states[] = { "off", "hunt", "camped", "follow" };
 static const char *const t3_regs[] = { "unknown", "not_needed", "listen", "needed", "ok", "denied" };
 static const char *const t3_svcs[] = { "none", "register", "deregister", "group", "individual", "cancel",
@@ -300,7 +300,7 @@ static const char *word(uint8_t v, const char *const *names, uint8_t count)
 }
 #endif
 
-#if CONFIG_DMR_TRUNK
+#if CONFIG_DEBUGLINK_T3
 static void t3_main(const radio_t3_view_t *x, void *ctx)
 {
 	dl_text_t *t = ctx;
@@ -345,7 +345,7 @@ static void t3_main(const radio_t3_view_t *x, void *ctx)
 void debuglink_view_t3(const radio_view_t *v, dl_text_t *t)
 {
 	(void)v;
-#if CONFIG_DMR_TRUNK
+#if CONFIG_DEBUGLINK_T3
 	radio_with_t3_view(t3_main, t);	// formatted under the view's lock: no copy of the view here
 #else
 	dl_text(t, "t3.built=0\n");
@@ -353,7 +353,7 @@ void debuglink_view_t3(const radio_view_t *v, dl_text_t *t)
 }
 
 // Roaming: the level, the adjacent sites, Vote Now and the weak-TSCC leave (dmr-trunking.md 7.18)
-#if CONFIG_DMR_TRUNK
+#if CONFIG_DEBUGLINK_T3
 static void t3_roam(const radio_t3_view_t *x, void *ctx)
 {
 	dl_text_t *t = ctx;
@@ -384,7 +384,7 @@ static void t3_roam(const radio_t3_view_t *x, void *ctx)
 void debuglink_view_t3_roam(const radio_view_t *v, dl_text_t *t)
 {
 	(void)v;
-#if CONFIG_DMR_TRUNK
+#if CONFIG_DEBUGLINK_T3
 	radio_with_t3_view(t3_roam, t);	// formatted under the view's lock: no copy of the view here
 #else
 	dl_text(t, "t3.built=0\n");
@@ -392,7 +392,7 @@ void debuglink_view_t3_roam(const radio_view_t *v, dl_text_t *t)
 }
 
 // Its own section: with these keys the t3 section outgrew a reply (truncated=1 before t3.sd_*)
-#if CONFIG_DMR_TRUNK
+#if CONFIG_DEBUGLINK_T3
 // len octets (at most 46) as lowercase hex
 static void hex(char *out, const uint8_t *d, uint8_t len)
 {
@@ -498,7 +498,7 @@ static void t3_msg(const radio_t3_view_t *x, void *ctx)
 void debuglink_view_t3_svc(const radio_view_t *v, dl_text_t *t)
 {
 	(void)v;
-#if CONFIG_DMR_TRUNK
+#if CONFIG_DEBUGLINK_T3
 	radio_with_t3_view(t3_svc, t);	// formatted under the view's lock: no copy of the view here
 #else
 	dl_text(t, "t3.built=0\n");
@@ -508,7 +508,7 @@ void debuglink_view_t3_svc(const radio_view_t *v, dl_text_t *t)
 void debuglink_view_t3_msg(const radio_view_t *v, dl_text_t *t)
 {
 	(void)v;
-#if CONFIG_DMR_TRUNK
+#if CONFIG_DEBUGLINK_T3
 	radio_with_t3_view(t3_msg, t);	// formatted under the view's lock: no copy of the view here
 #else
 	dl_text(t, "t3.built=0\n");
@@ -518,7 +518,7 @@ void debuglink_view_t3_msg(const radio_view_t *v, dl_text_t *t)
 void debuglink_view_t3_ra(const radio_view_t *v, dl_text_t *t)
 {
 	(void)v;
-#if CONFIG_DMR_TRUNK
+#if CONFIG_DEBUGLINK_T3
 	radio_with_t3_view(t3_ra, t);	// formatted under the view's lock: no copy of the view here
 #else
 	dl_text(t, "t3.built=0\n");

@@ -289,8 +289,8 @@ turn it off.
 | After a crash | Off: nothing happens at the restart. Ask: the radio asks whether to send the report. Auto: it sends the report without asking. Off is the default |
 | Clear | Forgets the record |
 
-On the DM-32UV and the MD-9600 (full image) in a language other than English there are only the record and **Clear**: no
-room is left for sending it.
+On the MD-9600 (full image) in a language other than English there are only the record and **Clear**:
+no room is left for sending it.
 
 <img src="../ux/screens/160x120i5/crash_send_to.png" width="200" alt="Crash log, Send to">
 

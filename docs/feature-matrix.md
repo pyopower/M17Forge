@@ -273,6 +273,7 @@ clock`; ? = not known yet). No driver reads the clock yet ([radio-features.md](s
 | `SFR` | ○ | ● | ● | ● | ✕ | ● | ● | ● |
 | `SFR_DUALPATH_RX` | ○ | ● | ● | ● | ✕ | ● | ● | ● |
 | `SFR_CWID` | ○ | ● | ● | ● | ✕ | ● | ● | ● |
+| `DEBUGLINK_T3` | ● | ● | ● | ● | ● | ● | ○ | ● |
 | `TASK_STACKS` | ● | ● | ● | ● | ● | ● | ○ | ● |
 | `USB` | ✕ | ● | ✕ | ✕ | ● | ● | ● | ✕ |
 | `HOSTLINK` | ● | ● | ● | ● | ● | ● | ● | ● |
@@ -486,6 +487,7 @@ clock`; ? = not known yet). No driver reads the clock yet ([radio-features.md](s
 | The hotspot screen's recent callers | `HOTSPOT_HISTORY` | — | — | Needs `HOTSPOT`. From zyphost's BARF. Off: the hotspot screen shows the last call only ([ui.md](spec/ui.md) 2.6) |
 | Split duplex repeater (two radios, one duplex modem) | `HOTSPOT_SPLIT` | 18,356 | — | MD-380: HR_C6000-only glue. DM-1701, DM-32UV, DM-1801 Pro: each half checked alone on the SDR bench; one pair (DM-1801 Pro TX, DM-32UV RX) with a subscriber: 29 of 31 calls on the right slot |
 | Debug link | `DEBUGLINK` | 88,944 | 80,128 |  |
+| Tier III bench commands of the debug link | `DEBUGLINK_T3` | - | 5,676 | The T3 command and the `t3` views ([debuglink](spec/debuglink.md) 3.26). Off on the DM-32UV in a language other than English |
 | Task stacks in the debug link view | `TASK_STACKS` | 976 | 944 | Each task's least free stack, the `tasks` view section ([debuglink](spec/debuglink.md) 3.7) |
 | Open-firmware CPS protocol (qdmr) | `CPS_OPENFW` | 6,696 | 6,840 |  |
 | Fast codeplug protocol (debug link CODEPLUG) | `CPS_FAST` | 3,348 | 3,428 | Changed 4 KB blocks only, LZ4 both ways, staged commit ([cps-fast.md](spec/cps-fast.md)). |
