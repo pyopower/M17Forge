@@ -93,7 +93,8 @@ back to A  Back stop"; otherwise "# options  Back stop".
 reply, 1 s by default (**Settings › Talk › Dual watch delay**, 0.5-5 s). During the wait it takes short looks at the
 other channel. A signal found there is not played and doesn't take the receiver away from the reply: that pane says
 **Busy** in green at the right of its second row (its tag outline turns green where it isn't the selected one). When
-the wait ends the watch goes on and the busy channel is heard. Without this, the other channel went unheard for the
+the wait ends the watch goes on and the busy channel is heard. A digital signal on the channel it waits on stops the
+looks, so a call that comes back after a fade is heard; one it can't play holds it for the wait and a moment more. Without this, the other channel went unheard for the
 whole wait, and with a conversation on one channel it was seldom checked at all.
 
 <img src="screens/240x320/home_dual_busy.png" width="200" alt="Busy on A during the wait after a call on B">

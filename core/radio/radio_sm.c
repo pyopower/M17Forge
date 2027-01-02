@@ -5787,6 +5787,10 @@ static bool dual_wait_service(radio_sm_t *sm, const radio_status_t *st, uint32_t
 	if (now_ms - sc->phase_ms + 2u * dwell > sc->cfg.delay_ms) {
 		return false;	// no time for a look and a dwell back: the wait ends here
 	}
+	// A digital signal on this channel: no look. It retunes, and a late entry needs more than the dwell between looks
+	if (sc->heard && sc->cfg.carrier_hold_ms != 0 && now_ms - sc->heard_ms <= sc->cfg.carrier_hold_ms) {
+		return false;
+	}
 	sm->dual_wait_ms = sc->phase_ms;
 	uint8_t busy = sm->view.dual_busy;
 	if (!dual_tune(sm, (uint8_t)!sm->dual_at, now_ms)) {

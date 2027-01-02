@@ -2490,6 +2490,83 @@ static void test_zone_last(void)
 	CHECK(sm.view.zone_pos == 0);
 }
 
+// Dual watch with two DMR channels (#44): what is on B once its call has played for a second, seen for ms. Returns how long
+// B took to play again (0: it didn't); first_away: when the wait had ended on A; away_ms: the time spent on A
+typedef enum { DW_FADE, DW_CARRIER, DW_OTHER_TG } dw_case_t;
+static uint16_t dw_delay;
+static void set_dw_delay(radio_settings_t *s) { s->dual_delay_ms = dw_delay; }
+
+static uint32_t dual_dmr_after(dw_case_t what, uint32_t phase, uint32_t ms, uint32_t *first_away, uint32_t *away_ms)
+{
+	const radio_dual_ref_t a = { false, 0, 4 }, b = { false, 0, 5 };
+	start();
+	all_dmr();
+	settings(set_dw_delay);
+	dual(a, b, 0);
+	signal_on(0, 438500000, 30, no_tone);
+	hw.sig[0].tdma = true;
+	air.on = true;
+	air.hz = 438500000;
+	air.t0 = now + 300;
+	air.dst = 9;
+	air.lc_at = 1;
+	for (int i = 0; i < 240 && !(on_ref(b) && sm.view.dmr.state == RDMR_RX); i++) {
+		run(25);
+	}
+	CHECK(on_ref(b) && sm.view.dmr.state == RDMR_RX);
+	run(1000 + phase);
+	// The call goes: for a moment, with its carrier left on, or for another talkgroup's
+	air.on = false;
+	if (what == DW_FADE) {
+		hw.sig[0].hz = 0;
+	}
+	run(450);
+	hw.sig[0].hz = 438500000;
+	air.on = what != DW_CARRIER;
+	air.dst = what == DW_OTHER_TG ? 99 : 9;
+	uint32_t from = now;
+	*first_away = *away_ms = 0;
+	while (now - from < ms) {
+		run(5);
+		if (on_ref(b) && sm.view.dmr.state == RDMR_RX) {
+			return now - from;
+		}
+		*away_ms += on_ref(a) ? 5u : 0u;
+		if (*first_away == 0 && sm.view.scan_phase != SCAN_PH_RESUME && on_ref(a)) {	// not a look
+			*first_away = now - from;
+		}
+	}
+	return 0;
+}
+
+static void test_dual_dmr_wait(void)
+{
+	static const uint16_t delays[] = { 1000, 5000 };
+	uint32_t left, away;
+	for (unsigned d = 0; d < 2; d++) {
+		dw_delay = delays[d];
+		for (uint32_t phase = 0; phase < 360; phase += 60) {
+			// It comes back after a fade: no look takes the receiver off it, whatever the delay. Its next superframe
+			// opens it, with the lock's time and a look that was running
+			uint32_t back = dual_dmr_after(DW_FADE, phase, 8000, &left, &away);
+			if (back == 0 || back > 900) {
+				printf("  dual watch DMR fade: delay %u, phase %u ms: back after %u ms\n", dw_delay, (unsigned)phase, (unsigned)back);
+			}
+			CHECK(back != 0 && back <= 900);
+		}
+		// A carrier that never gives a call (another color code, no sync): the wait and the probe, then the other
+		// channel, and the watch goes on between both
+		CHECK(dual_dmr_after(DW_CARRIER, 0, dw_delay + 6000u, &left, &away) == 0);
+		CHECK(left != 0 && left <= dw_delay + RADIO_SCAN_DMR_PROBE_MS + 200u && away >= 500);
+		// A call this channel doesn't play (another talkgroup; an encrypted one is RDMR_RX_OTHER too): it holds nothing
+		CHECK(dual_dmr_after(DW_OTHER_TG, 0, dw_delay + 6000u, &left, &away) == 0);
+		CHECK(left != 0 && left <= dw_delay + RADIO_SCAN_DMR_SYNC_MS + 200u && away >= 500);
+	}
+	dual_stop();
+	hw.sig[0].hz = 0;
+	air.on = false;
+}
+
 // What the debug link sends during the watch (radio-features.md 2.1): a position, a zone or a frequency acts on the
 // selected channel; a scan stop ends the watch and says so (view.dual_stops), so the UI doesn't start it again
 static void test_dual_requests(void)
@@ -5074,6 +5151,7 @@ int main(void)
 	test_dual_watch();
 #if CONFIG_DUAL_WATCH
 	test_dual_wait();
+	test_dual_dmr_wait();
 	test_dual_requests();
 	test_zone_last();
 	test_dual_rx2();

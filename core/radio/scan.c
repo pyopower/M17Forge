@@ -170,7 +170,15 @@ scan_act_t scan_poll(scan_t *s, uint32_t now_ms, bool active, bool carrier, bool
 			phase(s, SCAN_PH_HOLD, now_ms);	// the same signal again (a pause between overs)
 			return SCAN_ACT_NONE;
 		}
-		return in_phase >= s->cfg.delay_ms ? SCAN_ACT_NEXT : SCAN_ACT_NONE;
+		if (in_phase >= s->cfg.delay_ms) {
+			if (s->kind == SCAN_DUAL && heard && s->cfg.carrier_hold_ms != 0) {
+				s->synced = false;	// the last call's: only a new one gets the longer probe
+				phase(s, SCAN_PH_PROBE, now_ms);	// a digital call not taken yet: its late entry's time
+				return SCAN_ACT_NONE;
+			}
+			return SCAN_ACT_NEXT;
+		}
+		return SCAN_ACT_NONE;
 	default:
 		return SCAN_ACT_NONE;
 	}
