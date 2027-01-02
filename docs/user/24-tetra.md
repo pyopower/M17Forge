@@ -137,7 +137,8 @@ The web Codeplug Editor has them too, on its **TETRA** tab: name, frequency, mod
 
 **OK > Groups** is the list of this network's groups. Every group heard goes there a few seconds later and stays, also
 after the radio is switched off, until you delete it. It holds 256, of all networks together; when it is full the radio says so and adds no
-more. Those not heard since TETRA was opened are dim.
+more. Those neither marked nor heard
+since TETRA was opened are dim.
 
 - **OK** marks a group or unmarks it: an unmarked one stays in the list. Up to 48 can be marked.
 - The number between brackets is its place: **a call of a group higher in the list cuts in on one of a lower group**, and

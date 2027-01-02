@@ -696,7 +696,7 @@ static void list_item_of(uint16_t i, ui_item_t *it)
 		sb_age(&b, hal_millis() - g.ms);
 	else
 		sb_chr(&b, '-');
-	if (!g.heard)
+	if (!g.heard && !g.mark)
 		it->flags |= UI_ITEM_DIM;
 	sb_init(&b, it->label, sizeof it->label);
 	sb_chr(&b, '[');			// a marked one's place: the first ones cut in on the others
