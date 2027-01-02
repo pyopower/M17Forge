@@ -3525,6 +3525,17 @@ const char *ui_app_focus_label(void)
 	return focus_label();
 }
 
+const char *ui_app_focus_value(void)
+{
+	static ui_item_t it;
+	const ui_scr_def_t *d = ui_scr[stack[sp].scr];
+	if (!(d->flags & SF_LIST) || d->count == NULL || stack[sp].focus >= d->count())
+		return "";
+	memset(&it, 0, sizeof it);
+	list_item(d, stack[sp].focus, &it);
+	return it.value;
+}
+
 void ui_app_status(ui_app_status_t *s)
 {
 	const ui_scr_def_t *d = ui_scr[stack[sp].scr];

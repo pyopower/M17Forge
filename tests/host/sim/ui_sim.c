@@ -3683,6 +3683,7 @@ static bool check(const char *kv, char *err, size_t len)
 #endif
 	if (strcmp(key, "screen") == 0) snprintf(got, sizeof got, "%s", s.screen);
 	else if (strcmp(key, "focus") == 0) { snprintf(got, sizeof got, "%s", ui_app_focus_label()); prefix = true; }
+	else if (strcmp(key, "value") == 0) snprintf(got, sizeof got, "%s", ui_app_focus_value());	// the focused row's value
 	else if (strcmp(key, "zone") == 0) snprintf(got, sizeof got, "%u", view.zone_index);
 	else if (strcmp(key, "pos") == 0) snprintf(got, sizeof got, "%u", view.zone_pos + 1u);
 	else if (strcmp(key, "vfo") == 0) snprintf(got, sizeof got, "%u", view.vfo);
