@@ -194,6 +194,14 @@ static void test_helpers(void)
 	// the measured floor (43) stays shut at the loosest squelch level (opens below 64), a strong carrier (8) opens the
 	// tightest (below 40): core/radio/radio_sm.h RADIO_SQL_*
 	CHECK(fd6818_noise(43) >= 64 && fd6818_noise(8) < 40);
+	// DM-32UV per-band FM mapping (fd6818_dm32_fm_noise): the no-signal reference maps to 68 (above the level-1 close
+	// line), two core units per raw unit of quieting, so weak FM opens even at the default level
+	CHECK(fd6818_dm32_fm_noise(0xAB2A, 146520000u) == 48);	// raw 42 now opens level 5 on VHF
+	CHECK(fd6818_dm32_fm_noise(34, 446000000u) == 50);	// a weaker UHF signal still opens level 5
+	CHECK(fd6818_dm32_fm_noise(52, 146520000u) > 67);
+	CHECK(fd6818_dm32_fm_noise(43, 446000000u) > 67);		// both idle readings keep level 1 closed
+	CHECK(fd6818_dm32_fm_noise(8, 146520000u) == 0 && fd6818_dm32_fm_noise(255, 446000000u) == 255);
+	CHECK(fd6818_dm32_fm_noise(43, 70000000u) == fd6818_noise(43));	// outside both bands: the shared mapping
 
 	// The carrier limits: glitch over 140 narrow / 120 wide is no carrier
 	CHECK(fd6818_sql_carrier(30, 140, 100, false));

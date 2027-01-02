@@ -183,6 +183,21 @@ static inline uint8_t fd6818_noise_plus(uint16_t r65, uint8_t offset)
 	return n > 255u ? 255u : (uint8_t)n;
 }
 static inline uint8_t fd6818_noise(uint16_t r65) { return fd6818_noise_plus(r65, FD6818_NOISE_OFFSET); }
+
+// Normalize the two normal FM bands to the core's squelch levels. The no-signal reference maps to 68, above
+// the level-1 close line. A quieter reading gains two core units for each raw unit below that reference.
+static inline uint8_t fd6818_dm32_fm_noise(uint16_t r65, uint32_t hz)
+{
+	int floor;
+	if (hz >= 136000000u && hz <= 174000000u)
+		floor = 52;	// below the lowest reported VHF idle noise
+	else if (hz >= 400000000u && hz <= 480000000u)
+		floor = 43;	// conservative UHF idle reference
+	else
+		return fd6818_noise(r65);
+	int noise = 68 + 2 * ((int)(r65 & 0xFFu) - floor);
+	return (uint8_t)(noise < 0 ? 0 : noise > UINT8_MAX ? UINT8_MAX : noise);
+}
 // The chip's own carrier limits for a squelch that opens on signal strength: the glitch count (0x6A low byte) at most
 // 140 on a 12.5 kHz or digital channel, 120 on a 25 kHz one, and the noise (0x65 low byte) at most
 // 82.5 - 0.38 x the RSSI raw value (0x67 bits 8:0), capped at 45 and floored at 41 (narrow) or 39 (wide). False: no

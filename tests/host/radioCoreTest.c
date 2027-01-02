@@ -53,6 +53,7 @@
 #include "fuzz.h"
 #include "position/position.h"
 #include "radio/beep.h"
+#include "rf/fd6818/fd6818.h"
 
 static int failures;
 static int checks;
@@ -1622,6 +1623,31 @@ static void peak_open(uint8_t thr, int16_t rssi)
 // squelch holds through it, and still closes at once when the carrier goes (also when the strength reading lags the
 // noise by a poll), after two polls when the strength falls, after RADIO_SQL_PEAK_POLLS when the noise stays up, and
 // as before on a carrier near the floor or a 25 kHz channel
+// DM-32UV per-band FM noise mapping: a weak carrier that the raw reading leaves shut at the default level opens once
+// the mapping is applied, and both bands' idle readings stay shut and return to idle
+static void test_dm32_fm_squelch(void)
+{
+	static const struct { uint32_t hz; uint8_t signal, idle; } cases[] = {
+		{ 146520000u, 42, 52 }, { 446000000u, 34, 43 },
+	};
+	for (unsigned i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+		setup_codeplug();
+		chans[1].rx_hz = chans[1].tx_hz = cases[i].hz;
+		start();
+		rx_signal(fd6818_dm32_fm_noise(cases[i].idle, cases[i].hz), true);
+		poll_for(RADIO_POLL_MS);
+		CHECK(sm.view.state == RS_IDLE && !hw.audio);
+		CHECK(fd6818_noise(cases[i].signal) >= radio_sm_squelch_open_below(sm.view.squelch));
+		rx_signal(fd6818_dm32_fm_noise(cases[i].signal, cases[i].hz), true);
+		poll_for(RADIO_POLL_MS);
+		CHECK(sm.view.squelch == RADIO_SQUELCH_DEFAULT && sm.view.state == RS_RX && hw.audio);
+		rx_signal(fd6818_dm32_fm_noise(cases[i].idle, cases[i].hz), true);
+		poll_for(RADIO_SQL_CLOSE_POLLS * RADIO_POLL_MS);
+		CHECK(sm.view.state == RS_IDLE && !hw.audio);
+	}
+	setup_codeplug();
+}
+
 static void test_squelch_voice_peak(void)
 {
 	setup_codeplug();
@@ -15111,6 +15137,7 @@ int main(void)
 	test_channel_step();
 	test_vfo_step_auto();
 	test_squelch();
+	test_dm32_fm_squelch();
 	test_squelch_voice_peak();
 	test_parked_kind();
 	test_stored_dv_not_parked();
