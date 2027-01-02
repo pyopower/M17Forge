@@ -1,0 +1,112 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="zh" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPS 快速启动 · M17Forge</title>
+<meta name="description" content="适用于数字电台的开源多模固件。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="M17Forge">
+<meta property="og:title" content="GPS 快速启动 · M17Forge">
+<meta property="og:description" content="适用于数字电台的开源多模固件。">
+<meta property="og:url" content="https://pyopower.github.io/M17Forge/zh/tools/gps/">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://pyopower.github.io/M17Forge/static/img/social.png?v=60ee5f14a7">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="运行 RadioFoundry 的各款电台，每台显示不同的屏幕。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py eee25685">
+<link rel="alternate" hreflang="en" href="https://pyopower.github.io/M17Forge/tools/gps/">
+<link rel="alternate" hreflang="es" href="https://pyopower.github.io/M17Forge/es/tools/gps/">
+<link rel="alternate" hreflang="it" href="https://pyopower.github.io/M17Forge/it/tools/gps/">
+<link rel="alternate" hreflang="zh" href="https://pyopower.github.io/M17Forge/zh/tools/gps/">
+<link rel="alternate" hreflang="x-default" href="https://pyopower.github.io/M17Forge/tools/gps/">
+<link rel="icon" href="../../../static/img/icon.svg?v=60ee5f14a7" type="image/svg+xml">
+<link rel="icon" href="../../../static/img/icon-32.png?v=60ee5f14a7" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/apple-touch-icon.png?v=60ee5f14a7">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=60ee5f14a7">
+<link rel="stylesheet" href="../../../static/css/site.css?v=60ee5f14a7">
+<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-tools" data-root="../../../" data-home="../../../zh/" data-gl-more="更多">
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../../zh/index.html">
+			<img src="../../../static/img/icon.svg?v=60ee5f14a7" alt="" width="28" height="28">
+			<span>M<b style="color:#e60000">17</b>Forge <small class="muted">· based on RadioFoundry</small></span>
+		</a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">菜单</button>
+		<nav id="site-nav" class="site-nav" aria-label="主导航"><a href="../../../zh/radios/index.html">电台</a><a href="../../../zh/features/index.html">功能</a><a href="../../../zh/flash/index.html">安装</a><a href="../../../zh/codeplug/index.html">电台频率</a><a href="../../../zh/docs/index.html">文档</a><a href="../../../zh/screenshots/index.html">屏幕截图</a><a href="../../../zh/tools/index.html" aria-current="page">工具</a><a href="../../../zh/support/index.html">支持</a></nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="语言" title="语言">ZH</summary><nav aria-label="语言"><a href="../../../tools/gps/index.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../../es/tools/gps/index.html" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../../it/tools/gps/index.html" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../../zh/tools/gps/index.html" aria-current="true" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="切换浅色和深色" title="切换浅色和深色">◐</button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (c) 2026 M17Forge contributors -->
+<section class="wrap section page-head">
+	<p class="eyebrow"><a href="../../../zh/tools/index.html">工具</a></p>
+	<h1>GPS 快速启动</h1>
+	<p class="lead">从零启动的 GPS 需要从空中下载每颗卫星的轨道，这要求半分钟以上的强信号。本页通过数据线把轨道、时间和您的大致位置交给电台。</p>
+</section>
+<section class="wrap section satellite-tle" id="gps-start">
+	<div class="tle-source-actions">
+		<button class="btn" type="button" id="gps-here">使用我的位置</button>
+	</div>
+	<label class="tle-provider">
+		<span>纬度</span>
+		<input id="gps-lat" type="number" min="-90" max="90" step="any" inputmode="decimal">
+	</label>
+	<label class="tle-provider">
+		<span>经度</span>
+		<input id="gps-lon" type="number" min="-180" max="180" step="any" inputmode="decimal">
+	</label>
+	<p class="small muted">您的位置只发送到电台，本页不会发往其他任何地方。误差几公里也没关系。</p>
+	<div class="tle-submit-actions">
+		<button class="btn" type="button" id="gps-send" disabled>发送到电台</button>
+	</div>
+	<p id="gps-status" class="small muted" role="status" aria-live="polite">使用您的位置或手动输入。</p>
+	<p class="small muted">电台会保存轨道，在有效期内（近一天）每次开机都交给 GPS，并同时校准时钟。</p>
+</section>
+
+</main>
+<footer class="site-footer">
+	<div class="wrap footer-help">
+		<a class="help-card" href="https://t.me/+LKcCbWGRnoU4ODg0" target="_blank" rel="noopener">
+			<span class="icon icon-telegram help-card-icon" aria-hidden="true"></span>
+			<span><strong>加入 M17Forge 社区</strong><span class="small muted">在 Telegram 上提问、获取电台使用帮助和最新消息。</span></span>
+		</a>
+		<a class="help-card" href="https://github.com/pyopower/M17Forge/issues/new/choose" target="_blank" rel="noopener">
+			<span class="icon icon-github help-card-icon" aria-hidden="true"></span>
+			<span><strong>发现了错误？希望支持您的电台？</strong><span class="small muted">在 GitHub 上提交问题。</span></span>
+		</a>
+		<div class="help-card share-card">
+			<div>
+				<strong>分享 M17Forge</strong>
+				<div class="share-links" data-url="https://pyopower.github.io/M17Forge/zh/">
+					<button type="button" class="share-native" hidden>分享…</button>
+					<a href="https://wa.me/?text=https://pyopower.github.io/M17Forge/zh/" target="_blank" rel="noopener">WhatsApp</a>
+					<a href="https://t.me/share/url?url=https://pyopower.github.io/M17Forge/zh/" target="_blank" rel="noopener">Telegram</a>
+					<a href="https://www.facebook.com/sharer/sharer.php?u=https://pyopower.github.io/M17Forge/zh/" target="_blank" rel="noopener">Facebook</a>
+					<a href="https://x.com/intent/post?url=https://pyopower.github.io/M17Forge/zh/" target="_blank" rel="noopener">X</a>
+					<button type="button" class="share-copy" data-done="已复制" hidden>复制链接</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+	<p class="wrap small muted">M17Forge 是独立项目，与 M17 Foundation 和 M17 Project 没有隶属关系，也未获其认可。 按“原样”提供，不作任何担保，使用风险自负。 <a href="../../../zh/flash/index.html#disclaimer">免责声明</a></p>
+	<div class="wrap footer-row">
+		<p>RadioFoundry 采用 MIT 许可证 · <a href="https://github.com/pyopower/M17Forge">源代码</a> · <a href="https://t.me/+LKcCbWGRnoU4ODg0" target="_blank" rel="noopener">社区</a> · <a href="../../../zh/docs/index.html">文档</a></p>
+		<p class="build-stamp"><a href="https://github.com/pyopower/M17Forge/releases/tag/v26.12.49">固件 v26.12.49</a> · <a href="https://github.com/pyopower/M17Forge/releases">更新日志</a> · <a href="https://github.com/pyopower/M17Forge/commit/eee25685c3ddad7c8e1e60a3f48068abaebdb875">eee25685</a> · <time datetime="2027-01-02T18:42Z">2027-01-02 18:42 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../../static/js/site.js?v=60ee5f14a7"></script>
+<script id="i18n" type="application/json">{"tools.gps.title": "GPS 快速启动", "tools.gps.card_text": "把您的位置、时间和卫星轨道发给电台的 GPS，让首次定位更快。", "tools.gps.text": "从零启动的 GPS 需要从空中下载每颗卫星的轨道，这要求半分钟以上的强信号。本页通过数据线把轨道、时间和您的大致位置交给电台。", "tools.gps.here": "使用我的位置", "tools.gps.lat": "纬度", "tools.gps.lon": "经度", "tools.gps.privacy": "您的位置只发送到电台，本页不会发往其他任何地方。误差几公里也没关系。", "tools.gps.send": "发送到电台", "tools.gps.after": "电台会保存轨道，在有效期内（近一天）每次开机都交给 GPS，并同时校准时钟。", "tools.gps.status.pick": "使用您的位置或手动输入。", "tools.gps.status.ready": "就绪。请用数据线连接电台。", "tools.gps.status.locating": "正在获取您的位置…", "tools.gps.status.no_place": "无法获取位置：请手动输入。", "tools.gps.status.connecting": "请选择电台的端口…", "tools.gps.status.giving": "电台正在把轨道交给 GPS…", "tools.gps.status.kept": "电台已保存轨道，开机时会交给 GPS，有效期至 {until}。", "tools.gps.status.sending": "正在发送轨道：{n} %", "tools.gps.status.done": "完成：GPS 已有 {n} 颗卫星的轨道，有效期至 {until}。", "tools.gps.status.done_place": "电台已有您的位置，但未能发送卫星轨道。", "tools.gps.status.failed": "未成功：{error}", "tools.gps.status.not_found": "该端口没有响应为 M17Forge 电台。请检查电台和数据线后重试。", "tools.gps.status.unsupported": "此电台的固件尚不支持：请先更新。", "tools.gps.status.no_gps": "此电台没有 GPS。", "tools.gps.status.gps_off": "电台已保存轨道，但 GPS 已关闭：请在 设置 > 位置 中打开。", "tools.gps.status.bad_file": "轨道文件无效。", "flash.err.load": "电台编程工具未能完整加载。请重新加载页面。", "flash.err.no_device": "未选择电台。", "flash.err.disconnected": "电台已断开连接。请检查线缆并确认电台已开机，然后重试。", "flash.err.port_open": "电台端口已在其他标签页或其他程序中打开。请关闭后重试。", "flash.err.not_allowed": "浏览器未允许访问电台。请再次点击按钮。", "flash.err.port_busy": "电台的串口正被占用。请关闭使用该电台的其他程序（厂商 CPS、qdmr、本页面的其他标签页），然后重试。", "flash.err.usb_busy": "电台的 USB 连接正被占用或不被允许。请关闭使用该电台的其他程序后重试。在 Windows 上，引导程序可能需要其驱动；在 Linux 上，您的用户需要有权访问该 USB 设备。", "flash.err.connection_lost": "与电台的连接已丢失。请检查线缆并确认电台已开机，然后重试。", "flash.err.usb_chip": "此线缆的 USB 转串口芯片目前尚不能在 Android 版 Chrome 中工作。请使用 FTDI 芯片的线缆、电台自带的 USB 端口或电脑。", "flash.err.download": "有下载未完成。请检查网络连接并重新加载页面；阻止请求的浏览器扩展也可能导致此问题。", "flash.err.security": "浏览器阻止了 USB 访问。请通过 HTTPS 打开电台编程工具。", "flash.err.gesture": "浏览器仅在点击后立即显示端口列表，而这次操作耗时过长。请再次点击按钮。", "flash.err.no_serial": "此浏览器无法与电台通信。请使用 Chrome 或 Edge。", "flash.err.no_usb": "此浏览器无法通过 USB 安装固件。请使用 Chrome 或 Edge。", "flash.err.no_answer": "电台没有响应。请确认它已开机并运行 M17Forge，并关闭使用该电台的其他程序。", "flash.err.rom_no_ack": "电台的引导 ROM 停止接收加载器。线缆连接是常见原因：将插头完全插入插孔，并使用电脑本身的 USB 端口而非集线器。然后关闭电台并选择“重试”。", "flash.err.build_mismatch": "正在构建的固件不认识本页面请求的某个选项或功能。请重新加载页面并重试。如果再次发生，请关闭该功能或构建最新版本。", "flash.err.openfw": "此电台运行其他开源固件，或运行不带调试链路的 M17Forge 构建。", "flash.err.rfoundry_nodebug": "电台运行刚安装的 M17Forge 构建，但该构建没有调试链路。电台编程工具需要调试链路才能校验和备份电台。", "flash.err.rfoundry_nodebug_next": "要在此校验或备份电台，请开启调试链路后重新安装。", "flash.err.not_rfoundry": "此端口上有设备响应，但不是 M17Forge。电台可能仍在运行其原始固件或其他固件，也可能选错了其他设备的端口。", "flash.err.unknown_board": "未知电台“{board}”。", "flash.err.wrong_board": "电台报告自己是 {board}，而不是 {name}。", "flash.err.not_in_bootloader": "电台不在更新模式。", "flash.err.normal_mode": "电台是正常开机，而非更新模式。此时写入可能损坏其引导程序，因此未发送任何内容。请关机，按步骤说明进入更新模式后重试。", "flash.err.need_stock_for_key": "请先选择您的原始固件文件。电台编程工具需要它来解锁更新模式。", "flash.err.codec_only_key": "{file} 是 {radio} 固件。它提供此电台的编解码器，但不提供更新模式所需的引导程序密钥。请先读取电台的固件（“其他开源固件”备份），或改选 {board} 固件文件，它可同时提供两者。", "flash.err.stock_as_image": "那是原始固件文件，不是 M17Forge 镜像。请在上方选择构建；编解码器步骤在需要时会要求原始固件文件。", "flash.err.wrong_option": "电台报告自己是 {board}，因此其 {option} 为 {value}。请返回构建步骤并选择该选项。"}</script><script type="module" src="../../../static/js/gpstool.js?v=60ee5f14a7"></script>
+</body>
+</html>

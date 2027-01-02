@@ -1,0 +1,134 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="zh" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>电台收到的内容 · M17Forge</title>
+<meta name="description" content="适用于数字电台的开源多模固件。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="M17Forge">
+<meta property="og:title" content="电台收到的内容 · M17Forge">
+<meta property="og:description" content="适用于数字电台的开源多模固件。">
+<meta property="og:url" content="https://pyopower.github.io/M17Forge/zh/tools/files/">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://pyopower.github.io/M17Forge/static/img/social.png?v=60ee5f14a7">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="运行 RadioFoundry 的各款电台，每台显示不同的屏幕。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py eee25685">
+<link rel="alternate" hreflang="en" href="https://pyopower.github.io/M17Forge/tools/files/">
+<link rel="alternate" hreflang="es" href="https://pyopower.github.io/M17Forge/es/tools/files/">
+<link rel="alternate" hreflang="it" href="https://pyopower.github.io/M17Forge/it/tools/files/">
+<link rel="alternate" hreflang="zh" href="https://pyopower.github.io/M17Forge/zh/tools/files/">
+<link rel="alternate" hreflang="x-default" href="https://pyopower.github.io/M17Forge/tools/files/">
+<link rel="icon" href="../../../static/img/icon.svg?v=60ee5f14a7" type="image/svg+xml">
+<link rel="icon" href="../../../static/img/icon-32.png?v=60ee5f14a7" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/apple-touch-icon.png?v=60ee5f14a7">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=60ee5f14a7">
+<link rel="stylesheet" href="../../../static/css/site.css?v=60ee5f14a7">
+<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-tools" data-root="../../../" data-home="../../../zh/" data-gl-more="更多">
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../../zh/index.html">
+			<img src="../../../static/img/icon.svg?v=60ee5f14a7" alt="" width="28" height="28">
+			<span>M<b style="color:#e60000">17</b>Forge <small class="muted">· based on RadioFoundry</small></span>
+		</a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">菜单</button>
+		<nav id="site-nav" class="site-nav" aria-label="主导航"><a href="../../../zh/radios/index.html">电台</a><a href="../../../zh/features/index.html">功能</a><a href="../../../zh/flash/index.html">安装</a><a href="../../../zh/codeplug/index.html">电台频率</a><a href="../../../zh/docs/index.html">文档</a><a href="../../../zh/screenshots/index.html">屏幕截图</a><a href="../../../zh/tools/index.html" aria-current="page">工具</a><a href="../../../zh/support/index.html">支持</a></nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="语言" title="语言">ZH</summary><nav aria-label="语言"><a href="../../../tools/files/index.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../../es/tools/files/index.html" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../../it/tools/files/index.html" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../../zh/tools/files/index.html" aria-current="true" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="切换浅色和深色" title="切换浅色和深色">◐</button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (c) 2026 M17Forge contributors -->
+<section class="wrap section page-head">
+	<p class="eyebrow"><a href="../../../zh/tools/index.html">工具</a></p>
+	<h1>电台收到的内容</h1>
+	<p class="lead">SSTV 工具保存最近 12 张图片，FT8 工具保存约 2000 个电台，新的会替换最旧的。本页通过数据线从电台读取这些内容，不会发送到其他地方。</p>
+</section>
+<section class="wrap section satellite-tle" id="radio-files">
+	<div class="tle-submit-actions">
+		<button class="btn" type="button" id="files-read">从电台读取</button>
+	</div>
+	<p id="files-status" class="small muted" role="status" aria-live="polite">请用数据线连接电台。</p>
+	<div id="files-pictures" hidden>
+		<h2>SSTV</h2>
+		<div class="files-pictures"></div>
+	</div>
+	<div id="files-log" hidden>
+		<h2>FT8</h2>
+		<p id="files-count"></p>
+		<label class="tle-provider">
+			<span>你的网格定位（4 个字符），用于计算距离</span>
+			<input id="files-home" type="text" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="JN11">
+		</label>
+		<div class="tle-submit-actions">
+			<button class="btn" type="button" id="files-adif">ADIF</button>
+			<button class="btn" type="button" id="files-csv">CSV</button>
+			<button class="btn" type="button" id="files-card" disabled>分享图片</button>
+		</div>
+		<p class="small muted">这些是收听到的电台，不是通联记录：ADIF 文件中已标为 SWL。时间按电台时钟与本机时区相同来换算。</p>
+	</div>
+	<div id="files-groups" hidden>
+		<h2>TETRA 群组</h2>
+		<p class="small muted">电台保存的群组：可命名、添加或删除，然后写入列表。标记哪些群组在电台上选择。网络：MCC/MNC，留空表示所有网络。读取后新收到的群组会保留。 删除已标记的群组后，只要电台上未取消标记，它会再次出现。</p>
+		<div class="tle-submit-actions">
+			<button class="btn" type="button" id="files-groups-add">添加群组</button>
+			<button class="btn" type="button" id="files-groups-write">将列表写入电台</button>
+		</div>
+		<div style="overflow-x:auto">
+			<table>
+				<thead><tr><th>号码</th><th>名称</th><th>网络</th><th></th></tr></thead>
+				<tbody id="files-groups-list"></tbody>
+			</table>
+		</div>
+	</div>
+	<div id="files-clear" class="tle-submit-actions" hidden>
+		<button class="btn" type="button">从电台删除</button>
+	</div>
+</section>
+
+</main>
+<footer class="site-footer">
+	<div class="wrap footer-help">
+		<a class="help-card" href="https://t.me/+LKcCbWGRnoU4ODg0" target="_blank" rel="noopener">
+			<span class="icon icon-telegram help-card-icon" aria-hidden="true"></span>
+			<span><strong>加入 M17Forge 社区</strong><span class="small muted">在 Telegram 上提问、获取电台使用帮助和最新消息。</span></span>
+		</a>
+		<a class="help-card" href="https://github.com/pyopower/M17Forge/issues/new/choose" target="_blank" rel="noopener">
+			<span class="icon icon-github help-card-icon" aria-hidden="true"></span>
+			<span><strong>发现了错误？希望支持您的电台？</strong><span class="small muted">在 GitHub 上提交问题。</span></span>
+		</a>
+		<div class="help-card share-card">
+			<div>
+				<strong>分享 M17Forge</strong>
+				<div class="share-links" data-url="https://pyopower.github.io/M17Forge/zh/">
+					<button type="button" class="share-native" hidden>分享…</button>
+					<a href="https://wa.me/?text=https://pyopower.github.io/M17Forge/zh/" target="_blank" rel="noopener">WhatsApp</a>
+					<a href="https://t.me/share/url?url=https://pyopower.github.io/M17Forge/zh/" target="_blank" rel="noopener">Telegram</a>
+					<a href="https://www.facebook.com/sharer/sharer.php?u=https://pyopower.github.io/M17Forge/zh/" target="_blank" rel="noopener">Facebook</a>
+					<a href="https://x.com/intent/post?url=https://pyopower.github.io/M17Forge/zh/" target="_blank" rel="noopener">X</a>
+					<button type="button" class="share-copy" data-done="已复制" hidden>复制链接</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+	<p class="wrap small muted">M17Forge 是独立项目，与 M17 Foundation 和 M17 Project 没有隶属关系，也未获其认可。 按“原样”提供，不作任何担保，使用风险自负。 <a href="../../../zh/flash/index.html#disclaimer">免责声明</a></p>
+	<div class="wrap footer-row">
+		<p>RadioFoundry 采用 MIT 许可证 · <a href="https://github.com/pyopower/M17Forge">源代码</a> · <a href="https://t.me/+LKcCbWGRnoU4ODg0" target="_blank" rel="noopener">社区</a> · <a href="../../../zh/docs/index.html">文档</a></p>
+		<p class="build-stamp"><a href="https://github.com/pyopower/M17Forge/releases/tag/v26.12.49">固件 v26.12.49</a> · <a href="https://github.com/pyopower/M17Forge/releases">更新日志</a> · <a href="https://github.com/pyopower/M17Forge/commit/eee25685c3ddad7c8e1e60a3f48068abaebdb875">eee25685</a> · <time datetime="2027-01-02T18:42Z">2027-01-02 18:42 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../../static/js/site.js?v=60ee5f14a7"></script>
+<script id="i18n" type="application/json">{"tools.files.title": "电台收到的内容", "tools.files.card_text": "下载电台保存的 SSTV 图片和 FT8 电台记录。", "tools.files.text": "SSTV 工具保存最近 12 张图片，FT8 工具保存约 2000 个电台，新的会替换最旧的。本页通过数据线从电台读取这些内容，不会发送到其他地方。", "tools.files.read": "从电台读取", "tools.files.save": "保存为 PNG", "tools.files.home": "你的网格定位（4 个字符），用于计算距离", "tools.files.card": "分享图片", "tools.files.card_title": "我收到的最远 FT8 电台", "tools.files.card_by": "使用手持电台和 M17Forge 接收", "tools.files.count": "{n} 条记录，{calls} 个电台。", "tools.files.heard": "这些是收听到的电台，不是通联记录：ADIF 文件中已标为 SWL。时间按电台时钟与本机时区相同来换算。", "tools.files.clear": "从电台删除", "tools.files.clear_ask": "要从电台删除图片和电台记录吗？请先保存。", "tools.files.groups.title": "TETRA 群组", "tools.files.groups.help": "电台保存的群组：可命名、添加或删除，然后写入列表。标记哪些群组在电台上选择。网络：MCC/MNC，留空表示所有网络。读取后新收到的群组会保留。 删除已标记的群组后，只要电台上未取消标记，它会再次出现。", "tools.files.groups.add": "添加群组", "tools.files.groups.write": "将列表写入电台", "tools.files.groups.number": "号码", "tools.files.groups.name": "名称", "tools.files.groups.network": "网络", "tools.files.groups.delete": "删除", "tools.files.groups.err.full": "群组超过 256 个", "tools.files.groups.err.number": "群组号码为 1 至 16777214", "tools.files.groups.err.network": "网络格式为 MCC/MNC，例如 460/1，或留空", "tools.files.groups.err.name": "名称过长（12 个字符）", "tools.files.groups.err.twice": "群组重复", "tools.files.status.writing": "正在写入列表…", "tools.files.status.written": "已写入电台。", "tools.files.status.pick": "请用数据线连接电台。", "tools.files.status.connecting": "请选择电台的端口…", "tools.files.status.reading": "正在读取：{n} %", "tools.files.status.done": "完成。请保存需要的内容。", "tools.files.status.empty": "电台尚未保存任何内容。", "tools.files.status.cleared": "已从电台删除。", "tools.files.status.failed": "操作失败：{error}", "tools.files.status.not_found": "该端口没有以 M17Forge 电台的方式应答。请检查电台和数据线后重试。", "tools.files.status.unsupported": "此电台不保存这些内容，或固件较旧：请先更新。", "flash.err.load": "电台编程工具未能完整加载。请重新加载页面。", "flash.err.no_device": "未选择电台。", "flash.err.disconnected": "电台已断开连接。请检查线缆并确认电台已开机，然后重试。", "flash.err.port_open": "电台端口已在其他标签页或其他程序中打开。请关闭后重试。", "flash.err.not_allowed": "浏览器未允许访问电台。请再次点击按钮。", "flash.err.port_busy": "电台的串口正被占用。请关闭使用该电台的其他程序（厂商 CPS、qdmr、本页面的其他标签页），然后重试。", "flash.err.usb_busy": "电台的 USB 连接正被占用或不被允许。请关闭使用该电台的其他程序后重试。在 Windows 上，引导程序可能需要其驱动；在 Linux 上，您的用户需要有权访问该 USB 设备。", "flash.err.connection_lost": "与电台的连接已丢失。请检查线缆并确认电台已开机，然后重试。", "flash.err.usb_chip": "此线缆的 USB 转串口芯片目前尚不能在 Android 版 Chrome 中工作。请使用 FTDI 芯片的线缆、电台自带的 USB 端口或电脑。", "flash.err.download": "有下载未完成。请检查网络连接并重新加载页面；阻止请求的浏览器扩展也可能导致此问题。", "flash.err.security": "浏览器阻止了 USB 访问。请通过 HTTPS 打开电台编程工具。", "flash.err.gesture": "浏览器仅在点击后立即显示端口列表，而这次操作耗时过长。请再次点击按钮。", "flash.err.no_serial": "此浏览器无法与电台通信。请使用 Chrome 或 Edge。", "flash.err.no_usb": "此浏览器无法通过 USB 安装固件。请使用 Chrome 或 Edge。", "flash.err.no_answer": "电台没有响应。请确认它已开机并运行 M17Forge，并关闭使用该电台的其他程序。", "flash.err.rom_no_ack": "电台的引导 ROM 停止接收加载器。线缆连接是常见原因：将插头完全插入插孔，并使用电脑本身的 USB 端口而非集线器。然后关闭电台并选择“重试”。", "flash.err.build_mismatch": "正在构建的固件不认识本页面请求的某个选项或功能。请重新加载页面并重试。如果再次发生，请关闭该功能或构建最新版本。", "flash.err.openfw": "此电台运行其他开源固件，或运行不带调试链路的 M17Forge 构建。", "flash.err.rfoundry_nodebug": "电台运行刚安装的 M17Forge 构建，但该构建没有调试链路。电台编程工具需要调试链路才能校验和备份电台。", "flash.err.rfoundry_nodebug_next": "要在此校验或备份电台，请开启调试链路后重新安装。", "flash.err.not_rfoundry": "此端口上有设备响应，但不是 M17Forge。电台可能仍在运行其原始固件或其他固件，也可能选错了其他设备的端口。", "flash.err.unknown_board": "未知电台“{board}”。", "flash.err.wrong_board": "电台报告自己是 {board}，而不是 {name}。", "flash.err.not_in_bootloader": "电台不在更新模式。", "flash.err.normal_mode": "电台是正常开机，而非更新模式。此时写入可能损坏其引导程序，因此未发送任何内容。请关机，按步骤说明进入更新模式后重试。", "flash.err.need_stock_for_key": "请先选择您的原始固件文件。电台编程工具需要它来解锁更新模式。", "flash.err.codec_only_key": "{file} 是 {radio} 固件。它提供此电台的编解码器，但不提供更新模式所需的引导程序密钥。请先读取电台的固件（“其他开源固件”备份），或改选 {board} 固件文件，它可同时提供两者。", "flash.err.stock_as_image": "那是原始固件文件，不是 M17Forge 镜像。请在上方选择构建；编解码器步骤在需要时会要求原始固件文件。", "flash.err.wrong_option": "电台报告自己是 {board}，因此其 {option} 为 {value}。请返回构建步骤并选择该选项。"}</script><script type="module" src="../../../static/js/filestool.js?v=60ee5f14a7"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+{
+ "format": "rfoundry-site/1",
+ "git": "eee25685",
+ "version": "v26.12.49",
+ "built": "2027-01-02",
+ "release": "v26.12.49",
+ "beta": "",
+ "branch": "",
+ "repo": "https://github.com/pyopower/M17Forge",
+ "community": "https://t.me/+LKcCbWGRnoU4ODg0",
+ "languages": [
+  {
+   "code": "en",
+   "name": "English",
+   "dir": "ltr",
+   "locale": "en-US"
+  },
+  {
+   "code": "es",
+   "name": "Español",
+   "dir": "ltr",
+   "locale": "es-ES"
+  },
+  {
+   "code": "it",
+   "name": "Italiano",
+   "dir": "ltr",
+   "locale": "it-IT"
+  },
+  {
+   "code": "zh",
+   "name": "简体中文",
+   "dir": "ltr",
+   "locale": "zh-CN"
+  }
+ ],
+ "default_language": "en",
+ "reports": {
+  "sentry_dsn": ""
+ },
+ "tool": {
+  "zip": "downloads/rfoundry-tool.zip",
+  "sha256": "bbbce77ab42c3a3369ff6fd9321c91554a4b1cfc93e0000c7d69f4751bc7f7be",
+  "size": 564260
+ }
+}

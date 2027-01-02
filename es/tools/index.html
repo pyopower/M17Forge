@@ -1,0 +1,120 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="es" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Herramientas · M17Forge</title>
+<meta name="description" content="Firmware multimodo de código abierto para radios digitales.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="M17Forge">
+<meta property="og:title" content="Herramientas · M17Forge">
+<meta property="og:description" content="Firmware multimodo de código abierto para radios digitales.">
+<meta property="og:url" content="https://pyopower.github.io/M17Forge/es/tools/">
+<meta property="og:locale" content="es_ES">
+<meta property="og:image" content="https://pyopower.github.io/M17Forge/static/img/social.png?v=60ee5f14a7">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="Las radios en las que funciona RadioFoundry, cada una con una pantalla distinta.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py eee25685">
+<link rel="alternate" hreflang="en" href="https://pyopower.github.io/M17Forge/tools/">
+<link rel="alternate" hreflang="es" href="https://pyopower.github.io/M17Forge/es/tools/">
+<link rel="alternate" hreflang="it" href="https://pyopower.github.io/M17Forge/it/tools/">
+<link rel="alternate" hreflang="zh" href="https://pyopower.github.io/M17Forge/zh/tools/">
+<link rel="alternate" hreflang="x-default" href="https://pyopower.github.io/M17Forge/tools/">
+<link rel="icon" href="../../static/img/icon.svg?v=60ee5f14a7" type="image/svg+xml">
+<link rel="icon" href="../../static/img/icon-32.png?v=60ee5f14a7" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../static/img/apple-touch-icon.png?v=60ee5f14a7">
+<link rel="stylesheet" href="../../static/css/tokens.css?v=60ee5f14a7">
+<link rel="stylesheet" href="../../static/css/site.css?v=60ee5f14a7">
+<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-tools" data-root="../../" data-home="../../es/" data-gl-more="Más">
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../es/index.html">
+			<img src="../../static/img/icon.svg?v=60ee5f14a7" alt="" width="28" height="28">
+			<span>M<b style="color:#e60000">17</b>Forge <small class="muted">· based on RadioFoundry</small></span>
+		</a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menú</button>
+		<nav id="site-nav" class="site-nav" aria-label="Principal"><a href="../../es/radios/index.html">Radios</a><a href="../../es/features/index.html">Funciones</a><a href="../../es/flash/index.html">Instalar</a><a href="../../es/codeplug/index.html">Codeplug</a><a href="../../es/docs/index.html">Documentación</a><a href="../../es/screenshots/index.html">Capturas</a><a href="../../es/tools/index.html" aria-current="page">Herramientas</a><a href="../../es/support/index.html">Soporte</a></nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="Idioma" title="Idioma">ES</summary><nav aria-label="Idioma"><a href="../../tools/index.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../es/tools/index.html" aria-current="true" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../it/tools/index.html" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../zh/tools/index.html" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="Cambiar entre claro y oscuro" title="Cambiar entre claro y oscuro">◐</button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<section class="wrap section page-head">
+	<h1>Herramientas</h1>
+	<p class="lead">Los archivos se quedan en la computadora.</p>
+</section>
+<section class="wrap section">
+	<div class="cards tools">
+		<article class="card tool">
+			<h2><a href="../../es/tools/satellite/index.html">Actualizar TLE de satélites</a></h2>
+			<p>Selecciona hasta 10 satélites FM y envía sus datos TLE y de frecuencia a una radio.</p>
+		</article>
+		<article class="card tool">
+			<h2><a href="../../es/tools/gps/index.html">Arranque rápido del GPS</a></h2>
+			<p>Dale al GPS de la radio tu posición, la hora y las órbitas de los satélites para que tarde menos en situarse.</p>
+		</article>
+		<article class="card tool">
+			<h2><a href="../../es/tools/files/index.html">Lo que ha oído tu radio</a></h2>
+			<p>Descarga las imágenes SSTV y las estaciones FT8 que ha guardado tu radio, y pon nombre a sus grupos TETRA.</p>
+		</article>
+		<article class="card tool" id="convert">
+			<h2>Conversión de codeplug</h2>
+			<p>Identifica un archivo de codeplug y enumera las conversiones disponibles.</p>
+			<label class="drop"><input type="file" id="convert-file"><span>Elige un archivo de codeplug</span></label>
+			<div id="convert-result" aria-live="polite"></div>
+		</article>
+		<article class="card tool">
+			<h2>Base de datos de contactos <span class="badge badge-planned">Prevista</span></h2>
+			<p>Base de datos de ID DMR de fuentes públicas, filtrada por país o red.</p>
+		</article>
+		<article class="card tool">
+			<h2><a href="../../es/codeplug/index.html">Editor de codeplug</a></h2>
+			<p>Canales, zonas, contactos y la base de datos de ID DMR, leídos de la radio y escritos en ella por USB o con el cable de programación, o guardados en archivos (imagen de codeplug, CSV, YAML de qdmr).</p>
+		</article>
+	</div>
+</section>
+
+</main>
+<footer class="site-footer">
+	<div class="wrap footer-help">
+		<a class="help-card" href="https://t.me/+LKcCbWGRnoU4ODg0" target="_blank" rel="noopener">
+			<span class="icon icon-telegram help-card-icon" aria-hidden="true"></span>
+			<span><strong>Únete a la comunidad de M17Forge</strong><span class="small muted">Preguntas, ayuda con tu radio y novedades, en Telegram.</span></span>
+		</a>
+		<a class="help-card" href="https://github.com/pyopower/M17Forge/issues/new/choose" target="_blank" rel="noopener">
+			<span class="icon icon-github help-card-icon" aria-hidden="true"></span>
+			<span><strong>¿Encontraste un error? ¿Quieres que tu radio sea compatible?</strong><span class="small muted">Abre un issue en GitHub.</span></span>
+		</a>
+		<div class="help-card share-card">
+			<div>
+				<strong>Comparte M17Forge</strong>
+				<div class="share-links" data-url="https://pyopower.github.io/M17Forge/es/">
+					<button type="button" class="share-native" hidden>Compartir…</button>
+					<a href="https://wa.me/?text=https://pyopower.github.io/M17Forge/es/" target="_blank" rel="noopener">WhatsApp</a>
+					<a href="https://t.me/share/url?url=https://pyopower.github.io/M17Forge/es/" target="_blank" rel="noopener">Telegram</a>
+					<a href="https://www.facebook.com/sharer/sharer.php?u=https://pyopower.github.io/M17Forge/es/" target="_blank" rel="noopener">Facebook</a>
+					<a href="https://x.com/intent/post?url=https://pyopower.github.io/M17Forge/es/" target="_blank" rel="noopener">X</a>
+					<button type="button" class="share-copy" data-done="Copiado" hidden>Copiar enlace</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+	<p class="wrap small muted">M17Forge es un proyecto independiente, sin afiliación con la M17 Foundation ni el M17 Project, ni con su respaldo. Se ofrece tal cual, sin garantía: lo usas bajo tu responsabilidad. <a href="../../es/flash/index.html#disclaimer">Aviso legal</a></p>
+	<div class="wrap footer-row">
+		<p>RadioFoundry tiene licencia MIT · <a href="https://github.com/pyopower/M17Forge">Código fuente</a> · <a href="https://t.me/+LKcCbWGRnoU4ODg0" target="_blank" rel="noopener">Comunidad</a> · <a href="../../es/docs/index.html">Documentación</a></p>
+		<p class="build-stamp"><a href="https://github.com/pyopower/M17Forge/releases/tag/v26.12.49">Firmware v26.12.49</a> · <a href="https://github.com/pyopower/M17Forge/releases">Registro de cambios</a> · <a href="https://github.com/pyopower/M17Forge/commit/eee25685c3ddad7c8e1e60a3f48068abaebdb875">eee25685</a> · <time datetime="2027-01-02T18:42Z">2027-01-02 18:42 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../static/js/site.js?v=60ee5f14a7"></script>
+<script type="application/json" id="i18n">{"tools.title": "Herramientas", "tools.lead": "Los archivos se quedan en la computadora.", "tools.satellite.title": "Actualizar TLE de satélites", "tools.satellite.text": "Elige hasta 10 satélites FM de un catálogo TLE. Se omiten los objetos que no son FM. Las frecuencias proceden de la lista FM activa de AMSAT. Envía la selección a una radio conectada o crea un paquete.", "tools.satellite.card_text": "Selecciona hasta 10 satélites FM y envía sus datos TLE y de frecuencia a una radio.", "tools.satellite.amsat": "Usar el boletín TLE diario de AMSAT", "tools.satellite.browse": "Buscar archivo TLE", "tools.satellite.provider": "URL de origen TLE", "tools.satellite.capacity": "Elige hasta 10 satélites FM. No se muestran objetos no FM del TLE.", "tools.satellite.selection": "Satélites FM de AMSAT", "tools.satellite.option": "NORAD {id} · RX {rx} MHz · TX {tx} MHz", "tools.satellite.search": "Filtrar por nombre o ID NORAD", "tools.satellite.no_matches": "Ningún satélite coincide con este filtro.", "tools.satellite.push": "Enviar a la radio por USB/serial", "tools.satellite.build": "Crear paquete TLE", "tools.satellite.status.pick": "Carga un boletín TLE para comprobar la disponibilidad.", "tools.satellite.status.none": "Selecciona al menos un satélite.", "tools.satellite.status.ready": "Listo para sincronizar {n} satélites.", "tools.satellite.status.limit": "Selecciona como máximo 10 satélites.", "tools.satellite.status.fetching": "Descargando el boletín diario de AMSAT…", "tools.satellite.status.fetch_failed": "No se pudo descargar el boletín de AMSAT: {status}", "tools.satellite.status.api_not_found": "El boletín de AMSAT no está en esta web ahora mismo. Descárgalo de la dirección de abajo y ábrelo con Buscar archivo TLE.", "tools.satellite.status.too_large": "La fuente TLE supera el límite de 1 MB.", "tools.satellite.status.missing": "Faltan estos ID de catálogo seleccionados: {ids}.", "tools.satellite.status.invalid": "Los datos TLE seleccionados no son válidos: {error}", "tools.satellite.status.read_failed": "No se pudo leer el boletín TLE: {error}", "tools.satellite.status.done": "Creado {name}.", "tools.satellite.status.push_failed": "Falló la sincronización con la radio: {error}", "tools.satellite.status.profile_version": "Para sincronizar más de cuatro satélites se requiere la versión 6 o posterior del protocolo satelital de la radio.", "tools.satellite.status.single_band": "Esta radio de una sola banda no puede usar los perfiles de frecuencia satelital seleccionados. Usa una radio de doble banda o ejecuta satellite_tle.py sync para instalar TLE sin perfiles de frecuencia.", "tools.satellite.status.band_error": "Las bandas admitidas por la radio no cubren los perfiles de frecuencia satelital seleccionados.", "tools.satellite.status.radio_connecting": "Elige y conecta la radio por USB/serial…", "tools.satellite.status.radio_checking": "Comprobando la radio seleccionada…", "tools.satellite.status.radio_writing": "Escribiendo los registros TLE seleccionados…", "tools.satellite.status.radio_committing": "Guardando los datos TLE y de frecuencia…", "tools.satellite.status.radio_verifying": "Verificando los datos de la radio…", "tools.satellite.status.radio_done": "Datos TLE y perfiles de frecuencia sincronizados. El codeplug no se modificó.", "tools.satellite.status.radio_not_found": "Ese puerto no respondió como una radio RadioFoundry. Comprueba la radio y el cable e inténtalo de nuevo.", "tools.gps.title": "Arranque rápido del GPS", "tools.gps.card_text": "Dale al GPS de la radio tu posición, la hora y las órbitas de los satélites para que tarde menos en situarse.", "tools.gps.text": "Un GPS que arranca de cero tiene que descargar del cielo la órbita de cada satélite, y para eso necesita una señal fuerte durante medio minuto o más. Esta página se la da a la radio por el cable, junto con la hora y tu posición aproximada.", "tools.gps.here": "Usar mi posición", "tools.gps.lat": "Latitud", "tools.gps.lon": "Longitud", "tools.gps.privacy": "Tu posición va solo a la radio: esta página no la envía a ningún otro sitio. Basta con acertar en unos kilómetros.", "tools.gps.send": "Enviar a la radio", "tools.gps.after": "La radio guarda las órbitas y se las da a su GPS cada vez que se enciende, mientras sirvan: casi un día. También pone en hora su reloj.", "tools.gps.status.pick": "Usa tu posición o escríbela.", "tools.gps.status.ready": "Listo. Conecta la radio con su cable.", "tools.gps.status.locating": "Buscando tu posición…", "tools.gps.status.no_place": "No se pudo obtener tu posición: escríbela.", "tools.gps.status.connecting": "Elige el puerto de la radio…", "tools.gps.status.giving": "La radio se las está dando a su GPS…", "tools.gps.status.kept": "La radio tiene las órbitas y se las dará a su GPS al encenderse. Sirven hasta: {until}.", "tools.gps.status.sending": "Enviando las órbitas: {n} %", "tools.gps.status.done": "Hecho: el GPS tiene las órbitas de {n} satélites. Sirven hasta: {until}.", "tools.gps.status.done_place": "La radio ya tiene tu posición. No se pudieron enviar las órbitas de los satélites.", "tools.gps.status.failed": "No funcionó: {error}", "tools.gps.status.not_found": "Ese puerto no respondió como una radio M17Forge. Revisa la radio y el cable e inténtalo de nuevo.", "tools.gps.status.unsupported": "El firmware de esta radio todavía no lo admite: actualízalo primero.", "tools.gps.status.no_gps": "Esta radio no tiene GPS.", "tools.gps.status.gps_off": "La radio tiene las órbitas, pero su GPS está apagado: enciéndelo en Ajustes > Ubicación.", "tools.gps.status.bad_file": "El archivo de órbitas no es válido.", "tools.files.title": "Lo que ha oído tu radio", "tools.files.card_text": "Descarga las imágenes SSTV y las estaciones FT8 que ha guardado tu radio, y pon nombre a sus grupos TETRA.", "tools.files.text": "La herramienta SSTV guarda las 12 últimas imágenes y la de FT8 unas 2000 estaciones; lo más antiguo deja sitio a lo nuevo. Esta página las saca de la radio por el cable. No se envía nada a ningún otro sitio.", "tools.files.read": "Leer de la radio", "tools.files.save": "Guardar en PNG", "tools.files.home": "Tu locator, para las distancias (4 caracteres)", "tools.files.card": "Imagen para compartir", "tools.files.card_title": "Las estaciones FT8 más lejanas que he oído", "tools.files.card_by": "Recibidas con un walkie y M17Forge", "tools.files.count": "{n} anotaciones, {calls} estaciones.", "tools.files.heard": "Son estaciones oídas, no contactos: el archivo ADIF las marca así (SWL). Sus horas suponen que el reloj de la radio está en la zona horaria de este equipo.", "tools.files.clear": "Borrarlas de la radio", "tools.files.clear_ask": "¿Borrar las imágenes y las estaciones de la radio? Guárdalas antes.", "tools.files.groups.title": "Grupos TETRA", "tools.files.groups.help": "Los grupos que guarda tu radio: ponles nombre, añade o borra, y después escribe la lista. Cuáles están marcados se elige en la radio. Red: MCC/MNC, vacía para todas. Los grupos oídos desde que leíste la lista se conservan. Uno marcado que borres vuelve mientras no lo desmarques en la radio.", "tools.files.groups.add": "Añadir un grupo", "tools.files.groups.write": "Escribir la lista en la radio", "tools.files.groups.number": "Número", "tools.files.groups.name": "Nombre", "tools.files.groups.network": "Red", "tools.files.groups.delete": "Borrar", "tools.files.groups.err.full": "hay más de 256 grupos", "tools.files.groups.err.number": "el número de un grupo va de 1 a 16777214", "tools.files.groups.err.network": "una red es MCC/MNC, como 214/1, o vacía", "tools.files.groups.err.name": "un nombre es demasiado largo (12 caracteres)", "tools.files.groups.err.twice": "un grupo está repetido", "tools.files.status.writing": "Escribiendo la lista…", "tools.files.status.written": "Escrita en la radio.", "tools.files.status.pick": "Conecta la radio con su cable.", "tools.files.status.connecting": "Elige el puerto de la radio…", "tools.files.status.reading": "Leyendo: {n} %", "tools.files.status.done": "Listo. Guarda lo que quieras conservar.", "tools.files.status.empty": "La radio aún no ha guardado nada.", "tools.files.status.cleared": "Borradas de la radio.", "tools.files.status.failed": "No ha funcionado: {error}", "tools.files.status.not_found": "Ese puerto no responde como una radio con M17Forge. Revisa la radio y el cable e inténtalo de nuevo.", "tools.files.status.unsupported": "Esta radio no guarda nada de esto, o su firmware es anterior: actualízalo antes.", "tools.convert_title": "Conversión de codeplug", "tools.convert_text": "Identifica un archivo de codeplug y enumera las conversiones disponibles.", "tools.convert_drop": "Elige un archivo de codeplug", "tools.contacts_title": "Base de datos de contactos", "tools.contacts_text": "Base de datos de ID DMR de fuentes públicas, filtrada por país o red.", "tools.editor_title": "Editor de codeplug", "tools.editor_text": "Canales, zonas, contactos y la base de datos de ID DMR, leídos de la radio y escritos en ella por USB o con el cable de programación, o guardados en archivos (imagen de codeplug, CSV, YAML de qdmr).", "tools.convert.unknown": "No se reconoce el formato de este archivo. Elige otro archivo de codeplug. Si sigue sin reconocerse, informa del problema.", "tools.convert.format": "Formato: {format}", "tools.convert.none": "Aún no hay conversión para este formato.", "tools.convert.available": "Conversiones disponibles:", "tools.format.rfoundry-backup": "Paquete de copia de seguridad de RadioFoundry (.zip)", "tools.format.tyt-stock": "Codeplug original de la familia TYT: DM-1701, RT84, MD-UV380/390, MD-380 (volcado de flash SPI o imagen de memoria)", "tools.format.dm32-stock": "Codeplug original de Baofeng DM-32UV (lectura de la flash de datos)", "tools.format.openfw-image": "Imagen de codeplug con la disposición de firmware abierto (volcado de flash SPI)", "tools.format.tyt-rdt": "Codeplug del CPS de TYT MD-380 (.rdt)", "tools.format.tyt-uv380-rdt": "Codeplug del CPS de la familia TYT MD-UV380 (.rdt)", "tools.format.tyt-raw": "Imagen de memoria del codeplug de TYT MD-380 (256 KB)", "tools.format.dfuse": "Archivo DfuSe (codeplug binario de qdmr)", "tools.format.yaml": "Codeplug YAML de qdmr", "tools.format.stock-firmware": "Archivo de firmware original (no es un codeplug)", "tools.conv.backup-to-image": "Imagen de codeplug a partir de un paquete de copia de seguridad (disposición de firmware abierto, 1,1 MB)", "tools.conv.stock-to-rfoundry": "Codeplug original a imagen de codeplug de RadioFoundry (disposición de firmware abierto)", "tools.conv.stock-to-yaml": "Codeplug original a YAML de qdmr (a través de la disposición de RadioFoundry)", "tools.conv.rdt-to-rfoundry": "Archivo del CPS de TYT MD-380 a imagen de codeplug de RadioFoundry", "tools.conv.raw-to-rfoundry": "Imagen de memoria de TYT MD-380 a imagen de codeplug de RadioFoundry", "tools.conv.dm32-stock-to-rfoundry": "Codeplug original de DM-32UV a imagen de codeplug de RadioFoundry (formato de firmware abierto)", "tools.conv.dm32-stock-to-yaml": "Codeplug original de DM-32UV a YAML de qdmr (a través del formato de RadioFoundry)", "tools.conv.dfuse-to-rfoundry": "Codeplug binario de qdmr a codeplug de RadioFoundry", "tools.conv.yaml-to-rfoundry": "YAML de qdmr a imagen de codeplug de RadioFoundry (disposición de firmware abierto)", "tools.conv.rfoundry-to-yaml": "Imagen de codeplug de RadioFoundry a YAML de qdmr", "tools.convert.err.no_spi": "Esta copia de seguridad no tiene una lectura de la flash SPI que cubra el codeplug.", "tools.convert.err.unknown_layout": "El codeplug de esta copia de seguridad tiene una disposición que esta página no puede leer.", "tools.convert.err.not_qdmr": "Este archivo no es un codeplug de qdmr.", "tools.convert.err.bad_yaml": "Este archivo no es YAML válido ({error}).", "tools.convert.err.no_stock": "Este archivo no contiene ningún codeplug original que esta página pueda leer.", "tools.convert.planned": "Previsto"}</script><script type="module" src="../../static/js/tools.js?v=60ee5f14a7"></script>
+</body>
+</html>

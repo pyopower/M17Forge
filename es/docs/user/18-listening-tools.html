@@ -1,0 +1,347 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="es" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ships, aircraft and weather sensors · M17Forge</title>
+<meta name="description" content="Firmware multimodo de código abierto para radios digitales.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="M17Forge">
+<meta property="og:title" content="Ships, aircraft and weather sensors · M17Forge">
+<meta property="og:description" content="Firmware multimodo de código abierto para radios digitales.">
+<meta property="og:url" content="https://pyopower.github.io/M17Forge/es/docs/user/18-listening-tools.html">
+<meta property="og:locale" content="es_ES">
+<meta property="og:image" content="https://pyopower.github.io/M17Forge/static/img/social.png?v=60ee5f14a7">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="Las radios en las que funciona RadioFoundry, cada una con una pantalla distinta.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py eee25685">
+<link rel="alternate" hreflang="en" href="https://pyopower.github.io/M17Forge/docs/user/18-listening-tools.html">
+<link rel="alternate" hreflang="es" href="https://pyopower.github.io/M17Forge/es/docs/user/18-listening-tools.html">
+<link rel="alternate" hreflang="it" href="https://pyopower.github.io/M17Forge/it/docs/user/18-listening-tools.html">
+<link rel="alternate" hreflang="zh" href="https://pyopower.github.io/M17Forge/zh/docs/user/18-listening-tools.html">
+<link rel="alternate" hreflang="x-default" href="https://pyopower.github.io/M17Forge/docs/user/18-listening-tools.html">
+<link rel="icon" href="../../../static/img/icon.svg?v=60ee5f14a7" type="image/svg+xml">
+<link rel="icon" href="../../../static/img/icon-32.png?v=60ee5f14a7" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/apple-touch-icon.png?v=60ee5f14a7">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=60ee5f14a7">
+<link rel="stylesheet" href="../../../static/css/site.css?v=60ee5f14a7">
+<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-doc" data-root="../../../" data-home="../../../es/" data-gl-more="Más">
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../../es/index.html">
+			<img src="../../../static/img/icon.svg?v=60ee5f14a7" alt="" width="28" height="28">
+			<span>M<b style="color:#e60000">17</b>Forge <small class="muted">· based on RadioFoundry</small></span>
+		</a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menú</button>
+		<nav id="site-nav" class="site-nav" aria-label="Principal"><a href="../../../es/radios/index.html">Radios</a><a href="../../../es/features/index.html">Funciones</a><a href="../../../es/flash/index.html">Instalar</a><a href="../../../es/codeplug/index.html">Codeplug</a><a href="../../../es/docs/index.html" aria-current="page">Documentación</a><a href="../../../es/screenshots/index.html">Capturas</a><a href="../../../es/tools/index.html">Herramientas</a><a href="../../../es/support/index.html">Soporte</a></nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="Idioma" title="Idioma">ES</summary><nav aria-label="Idioma"><a href="../../../docs/user/18-listening-tools.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../../es/docs/user/18-listening-tools.html" aria-current="true" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../../it/docs/user/18-listening-tools.html" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../../zh/docs/user/18-listening-tools.html" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="Cambiar entre claro y oscuro" title="Cambiar entre claro y oscuro">◐</button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="Manual del usuario">
+		<p class="eyebrow"><a href="../../../es/docs/index.html">Documentación</a> / Manual del usuario</p>
+		<ul><li><a href="index.html">RadioFoundry User Manual</a></li><li><a href="01-introduction.html">Introduction</a></li><li><a href="02-installing.html">Installing</a></li><li><a href="03-first-boot.html">First Boot</a></li><li><a href="04-programming.html">Programming the Radio</a></li><li><a href="05-keys-and-navigation.html">Keys and Navigation</a></li><li><a href="06-home-screen.html">The Home Screen</a></li><li><a href="07-channels-zones-vfo.html">Channels, Zones and the VFO</a></li><li><a href="08-fm.html">FM</a></li><li><a href="09-dmr.html">DMR</a></li><li><a href="10-messages-and-signaling.html">Messages, Call Alert and Radio Check</a></li><li><a href="11-emergency.html">Emergency</a></li><li><a href="12-scan.html">Scan and Dual Watch</a></li><li><a href="13-aprs.html">APRS</a></li><li><a href="14-hotspot.html">Hotspot Mode</a></li><li><a href="15-usb-network.html">USB Network Mode</a></li><li><a href="16-battery-and-power.html">Battery and Power</a></li><li><a href="17-settings.html">Settings</a></li><li><a href="18-listening-tools.html" aria-current="page">Ships, aircraft and weather sensors</a></li><li><a href="18-moving-from-stock-md380.html">Moving from Stock MD-380 Firmware</a></li><li><a href="18-ook-remote.html">OOK remote controls</a></li><li><a href="18-pager.html">Pager</a></li><li><a href="18-satellite.html">Satellite Tracking</a></li><li><a href="18-tools.html">El menú Herramientas</a></li><li><a href="19-moving-from-stock-dm32.html">Moving from Stock DM-32UV Firmware</a></li><li><a href="20-troubleshooting.html">Troubleshooting</a></li><li><a href="21-faq.html">FAQ</a></li><li><a href="22-glossary.html">Glossary</a></li><li><a href="23-radios.html">Radio Reference</a></li><li><a href="24-tetra.html">TETRA receive</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		<p class="notice">Esta página aún no está traducida; se muestra en inglés.</p>
+		<div lang="en"><!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (c) 2026 M17Forge contributors -->
+<h1 id="ships-aircraft-and-weather-sensors">Ships, aircraft and weather sensors</h1>
+<p>On radios that keep tools in their data flash (<code>CONFIG_APPS</code>, <a href="23-radios.html">radios</a>), the <strong>Tools</strong> menu has
+screens that <abbr class="gl" tabindex="0" title="Receive." data-more="22-glossary.html#t-rx">receive</abbr> data and show it as text, and a receiver of single sideband. Only <a href="#lora-aprs">LoRa APRS</a> <abbr class="gl" tabindex="0" title="Transmit." data-more="22-glossary.html#t-tx">transmits</abbr>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What it hears</th>
+<th>What you need</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Weather 433</strong></td>
+<td>Home weather sensors around 433.92 MHz</td>
+<td>Be within some tens of meters. Most send once a minute</td>
+</tr>
+<tr>
+<td><strong>Ships AIS</strong></td>
+<td>Ships' positions, 161.975 and 162.025 MHz</td>
+<td>The sea in view</td>
+</tr>
+<tr>
+<td><strong>Marine DSC</strong></td>
+<td>Ships' calls on channel 70, 156.525 MHz</td>
+<td>The sea in view. Calls are few</td>
+</tr>
+<tr>
+<td><strong>Aircraft ACARS</strong></td>
+<td>Airliners' text messages, 131 MHz</td>
+<td>Aircraft or an airport in view</td>
+</tr>
+</tbody>
+</table></div>
+<p>While one is open <strong><abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="22-glossary.html#t-dmr">DMR</abbr> voice does not sound</strong>, and the radio does not hear your channel. PTT still transmits, on your
+channel. <strong>Back</strong> closes the tool and everything returns.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Weather 433</th>
+<th>Ships AIS</th>
+<th>Marine DSC</th>
+<th>Aircraft ACARS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Up / Down, knob</td>
+<td>Move the list</td>
+<td>Choose a ship</td>
+<td>Choose a call</td>
+<td>Choose a message</td>
+</tr>
+<tr>
+<td><strong>OK</strong></td>
+<td>Frequency: automatic or a fixed one</td>
+<td>Details</td>
+<td>Details</td>
+<td>The text</td>
+</tr>
+<tr>
+<td><strong>#</strong></td>
+<td></td>
+<td>Channel: both, A or B. In the details, the ship's place as a code for your phone's camera</td>
+<td></td>
+<td>Channel. In the text, the next page</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ships are in order of distance when the radio knows where it is (<a href="17-settings.html#position">Position</a>).</p>
+<p><strong>Marine DSC is not a safety watch.</strong> Don't rely on it for distress calls.</p>
+<h2 id="406-beacons">406 beacons</h2>
+<p><strong>Tools &gt; 406 beacons</strong> hears the distress beacons that ships (EPIRB), aircraft (ELT) and people (PLB) carry, on
+406 MHz. It only listens. A beacon sends for half a second about every 50 seconds, so wait a few minutes.</p>
+<ul>
+<li><strong>Self-test</strong> or <strong>Test</strong>: somebody is checking a beacon. You can read your own this way: do the self-test its manual
+describes, near the radio. <strong>Never turn a beacon on to try it</strong>: that starts a rescue.</li>
+<li><strong>DISTRESS</strong>: not a test. Call the emergency number or the coast guard, and give them the 15 digits and the position
+on the screen.</li>
+</ul>
+<p><strong>OK</strong> opens a beacon and goes back to the list. The number after its kind is its country's, as in an MMSI (224 is
+Spain, 366 the United States). Many beacons send no position, and the newest, second-generation ones are not read.</p>
+<p><strong>This is not a safety watch.</strong> The satellites are. Not tried with a real beacon yet.</p>
+<h2 id="tetrapol">TETRAPOL</h2>
+<p><strong>Tools &gt; TETRAPOL</strong> finds a TETRAPOL network on 390-400 MHz and shows its group calls. It goes to the ones sent in
+clear by itself and plays them. It only listens. Calls marked <strong>Encr.</strong> are encrypted: they are shown, never played.
+On many networks every call is.</p>
+<ol>
+<li>Press <strong>Left</strong> or <strong>Right</strong> to choose how far apart the network's channels are: <strong>10 kHz</strong> (France) or <strong>12.5 kHz</strong> (other countries).
+With the wrong one the calls may show but not be heard.</li>
+<li>Press <strong>#</strong> to search. It takes a few minutes. If you know a control channel, type its frequency instead: 432155 is
+432.155 MHz.</li>
+<li>The calls appear with their group and channel. <strong>&gt;</strong> marks the one you hear. The radio never goes to the encrypted
+ones, so they don't delay the others. While it is on a call it can't hear the rest.</li>
+<li>Choose a call with <strong>Up</strong> and <strong>Down</strong>, and press <strong>OK</strong> to hear only its group. <strong>OK</strong> again: all groups.</li>
+</ol>
+<p>The radio keeps the network, the group and the spacing for the next time.</p>
+<p><strong>The voice.</strong> Three speech tables belong to the TETRAPOL Forum and no image carries them. Before it installs, the web
+installer has a step for them: it links to the Forum's document on Airbus's site and puts the tables into your image on
+your own computer (choose the PDF as it is); it remembers them for the next update. You can go on without the voice: then
+the calls show, and the tool says <strong>No sound: no tables</strong>. A filled image is for your own radio: don't pass it on. On the
+command line: <code>tools/tetrapol_tables.py DOCUMENT.pdf --image IMAGE.bin -o FILLED.bin</code>.</p>
+<p>In many countries, listening to these networks, or telling what you
+hear, is against the law: check yours. It works on air with <abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="22-glossary.html#t-rf">RF</abbr> set-up A and,
+from v26.12.39 on, with set-up B.</p>
+<h2 id="ssb-and-cw">SSB and CW</h2>
+<p><strong>Tools &gt; SSB and CW</strong> plays single sideband voice and Morse, and writes Morse and RTTY as text. It opens on the
+frequency of your channel or <abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="22-glossary.html#t-vfo">VFO</abbr>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Up / Down, knob</td>
+<td>Tune</td>
+</tr>
+<tr>
+<td><strong>OK</strong></td>
+<td>The step: 10 Hz, 100 Hz, 1 kHz or 5 kHz</td>
+</tr>
+<tr>
+<td><strong>#</strong></td>
+<td>USB, LSB, CW or RTTY</td>
+</tr>
+<tr>
+<td>0-9</td>
+<td>Type a frequency, three digits of MHz first: 027555 is 27.555, 1443 is 144.300. <strong>OK</strong> ends it</td>
+</tr>
+<tr>
+<td>Hold <strong>OK</strong></td>
+<td>The memories</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Memories.</strong> The first row saves the frequency you are on, up to 16. Yours follow, then the usual calling
+frequencies of CB, 10 m, 6 m, 2 m and 70 cm. <strong>OK</strong> tunes one, <strong>#</strong> deletes one of yours. They stay after an update.</p>
+<p>Tune until the voice sounds natural. In CW, a station on the frequency sounds at 700 Hz. The radio's antenna is made for
+<abbr class="gl" tabindex="0" title="Very high frequency: 30 to 300 MHz. The amateur 2 m band is VHF." data-more="22-glossary.html#t-vhf">VHF</abbr> and <abbr class="gl" tabindex="0" title="Ultra high frequency: 300 MHz to 3 GHz. The amateur 70 cm band is UHF." data-more="22-glossary.html#t-uhf">UHF</abbr>: on 27, 28 and 50 MHz it hears little without one for the band.</p>
+<p><strong>RTTY</strong> is the amateur one: 45 baud, 170 Hz of shift. Type the frequency the station gives, its upper tone, or open the
+memory 28.085 RTTY. The line over the text shows how far off the station is: tune until it reads near 0 Hz. The tool
+follows a station up to about 50 Hz to either side, and one sent upside down too.</p>
+<h2 id="ft8">FT8</h2>
+<p><strong>Tools &gt; FT8</strong> shows the messages of amateur FT8 stations, every 15 seconds: the report in dB, the text, and at the
+right the kilometers to the station when its message carries a locator and the radio knows its own place. Calls to
+everyone (CQ) are in another color.</p>
+<p><strong>The clock must be right within a second.</strong> The tool takes the time from the GPS when it has a fix. The web
+installer's GPS quick start and an FM station with RDS set the clock too. By hand, in <strong>Tools &gt; Clock</strong>, type the next
+minute and press <strong>OK</strong> as it begins. Once two stations are heard, the tool corrects what is left.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Up / Down, knob</td>
+<td>Move the list</td>
+</tr>
+<tr>
+<td><strong>#</strong></td>
+<td>The log. <strong>#</strong> again: the farthest first</td>
+</tr>
+<tr>
+<td><strong>OK</strong></td>
+<td>The band: 28.074, 50.313, 50.323, 144.174, 432.174, 18.100, 21.074 or 24.915 MHz</td>
+</tr>
+</tbody>
+</table></div>
+<p>FT8 is busiest on 28 and 50 MHz, where the radio needs an antenna for the band.</p>
+<p><strong>The log</strong> keeps each station once a day and band, some 2000 of them, also with the radio switched off. Leave the radio
+listening and look later at how far it heard: it does not switch itself off while the tool is open.</p>
+<h2 id="lora-aprs">LoRa APRS</h2>
+<p><strong>Tools &gt; LoRa <abbr class="gl" tabindex="0" title="Automatic Packet Reporting System: positions and short messages shared between amateur stations." data-more="13-aprs.html">APRS</abbr></strong> shows the amateur stations of the LoRa APRS network on 433.775 MHz, sends your position there and
+exchanges short messages. You need an amateur license and your callsign in the radio (<a href="13-aprs.html">APRS</a>). It works
+only while the tool is open.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>In the list</th>
+<th>In a station's text</th>
+<th>In the menu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Up / Down, knob</td>
+<td>Choose a station</td>
+<td></td>
+<td>Choose a row</td>
+</tr>
+<tr>
+<td><strong>OK</strong></td>
+<td>Its text</td>
+<td>Back to the list</td>
+<td>Change it, send or open</td>
+</tr>
+<tr>
+<td><strong>#</strong></td>
+<td>The menu</td>
+<td>Write to that station</td>
+<td>Back to the list</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>PTT</strong> sends your position at once while the tool is on the screen, if there is a position; it doesn't talk on your
+channel there. With <strong>Lock PTT</strong> on and the keys locked it does nothing.</li>
+<li><strong>Send position now</strong> sends one beacon. <strong>Interval</strong> sends them by itself: every 2 to 30 minutes, or <strong>On foot</strong>,
+<strong>Bicycle</strong> or <strong>Car</strong>, more often the faster you go and when you turn, and every 15 minutes standing still.</li>
+<li><strong>In background</strong> goes on sending your position at that interval with the tool closed, on any channel and mode. It
+waits until the radio has been quiet for 5 seconds, so it never cuts a call. During the 2 to 5 seconds of each beacon
+you don't hear your channel and the keys don't answer; <strong>PTT</strong> stops it, and it is sent later. It also waits while
+another tool is listening or the monitor is on. A dark screen stays dark; the red and
+green LEDs light together. Messages still need the tool open.</li>
+<li><strong>Comment</strong>, up to 40 characters, goes with the position, in every beacon or one of several (<strong>Comment every</strong>). A
+shorter packet leaves the channel free for others: every 5 characters are 0.16 s.</li>
+<li><strong>Battery voltage</strong> adds it after the comment, as <code>M17Forge 7.9V</code>.</li>
+<li><strong>Messages</strong> has those received; <strong>#</strong> on one answers it. The line on top follows yours: <code>1/3</code> is the first of three
+tries, <code>OK</code> means it was received. Leaving the tool gives up one still under way.</li>
+<li><strong>Path</strong> <code>WIDE1-1</code> lets one gateway or digipeater repeat you. <strong>Frequency</strong> steps through 433.775 MHz (Europe),
+439.9125 MHz (United Kingdom) and <strong>Custom</strong>: on Custom, type a frequency between 430 and 440 MHz and press <strong>OK</strong>
+(<strong>Back</strong> with nothing typed returns to 433.775).</li>
+</ul>
+<p>The radio has no LoRa chip and sees a part of the signal only, so <strong>it hears less far than a LoRa tracker</strong>; its
+transmissions are normal ones. While it sends, 2 to 5 seconds, it does nothing else. Tested with a LoRa APRS gateway at
+500 mW; the higher power levels are not tried yet.</p>
+<h2 id="take-it-to-your-computer">Take it to your computer</h2>
+<p>SSTV keeps its last 12 pictures and FT8 its log. The site's <strong>Tools &gt; What your radio heard</strong> page reads both over the
+cable. It saves the pictures as PNG and the log as ADIF or <abbr class="gl" tabindex="0" title="Comma separated values: a table as plain text, as programming software exports it." data-more="22-glossary.html#t-csv">CSV</abbr>, makes an image of your farthest stations to share, and
+can empty the radio.</p>
+<h2 id="the-tool-doesnt-open">The tool doesn't open</h2>
+<p>The tools belong to one firmware version. The web installer loads them after the firmware. If the radio says
+<strong>The tools are of another version</strong> or <strong>Install the tools again</strong>, run the web installer's update again and
+keep the page open and the cable in until it says the tools are loaded.</p>
+<p>A radio next to a computer or a charger hears much less: move it away, near a window or outdoors.</p>
+</div>
+		<nav class="prev-next"><a class="prev" href="17-settings.html">Settings</a><a class="next" href="18-moving-from-stock-md380.html">Moving from Stock MD-380 Firmware</a></nav>
+		<p class="muted small"><a href="https://github.com/pyopower/M17Forge/blob/main/docs/user/18-listening-tools.md">Ver el código fuente de esta página</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="En esta página">
+		<p class="eyebrow">En esta página</p>
+		<ul><li class="l2"><a href="#406-beacons">406 beacons</a></li><li class="l2"><a href="#tetrapol">TETRAPOL</a></li><li class="l2"><a href="#ssb-and-cw">SSB and CW</a></li><li class="l2"><a href="#ft8">FT8</a></li><li class="l2"><a href="#lora-aprs">LoRa APRS</a></li><li class="l2"><a href="#take-it-to-your-computer">Take it to your computer</a></li><li class="l2"><a href="#the-tool-doesnt-open">The tool doesn&#x27;t open</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer">
+	<div class="wrap footer-help">
+		<a class="help-card" href="https://t.me/+LKcCbWGRnoU4ODg0" target="_blank" rel="noopener">
+			<span class="icon icon-telegram help-card-icon" aria-hidden="true"></span>
+			<span><strong>Únete a la comunidad de M17Forge</strong><span class="small muted">Preguntas, ayuda con tu radio y novedades, en Telegram.</span></span>
+		</a>
+		<a class="help-card" href="https://github.com/pyopower/M17Forge/issues/new/choose" target="_blank" rel="noopener">
+			<span class="icon icon-github help-card-icon" aria-hidden="true"></span>
+			<span><strong>¿Encontraste un error? ¿Quieres que tu radio sea compatible?</strong><span class="small muted">Abre un issue en GitHub.</span></span>
+		</a>
+		<div class="help-card share-card">
+			<div>
+				<strong>Comparte M17Forge</strong>
+				<div class="share-links" data-url="https://pyopower.github.io/M17Forge/es/">
+					<button type="button" class="share-native" hidden>Compartir…</button>
+					<a href="https://wa.me/?text=https://pyopower.github.io/M17Forge/es/" target="_blank" rel="noopener">WhatsApp</a>
+					<a href="https://t.me/share/url?url=https://pyopower.github.io/M17Forge/es/" target="_blank" rel="noopener">Telegram</a>
+					<a href="https://www.facebook.com/sharer/sharer.php?u=https://pyopower.github.io/M17Forge/es/" target="_blank" rel="noopener">Facebook</a>
+					<a href="https://x.com/intent/post?url=https://pyopower.github.io/M17Forge/es/" target="_blank" rel="noopener">X</a>
+					<button type="button" class="share-copy" data-done="Copiado" hidden>Copiar enlace</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+	<p class="wrap small muted">M17Forge es un proyecto independiente, sin afiliación con la M17 Foundation ni el M17 Project, ni con su respaldo. Se ofrece tal cual, sin garantía: lo usas bajo tu responsabilidad. <a href="../../../es/flash/index.html#disclaimer">Aviso legal</a></p>
+	<div class="wrap footer-row">
+		<p>RadioFoundry tiene licencia MIT · <a href="https://github.com/pyopower/M17Forge">Código fuente</a> · <a href="https://t.me/+LKcCbWGRnoU4ODg0" target="_blank" rel="noopener">Comunidad</a> · <a href="../../../es/docs/index.html">Documentación</a></p>
+		<p class="build-stamp"><a href="https://github.com/pyopower/M17Forge/releases/tag/v26.12.49">Firmware v26.12.49</a> · <a href="https://github.com/pyopower/M17Forge/releases">Registro de cambios</a> · <a href="https://github.com/pyopower/M17Forge/commit/eee25685c3ddad7c8e1e60a3f48068abaebdb875">eee25685</a> · <time datetime="2027-01-02T18:42Z">2027-01-02 18:42 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../../static/js/site.js?v=60ee5f14a7"></script>
+
+</body>
+</html>

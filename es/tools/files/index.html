@@ -1,0 +1,134 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="es" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lo que ha oído tu radio · M17Forge</title>
+<meta name="description" content="Firmware multimodo de código abierto para radios digitales.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="M17Forge">
+<meta property="og:title" content="Lo que ha oído tu radio · M17Forge">
+<meta property="og:description" content="Firmware multimodo de código abierto para radios digitales.">
+<meta property="og:url" content="https://pyopower.github.io/M17Forge/es/tools/files/">
+<meta property="og:locale" content="es_ES">
+<meta property="og:image" content="https://pyopower.github.io/M17Forge/static/img/social.png?v=60ee5f14a7">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="Las radios en las que funciona RadioFoundry, cada una con una pantalla distinta.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py eee25685">
+<link rel="alternate" hreflang="en" href="https://pyopower.github.io/M17Forge/tools/files/">
+<link rel="alternate" hreflang="es" href="https://pyopower.github.io/M17Forge/es/tools/files/">
+<link rel="alternate" hreflang="it" href="https://pyopower.github.io/M17Forge/it/tools/files/">
+<link rel="alternate" hreflang="zh" href="https://pyopower.github.io/M17Forge/zh/tools/files/">
+<link rel="alternate" hreflang="x-default" href="https://pyopower.github.io/M17Forge/tools/files/">
+<link rel="icon" href="../../../static/img/icon.svg?v=60ee5f14a7" type="image/svg+xml">
+<link rel="icon" href="../../../static/img/icon-32.png?v=60ee5f14a7" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/apple-touch-icon.png?v=60ee5f14a7">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=60ee5f14a7">
+<link rel="stylesheet" href="../../../static/css/site.css?v=60ee5f14a7">
+<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-tools" data-root="../../../" data-home="../../../es/" data-gl-more="Más">
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../../es/index.html">
+			<img src="../../../static/img/icon.svg?v=60ee5f14a7" alt="" width="28" height="28">
+			<span>M<b style="color:#e60000">17</b>Forge <small class="muted">· based on RadioFoundry</small></span>
+		</a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menú</button>
+		<nav id="site-nav" class="site-nav" aria-label="Principal"><a href="../../../es/radios/index.html">Radios</a><a href="../../../es/features/index.html">Funciones</a><a href="../../../es/flash/index.html">Instalar</a><a href="../../../es/codeplug/index.html">Codeplug</a><a href="../../../es/docs/index.html">Documentación</a><a href="../../../es/screenshots/index.html">Capturas</a><a href="../../../es/tools/index.html" aria-current="page">Herramientas</a><a href="../../../es/support/index.html">Soporte</a></nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="Idioma" title="Idioma">ES</summary><nav aria-label="Idioma"><a href="../../../tools/files/index.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../../es/tools/files/index.html" aria-current="true" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../../it/tools/files/index.html" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../../zh/tools/files/index.html" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="Cambiar entre claro y oscuro" title="Cambiar entre claro y oscuro">◐</button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (c) 2026 M17Forge contributors -->
+<section class="wrap section page-head">
+	<p class="eyebrow"><a href="../../../es/tools/index.html">Herramientas</a></p>
+	<h1>Lo que ha oído tu radio</h1>
+	<p class="lead">La herramienta SSTV guarda las 12 últimas imágenes y la de FT8 unas 2000 estaciones; lo más antiguo deja sitio a lo nuevo. Esta página las saca de la radio por el cable. No se envía nada a ningún otro sitio.</p>
+</section>
+<section class="wrap section satellite-tle" id="radio-files">
+	<div class="tle-submit-actions">
+		<button class="btn" type="button" id="files-read">Leer de la radio</button>
+	</div>
+	<p id="files-status" class="small muted" role="status" aria-live="polite">Conecta la radio con su cable.</p>
+	<div id="files-pictures" hidden>
+		<h2>SSTV</h2>
+		<div class="files-pictures"></div>
+	</div>
+	<div id="files-log" hidden>
+		<h2>FT8</h2>
+		<p id="files-count"></p>
+		<label class="tle-provider">
+			<span>Tu locator, para las distancias (4 caracteres)</span>
+			<input id="files-home" type="text" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="JN11">
+		</label>
+		<div class="tle-submit-actions">
+			<button class="btn" type="button" id="files-adif">ADIF</button>
+			<button class="btn" type="button" id="files-csv">CSV</button>
+			<button class="btn" type="button" id="files-card" disabled>Imagen para compartir</button>
+		</div>
+		<p class="small muted">Son estaciones oídas, no contactos: el archivo ADIF las marca así (SWL). Sus horas suponen que el reloj de la radio está en la zona horaria de este equipo.</p>
+	</div>
+	<div id="files-groups" hidden>
+		<h2>Grupos TETRA</h2>
+		<p class="small muted">Los grupos que guarda tu radio: ponles nombre, añade o borra, y después escribe la lista. Cuáles están marcados se elige en la radio. Red: MCC/MNC, vacía para todas. Los grupos oídos desde que leíste la lista se conservan. Uno marcado que borres vuelve mientras no lo desmarques en la radio.</p>
+		<div class="tle-submit-actions">
+			<button class="btn" type="button" id="files-groups-add">Añadir un grupo</button>
+			<button class="btn" type="button" id="files-groups-write">Escribir la lista en la radio</button>
+		</div>
+		<div style="overflow-x:auto">
+			<table>
+				<thead><tr><th>Número</th><th>Nombre</th><th>Red</th><th></th></tr></thead>
+				<tbody id="files-groups-list"></tbody>
+			</table>
+		</div>
+	</div>
+	<div id="files-clear" class="tle-submit-actions" hidden>
+		<button class="btn" type="button">Borrarlas de la radio</button>
+	</div>
+</section>
+
+</main>
+<footer class="site-footer">
+	<div class="wrap footer-help">
+		<a class="help-card" href="https://t.me/+LKcCbWGRnoU4ODg0" target="_blank" rel="noopener">
+			<span class="icon icon-telegram help-card-icon" aria-hidden="true"></span>
+			<span><strong>Únete a la comunidad de M17Forge</strong><span class="small muted">Preguntas, ayuda con tu radio y novedades, en Telegram.</span></span>
+		</a>
+		<a class="help-card" href="https://github.com/pyopower/M17Forge/issues/new/choose" target="_blank" rel="noopener">
+			<span class="icon icon-github help-card-icon" aria-hidden="true"></span>
+			<span><strong>¿Encontraste un error? ¿Quieres que tu radio sea compatible?</strong><span class="small muted">Abre un issue en GitHub.</span></span>
+		</a>
+		<div class="help-card share-card">
+			<div>
+				<strong>Comparte M17Forge</strong>
+				<div class="share-links" data-url="https://pyopower.github.io/M17Forge/es/">
+					<button type="button" class="share-native" hidden>Compartir…</button>
+					<a href="https://wa.me/?text=https://pyopower.github.io/M17Forge/es/" target="_blank" rel="noopener">WhatsApp</a>
+					<a href="https://t.me/share/url?url=https://pyopower.github.io/M17Forge/es/" target="_blank" rel="noopener">Telegram</a>
+					<a href="https://www.facebook.com/sharer/sharer.php?u=https://pyopower.github.io/M17Forge/es/" target="_blank" rel="noopener">Facebook</a>
+					<a href="https://x.com/intent/post?url=https://pyopower.github.io/M17Forge/es/" target="_blank" rel="noopener">X</a>
+					<button type="button" class="share-copy" data-done="Copiado" hidden>Copiar enlace</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+	<p class="wrap small muted">M17Forge es un proyecto independiente, sin afiliación con la M17 Foundation ni el M17 Project, ni con su respaldo. Se ofrece tal cual, sin garantía: lo usas bajo tu responsabilidad. <a href="../../../es/flash/index.html#disclaimer">Aviso legal</a></p>
+	<div class="wrap footer-row">
+		<p>RadioFoundry tiene licencia MIT · <a href="https://github.com/pyopower/M17Forge">Código fuente</a> · <a href="https://t.me/+LKcCbWGRnoU4ODg0" target="_blank" rel="noopener">Comunidad</a> · <a href="../../../es/docs/index.html">Documentación</a></p>
+		<p class="build-stamp"><a href="https://github.com/pyopower/M17Forge/releases/tag/v26.12.49">Firmware v26.12.49</a> · <a href="https://github.com/pyopower/M17Forge/releases">Registro de cambios</a> · <a href="https://github.com/pyopower/M17Forge/commit/eee25685c3ddad7c8e1e60a3f48068abaebdb875">eee25685</a> · <time datetime="2027-01-02T18:42Z">2027-01-02 18:42 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../../static/js/site.js?v=60ee5f14a7"></script>
+<script id="i18n" type="application/json">{"tools.files.title": "Lo que ha oído tu radio", "tools.files.card_text": "Descarga las imágenes SSTV y las estaciones FT8 que ha guardado tu radio, y pon nombre a sus grupos TETRA.", "tools.files.text": "La herramienta SSTV guarda las 12 últimas imágenes y la de FT8 unas 2000 estaciones; lo más antiguo deja sitio a lo nuevo. Esta página las saca de la radio por el cable. No se envía nada a ningún otro sitio.", "tools.files.read": "Leer de la radio", "tools.files.save": "Guardar en PNG", "tools.files.home": "Tu locator, para las distancias (4 caracteres)", "tools.files.card": "Imagen para compartir", "tools.files.card_title": "Las estaciones FT8 más lejanas que he oído", "tools.files.card_by": "Recibidas con un walkie y M17Forge", "tools.files.count": "{n} anotaciones, {calls} estaciones.", "tools.files.heard": "Son estaciones oídas, no contactos: el archivo ADIF las marca así (SWL). Sus horas suponen que el reloj de la radio está en la zona horaria de este equipo.", "tools.files.clear": "Borrarlas de la radio", "tools.files.clear_ask": "¿Borrar las imágenes y las estaciones de la radio? Guárdalas antes.", "tools.files.groups.title": "Grupos TETRA", "tools.files.groups.help": "Los grupos que guarda tu radio: ponles nombre, añade o borra, y después escribe la lista. Cuáles están marcados se elige en la radio. Red: MCC/MNC, vacía para todas. Los grupos oídos desde que leíste la lista se conservan. Uno marcado que borres vuelve mientras no lo desmarques en la radio.", "tools.files.groups.add": "Añadir un grupo", "tools.files.groups.write": "Escribir la lista en la radio", "tools.files.groups.number": "Número", "tools.files.groups.name": "Nombre", "tools.files.groups.network": "Red", "tools.files.groups.delete": "Borrar", "tools.files.groups.err.full": "hay más de 256 grupos", "tools.files.groups.err.number": "el número de un grupo va de 1 a 16777214", "tools.files.groups.err.network": "una red es MCC/MNC, como 214/1, o vacía", "tools.files.groups.err.name": "un nombre es demasiado largo (12 caracteres)", "tools.files.groups.err.twice": "un grupo está repetido", "tools.files.status.writing": "Escribiendo la lista…", "tools.files.status.written": "Escrita en la radio.", "tools.files.status.pick": "Conecta la radio con su cable.", "tools.files.status.connecting": "Elige el puerto de la radio…", "tools.files.status.reading": "Leyendo: {n} %", "tools.files.status.done": "Listo. Guarda lo que quieras conservar.", "tools.files.status.empty": "La radio aún no ha guardado nada.", "tools.files.status.cleared": "Borradas de la radio.", "tools.files.status.failed": "No ha funcionado: {error}", "tools.files.status.not_found": "Ese puerto no responde como una radio con M17Forge. Revisa la radio y el cable e inténtalo de nuevo.", "tools.files.status.unsupported": "Esta radio no guarda nada de esto, o su firmware es anterior: actualízalo antes.", "flash.err.load": "La utilidad de programación de radios no se cargó por completo. Recarga la página.", "flash.err.no_device": "No se seleccionó ninguna radio. Vuelve a intentarlo y selecciona la radio en la lista del navegador. Si no aparece, verifica el cable y que la radio esté encendida.", "flash.err.disconnected": "La radio se desconectó. Revisa el cable y que la radio esté encendida, y vuelve a intentarlo.", "flash.err.port_open": "El puerto de la radio ya está abierto, en otra pestaña u otro programa. Ciérralo y vuelve a intentarlo.", "flash.err.not_allowed": "El navegador no permitió el acceso a la radio. Haz clic de nuevo en el botón.", "flash.err.port_busy": "El puerto serie de la radio está en uso. Cierra cualquier otro programa que use la radio (el CPS del fabricante, qdmr, otra pestaña de esta página) y vuelve a intentarlo.", "flash.err.usb_busy": "La conexión USB de la radio está en uso o no está permitida. Cierra cualquier otro programa que use la radio y vuelve a intentarlo. En Windows, el bootloader puede necesitar su controlador; en Linux, el usuario necesita acceso al dispositivo USB.", "flash.err.connection_lost": "Se perdió la conexión con la radio. Revisa el cable y que la radio esté encendida, y vuelve a intentarlo.", "flash.err.usb_chip": "El chip USB-serie de este cable aún no funciona en Chrome para Android. Usa un cable con chip FTDI, el puerto USB propio de la radio o una computadora.", "flash.err.download": "Una descarga no se completó. Revisa la conexión a internet y recarga la página; una extensión del navegador que bloquea solicitudes también puede causarlo.", "flash.err.security": "El navegador bloqueó el acceso USB. Abre la utilidad de programación de radios mediante HTTPS.", "flash.err.gesture": "El navegador muestra la lista de puertos solo justo después de un clic, y este tardó demasiado. Haz clic en el botón otra vez.", "flash.err.no_serial": "Este navegador no puede comunicarse con la radio. Usa Chrome o Edge.", "flash.err.no_usb": "Este navegador no puede instalar firmware por USB. Usa Chrome o Edge.", "flash.err.no_answer": "La radio no respondió. Verifica que el cable esté bien conectado, que la radio esté encendida y ejecutando M17Forge, y que ningún otro programa o pestaña del navegador esté usando la radio. Luego vuelve a intentarlo.", "flash.err.rom_no_ack": "La ROM de arranque de la radio dejó de aceptar el cargador. La causa habitual es la conexión del cable: inserta el conector por completo en el jack y usa un puerto USB de la propia computadora en lugar de un hub. Luego apaga la radio y elige Reintentar.", "flash.err.build_mismatch": "La versión de firmware que se está compilando no conoce una opción o función que pidió esta página. Recarga la página y vuelve a intentarlo. Si vuelve a ocurrir, desactiva esa función o compila la versión más reciente.", "flash.err.openfw": "Esta radio ejecuta otro firmware abierto, o una compilación de M17Forge sin el enlace de depuración.", "flash.err.rfoundry_nodebug": "La radio ejecuta la compilación de M17Forge recién instalada, pero esa compilación no tiene enlace de depuración. La utilidad de programación de radios necesita el enlace de depuración para comprobar la radio y hacer una copia de seguridad.", "flash.err.rfoundry_nodebug_next": "Para comprobar la radio o hacer una copia de seguridad aquí, instala de nuevo con el enlace de depuración activado.", "flash.err.not_rfoundry": "Algo respondió en este puerto, pero no es M17Forge. Es posible que la radio aún ejecute su firmware original u otro firmware, o que se haya elegido el puerto de otro dispositivo.", "flash.err.unknown_board": "La radio se identifica como “{board}”, que esta página no conoce. Vuelve a cargar la página para obtener la última versión. Si la radio sigue sin reconocerse, informa del problema.", "flash.err.wrong_board": "La radio indica que es una {board}, no una {name}. Vuelve al primer paso y selecciona la radio que está conectada.", "flash.err.not_in_bootloader": "La radio no está en modo de actualización. Apágala, ponla en modo de actualización como indican los pasos y vuelve a intentarlo.", "flash.err.normal_mode": "La radio está encendida en modo normal, no en modo de actualización. Escribir ahora podría dañar su bootloader, así que no se ha enviado nada. Apágala, ponla en modo de actualización como indican los pasos y vuelve a intentarlo.", "flash.err.need_stock_for_key": "Selecciona primero tu archivo de firmware original. La utilidad de programación de radios lo necesita para desbloquear el modo de actualización.", "flash.err.codec_only_key": "{file} es firmware de {radio}. Aporta el códec de esta radio, pero no su clave de bootloader, que necesita el modo de actualización. Lee primero el firmware de la radio (copia de seguridad de \"otro firmware abierto\"), o selecciona en su lugar un archivo de firmware de {board}, que aporta ambos.", "flash.err.stock_as_image": "Ese es un archivo de firmware original, no una imagen de M17Forge. Elige una compilación arriba; el paso del códec pide el archivo de firmware original cuando lo necesita.", "flash.err.wrong_option": "La radio indica que es una {board}, así que su {option} es {value}. Vuelve al paso de compilación y selecciona esa opción."}</script><script type="module" src="../../../static/js/filestool.js?v=60ee5f14a7"></script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What your radio heard · M17Forge</title>
+<meta name="description" content="Open-source multi-mode firmware for digital radios.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="M17Forge">
+<meta property="og:title" content="What your radio heard · M17Forge">
+<meta property="og:description" content="Open-source multi-mode firmware for digital radios.">
+<meta property="og:url" content="https://pyopower.github.io/M17Forge/tools/files/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://pyopower.github.io/M17Forge/static/img/social.png?v=60ee5f14a7">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="The radios RadioFoundry runs on, each showing a different screen.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py eee25685">
+<link rel="alternate" hreflang="en" href="https://pyopower.github.io/M17Forge/tools/files/">
+<link rel="alternate" hreflang="es" href="https://pyopower.github.io/M17Forge/es/tools/files/">
+<link rel="alternate" hreflang="it" href="https://pyopower.github.io/M17Forge/it/tools/files/">
+<link rel="alternate" hreflang="zh" href="https://pyopower.github.io/M17Forge/zh/tools/files/">
+<link rel="alternate" hreflang="x-default" href="https://pyopower.github.io/M17Forge/tools/files/">
+<link rel="icon" href="../../static/img/icon.svg?v=60ee5f14a7" type="image/svg+xml">
+<link rel="icon" href="../../static/img/icon-32.png?v=60ee5f14a7" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../static/img/apple-touch-icon.png?v=60ee5f14a7">
+<link rel="stylesheet" href="../../static/css/tokens.css?v=60ee5f14a7">
+<link rel="stylesheet" href="../../static/css/site.css?v=60ee5f14a7">
+<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-tools" data-root="../../" data-home="../../" data-gl-more="More">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../index.html">
+			<img src="../../static/img/icon.svg?v=60ee5f14a7" alt="" width="28" height="28">
+			<span>M<b style="color:#e60000">17</b>Forge <small class="muted">· based on RadioFoundry</small></span>
+		</a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+		<nav id="site-nav" class="site-nav" aria-label="Main"><a href="../../radios/index.html">Radios</a><a href="../../features/index.html">Features</a><a href="../../flash/index.html">Install</a><a href="../../codeplug/index.html">Codeplug</a><a href="../../docs/index.html">Docs</a><a href="../../screenshots/index.html">Screenshots</a><a href="../../tools/index.html" aria-current="page">Tools</a><a href="../../support/index.html">Support</a></nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="Language" title="Language">EN</summary><nav aria-label="Language"><a href="../../tools/files/index.html" aria-current="true" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../es/tools/files/index.html" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../it/tools/files/index.html" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../zh/tools/files/index.html" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="Switch light and dark" title="Switch light and dark">◐</button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (c) 2026 M17Forge contributors -->
+<section class="wrap section page-head">
+	<p class="eyebrow"><a href="../../tools/index.html">Tools</a></p>
+	<h1>What your radio heard</h1>
+	<p class="lead">The SSTV tool keeps the last 12 pictures and the FT8 tool some 2000 stations, the oldest replaced by the newest. This page takes them off the radio over the cable. Nothing is sent anywhere else.</p>
+</section>
+<section class="wrap section satellite-tle" id="radio-files">
+	<div class="tle-submit-actions">
+		<button class="btn" type="button" id="files-read">Read from the radio</button>
+	</div>
+	<p id="files-status" class="small muted" role="status" aria-live="polite">Connect the radio with its cable.</p>
+	<div id="files-pictures" hidden>
+		<h2>SSTV</h2>
+		<div class="files-pictures"></div>
+	</div>
+	<div id="files-log" hidden>
+		<h2>FT8</h2>
+		<p id="files-count"></p>
+		<label class="tle-provider">
+			<span>Your locator, for the distances (4 characters)</span>
+			<input id="files-home" type="text" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="JN11">
+		</label>
+		<div class="tle-submit-actions">
+			<button class="btn" type="button" id="files-adif">ADIF</button>
+			<button class="btn" type="button" id="files-csv">CSV</button>
+			<button class="btn" type="button" id="files-card" disabled>Image to share</button>
+		</div>
+		<p class="small muted">These are stations heard, not contacts: the ADIF file marks them so (SWL). Its times take the radio&#x27;s clock to be in this computer&#x27;s time zone.</p>
+	</div>
+	<div id="files-groups" hidden>
+		<h2>TETRA groups</h2>
+		<p class="small muted">The groups your radio keeps: give them names, add or delete them, then write the list. Which ones are marked is chosen on the radio. Network: MCC/MNC, empty for every one. Groups heard since you read the list are kept. A marked one that you delete comes back until it is unmarked on the radio.</p>
+		<div class="tle-submit-actions">
+			<button class="btn" type="button" id="files-groups-add">Add a group</button>
+			<button class="btn" type="button" id="files-groups-write">Write the list to the radio</button>
+		</div>
+		<div style="overflow-x:auto">
+			<table>
+				<thead><tr><th>Number</th><th>Name</th><th>Network</th><th></th></tr></thead>
+				<tbody id="files-groups-list"></tbody>
+			</table>
+		</div>
+	</div>
+	<div id="files-clear" class="tle-submit-actions" hidden>
+		<button class="btn" type="button">Delete them from the radio</button>
+	</div>
+</section>
+
+</main>
+<footer class="site-footer">
+	<div class="wrap footer-help">
+		<a class="help-card" href="https://t.me/+LKcCbWGRnoU4ODg0" target="_blank" rel="noopener">
+			<span class="icon icon-telegram help-card-icon" aria-hidden="true"></span>
+			<span><strong>Join the M17Forge community</strong><span class="small muted">Questions, help with your radio and news, on Telegram.</span></span>
+		</a>
+		<a class="help-card" href="https://github.com/pyopower/M17Forge/issues/new/choose" target="_blank" rel="noopener">
+			<span class="icon icon-github help-card-icon" aria-hidden="true"></span>
+			<span><strong>Found a bug? Want your radio supported?</strong><span class="small muted">Open an issue on GitHub.</span></span>
+		</a>
+		<div class="help-card share-card">
+			<div>
+				<strong>Share M17Forge</strong>
+				<div class="share-links" data-url="https://pyopower.github.io/M17Forge/">
+					<button type="button" class="share-native" hidden>Share…</button>
+					<a href="https://wa.me/?text=https://pyopower.github.io/M17Forge/" target="_blank" rel="noopener">WhatsApp</a>
+					<a href="https://t.me/share/url?url=https://pyopower.github.io/M17Forge/" target="_blank" rel="noopener">Telegram</a>
+					<a href="https://www.facebook.com/sharer/sharer.php?u=https://pyopower.github.io/M17Forge/" target="_blank" rel="noopener">Facebook</a>
+					<a href="https://x.com/intent/post?url=https://pyopower.github.io/M17Forge/" target="_blank" rel="noopener">X</a>
+					<button type="button" class="share-copy" data-done="Copied" hidden>Copy link</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+	<p class="wrap small muted">M17Forge is an independent project, not affiliated with or endorsed by the M17 Foundation or the M17 Project. Provided as is, without warranty: you use it at your own risk. <a href="../../flash/index.html#disclaimer">Disclaimer</a></p>
+	<div class="wrap footer-row">
+		<p>RadioFoundry is MIT licensed · <a href="https://github.com/pyopower/M17Forge">Source Code</a> · <a href="https://t.me/+LKcCbWGRnoU4ODg0" target="_blank" rel="noopener">Community</a> · <a href="../../docs/index.html">Docs</a></p>
+		<p class="build-stamp"><a href="https://github.com/pyopower/M17Forge/releases/tag/v26.12.49">Firmware v26.12.49</a> · <a href="https://github.com/pyopower/M17Forge/releases">Changelog</a> · <a href="https://github.com/pyopower/M17Forge/commit/eee25685c3ddad7c8e1e60a3f48068abaebdb875">eee25685</a> · <time datetime="2027-01-02T18:42Z">2027-01-02 18:42 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../static/js/site.js?v=60ee5f14a7"></script>
+<script id="i18n" type="application/json">{"tools.files.title": "What your radio heard", "tools.files.card_text": "Download the SSTV pictures and the FT8 stations your radio has kept, and name its TETRA groups.", "tools.files.text": "The SSTV tool keeps the last 12 pictures and the FT8 tool some 2000 stations, the oldest replaced by the newest. This page takes them off the radio over the cable. Nothing is sent anywhere else.", "tools.files.read": "Read from the radio", "tools.files.save": "Save as PNG", "tools.files.home": "Your locator, for the distances (4 characters)", "tools.files.card": "Image to share", "tools.files.card_title": "The farthest FT8 stations I heard", "tools.files.card_by": "Heard with a handheld and M17Forge", "tools.files.count": "{n} entries, {calls} stations.", "tools.files.heard": "These are stations heard, not contacts: the ADIF file marks them so (SWL). Its times take the radio's clock to be in this computer's time zone.", "tools.files.clear": "Delete them from the radio", "tools.files.clear_ask": "Delete the pictures and the stations from the radio? Save them first.", "tools.files.groups.title": "TETRA groups", "tools.files.groups.help": "The groups your radio keeps: give them names, add or delete them, then write the list. Which ones are marked is chosen on the radio. Network: MCC/MNC, empty for every one. Groups heard since you read the list are kept. A marked one that you delete comes back until it is unmarked on the radio.", "tools.files.groups.add": "Add a group", "tools.files.groups.write": "Write the list to the radio", "tools.files.groups.number": "Number", "tools.files.groups.name": "Name", "tools.files.groups.network": "Network", "tools.files.groups.delete": "Delete", "tools.files.groups.err.full": "there are more than 256 groups", "tools.files.groups.err.number": "a group's number goes from 1 to 16777214", "tools.files.groups.err.network": "a network is MCC/MNC, such as 214/1, or empty", "tools.files.groups.err.name": "a name is too long (12 characters)", "tools.files.groups.err.twice": "a group is there twice", "tools.files.status.writing": "Writing the list…", "tools.files.status.written": "Written to the radio.", "tools.files.status.pick": "Connect the radio with its cable.", "tools.files.status.connecting": "Choose the radio's port…", "tools.files.status.reading": "Reading: {n} %", "tools.files.status.done": "Done. Save what you want to keep.", "tools.files.status.empty": "The radio has kept nothing yet.", "tools.files.status.cleared": "Deleted from the radio.", "tools.files.status.failed": "It didn't work: {error}", "tools.files.status.not_found": "That port did not answer as an M17Forge radio. Check the radio and the cable, then try again.", "tools.files.status.unsupported": "This radio keeps none of this, or its firmware is older: update it first.", "flash.err.load": "The radio programming utility did not load completely. Reload the page.", "flash.err.no_device": "No radio was selected. Try again and select the radio in the browser's list. If it is not listed, check the cable and that the radio is on.", "flash.err.disconnected": "The radio was disconnected. Check the cable and that the radio is on, then try again.", "flash.err.port_open": "The radio's port is already open, in another tab or another program. Close it and try again.", "flash.err.not_allowed": "The browser did not allow access to the radio. Click the button again.", "flash.err.port_busy": "The radio's serial port is in use. Close any other program that uses the radio (the manufacturer's CPS, qdmr, another tab of this page), then try again.", "flash.err.usb_busy": "The radio's USB connection is in use or not permitted. Close any other program that uses the radio, then try again. On Windows the bootloader may need its driver; on Linux your user needs access to the USB device.", "flash.err.connection_lost": "The connection to the radio was lost. Check the cable and that the radio is on, then try again.", "flash.err.usb_chip": "This cable's USB-serial chip doesn't work in Chrome on Android yet. Use a cable with an FTDI chip, the radio's own USB port, or a computer.", "flash.err.download": "A download did not complete. Check the internet connection and reload the page; a browser extension that blocks requests can also cause this.", "flash.err.security": "The browser blocked USB access. Open the radio programming utility over HTTPS.", "flash.err.gesture": "The browser shows the list of ports only right after a click, and this one took too long. Click the button again.", "flash.err.no_serial": "This browser cannot communicate with the radio. Use Chrome or Edge.", "flash.err.no_usb": "This browser cannot install firmware over USB. Use Chrome or Edge.", "flash.err.no_answer": "The radio did not respond. Check that the cable is plugged in fully, that the radio is on and running M17Forge, and that no other program or browser tab is using the radio. Then try again.", "flash.err.rom_no_ack": "The radio's boot ROM stopped taking the loader. The cable connection is the usual cause: push the plug fully into the jack and use a USB port on the computer itself rather than a hub. Then turn the radio off and choose Try Again.", "flash.err.build_mismatch": "The firmware version being built does not know an option or feature this page asked for. Reload the page and try again. If it happens again, turn that feature off or build the latest version.", "flash.err.openfw": "This radio runs another open firmware, or a M17Forge build without the debug link.", "flash.err.rfoundry_nodebug": "The radio runs the M17Forge build just installed, but that build has no debug link. The radio programming utility needs the debug link to check the radio and back it up.", "flash.err.rfoundry_nodebug_next": "To check or back up the radio here, install again with the debug link turned on.", "flash.err.not_rfoundry": "Something answered on this port, but not M17Forge. The radio may still run its original firmware or another firmware, or another device's port was chosen.", "flash.err.unknown_board": "The radio reports itself as “{board}”, which this page does not know. Reload the page to get the latest version. If the radio is still unknown, report the problem.", "flash.err.wrong_board": "The radio reports that it is a {board}, not a {name}. Go back to the first step and select the radio that is connected.", "flash.err.not_in_bootloader": "The radio is not in update mode. Turn it off, put it in update mode as the steps say, and try again.", "flash.err.normal_mode": "The radio is switched on normally, not in update mode. Writing now could damage its bootloader, so nothing was sent. Switch it off, put it in update mode as the steps say and try again.", "flash.err.need_stock_for_key": "Select your stock firmware file first. The radio programming utility requires it to unlock update mode.", "flash.err.codec_only_key": "{file} is {radio} firmware. It gives this radio's codec, but not its bootloader key, which update mode needs. Read the radio's firmware first (\"another open firmware\" backup), or select a {board} firmware file instead, which gives both.", "flash.err.stock_as_image": "That is an original firmware file, not a M17Forge image. Choose a build above; the codec step asks for the original firmware file when it needs one.", "flash.err.wrong_option": "The radio reports that it is an {board}, so its {option} is {value}. Go back to the build step and select that option."}</script><script type="module" src="../../static/js/filestool.js?v=60ee5f14a7"></script>
+</body>
+</html>

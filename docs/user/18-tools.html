@@ -1,0 +1,298 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Tools menu · M17Forge</title>
+<meta name="description" content="Open-source multi-mode firmware for digital radios.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="M17Forge">
+<meta property="og:title" content="The Tools menu · M17Forge">
+<meta property="og:description" content="Open-source multi-mode firmware for digital radios.">
+<meta property="og:url" content="https://pyopower.github.io/M17Forge/docs/user/18-tools.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://pyopower.github.io/M17Forge/static/img/social.png?v=60ee5f14a7">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="The radios RadioFoundry runs on, each showing a different screen.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py eee25685">
+<link rel="alternate" hreflang="en" href="https://pyopower.github.io/M17Forge/docs/user/18-tools.html">
+<link rel="alternate" hreflang="es" href="https://pyopower.github.io/M17Forge/es/docs/user/18-tools.html">
+<link rel="alternate" hreflang="it" href="https://pyopower.github.io/M17Forge/it/docs/user/18-tools.html">
+<link rel="alternate" hreflang="zh" href="https://pyopower.github.io/M17Forge/zh/docs/user/18-tools.html">
+<link rel="alternate" hreflang="x-default" href="https://pyopower.github.io/M17Forge/docs/user/18-tools.html">
+<link rel="icon" href="../../static/img/icon.svg?v=60ee5f14a7" type="image/svg+xml">
+<link rel="icon" href="../../static/img/icon-32.png?v=60ee5f14a7" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../static/img/apple-touch-icon.png?v=60ee5f14a7">
+<link rel="stylesheet" href="../../static/css/tokens.css?v=60ee5f14a7">
+<link rel="stylesheet" href="../../static/css/site.css?v=60ee5f14a7">
+<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-doc" data-root="../../" data-home="../../" data-gl-more="More">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../index.html">
+			<img src="../../static/img/icon.svg?v=60ee5f14a7" alt="" width="28" height="28">
+			<span>M<b style="color:#e60000">17</b>Forge <small class="muted">· based on RadioFoundry</small></span>
+		</a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+		<nav id="site-nav" class="site-nav" aria-label="Main"><a href="../../radios/index.html">Radios</a><a href="../../features/index.html">Features</a><a href="../../flash/index.html">Install</a><a href="../../codeplug/index.html">Codeplug</a><a href="../../docs/index.html" aria-current="page">Docs</a><a href="../../screenshots/index.html">Screenshots</a><a href="../../tools/index.html">Tools</a><a href="../../support/index.html">Support</a></nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="Language" title="Language">EN</summary><nav aria-label="Language"><a href="../../docs/user/18-tools.html" aria-current="true" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../es/docs/user/18-tools.html" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../it/docs/user/18-tools.html" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../zh/docs/user/18-tools.html" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="Switch light and dark" title="Switch light and dark">◐</button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="User Manual">
+		<p class="eyebrow"><a href="../../docs/index.html">Documentation</a> / User Manual</p>
+		<ul><li><a href="index.html">RadioFoundry User Manual</a></li><li><a href="01-introduction.html">Introduction</a></li><li><a href="02-installing.html">Installing</a></li><li><a href="03-first-boot.html">First Boot</a></li><li><a href="04-programming.html">Programming the Radio</a></li><li><a href="05-keys-and-navigation.html">Keys and Navigation</a></li><li><a href="06-home-screen.html">The Home Screen</a></li><li><a href="07-channels-zones-vfo.html">Channels, Zones and the VFO</a></li><li><a href="08-fm.html">FM</a></li><li><a href="09-dmr.html">DMR</a></li><li><a href="10-messages-and-signaling.html">Messages, Call Alert and Radio Check</a></li><li><a href="11-emergency.html">Emergency</a></li><li><a href="12-scan.html">Scan and Dual Watch</a></li><li><a href="13-aprs.html">APRS</a></li><li><a href="14-hotspot.html">Hotspot Mode</a></li><li><a href="15-usb-network.html">USB Network Mode</a></li><li><a href="16-battery-and-power.html">Battery and Power</a></li><li><a href="17-settings.html">Settings</a></li><li><a href="18-listening-tools.html">Ships, aircraft and weather sensors</a></li><li><a href="18-moving-from-stock-md380.html">Moving from Stock MD-380 Firmware</a></li><li><a href="18-ook-remote.html">OOK remote controls</a></li><li><a href="18-pager.html">Pager</a></li><li><a href="18-satellite.html">Satellite Tracking</a></li><li><a href="18-tools.html" aria-current="page">The Tools menu</a></li><li><a href="19-moving-from-stock-dm32.html">Moving from Stock DM-32UV Firmware</a></li><li><a href="20-troubleshooting.html">Troubleshooting</a></li><li><a href="21-faq.html">FAQ</a></li><li><a href="22-glossary.html">Glossary</a></li><li><a href="23-radios.html">Radio Reference</a></li><li><a href="24-tetra.html">TETRA receive</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		
+		<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (c) 2026 M17Forge contributors -->
+<h1 id="the-tools-menu">The Tools menu</h1>
+<p>Press <strong>OK</strong>, then <strong>6</strong>. This chapter says what each tool is for, and links to the page that explains it in full. Your
+radio lists only the tools its image has, and dims those that need something it lacks:
+the <a href="23-radios.html">radio reference</a> and the <a href="../feature-matrix.html">feature matrix</a> say which radio has which.</p>
+<p>Most tools listen with the radio's one receiver. While one of those is open you don't hear your channel; <strong>Back</strong> brings
+it back.</p>
+<h2 id="listen-to-something-else">Listen to something else</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What it is</th>
+<th>What you need</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>FM radio</strong></td>
+<td>Broadcast stations, with their name and text (RDS) and 20 memories. <a href="07-channels-zones-vfo.html#fm-radio">More</a></td>
+<td>A station in range</td>
+</tr>
+<tr>
+<td><strong>SSB and CW</strong></td>
+<td>Single sideband, the voice mode of amateur HF and long distance. It also writes Morse and RTTY as text. <a href="18-listening-tools.html#ssb-and-cw">More</a></td>
+<td>An antenna for the band on 27, 28 and 50 MHz</td>
+</tr>
+<tr>
+<td><strong>FT8</strong></td>
+<td>The messages of amateur FT8 stations and how far away they are, with a log you can take to your computer. <a href="18-listening-tools.html#ft8">More</a></td>
+<td>The clock right within a second</td>
+</tr>
+<tr>
+<td><strong>SSTV</strong></td>
+<td>Pictures sent as sound on an FM channel, by amateurs and at times by the space station on 145.800 MHz. <a href="12-scan.html#sstv-pictures">More</a></td>
+<td>The channel or <abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="22-glossary.html#t-vfo">VFO</abbr> on the frequency first</td>
+</tr>
+<tr>
+<td><strong>TETRA</strong></td>
+<td>Voice of TETRA networks and direct mode, <abbr class="gl" tabindex="0" title="Receive." data-more="22-glossary.html#t-rx">receive</abbr> only. <a href="24-tetra.html">More</a></td>
+<td>The voice tables, added when you install</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="receive-data">Receive data</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What it is</th>
+<th>What you need</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Ships AIS</strong></td>
+<td>Who the ships around you are, where they are and where they go. <a href="18-listening-tools.html">More</a></td>
+<td>The sea in view</td>
+</tr>
+<tr>
+<td><strong>Marine DSC</strong></td>
+<td>The digital calls ships make on channel 70 before they talk. It is not a safety watch. <a href="18-listening-tools.html">More</a></td>
+<td>The sea in view, and patience</td>
+</tr>
+<tr>
+<td><strong>Aircraft ACARS</strong></td>
+<td>Short text messages between airliners and the ground. <a href="18-listening-tools.html">More</a></td>
+<td>Aircraft or an airport in view</td>
+</tr>
+<tr>
+<td><strong>TETRAPOL</strong></td>
+<td>The group calls of a TETRAPOL network, and the voice of those sent in clear. <a href="18-listening-tools.html#tetrapol">More</a></td>
+<td>A network on 390-400 MHz in range</td>
+</tr>
+<tr>
+<td><strong>406 beacons</strong></td>
+<td>The distress beacons of ships, aircraft and people, and their self-tests. <a href="18-listening-tools.html#406-beacons">More</a></td>
+<td>A beacon within a few kilometers</td>
+</tr>
+<tr>
+<td><strong>Weather 433</strong></td>
+<td>The readings of wireless thermometers and home weather stations nearby, yours and the neighbors'. <a href="18-listening-tools.html">More</a></td>
+<td>Be within some tens of meters, and wait a few minutes</td>
+</tr>
+<tr>
+<td><strong>LoRa APRS</strong></td>
+<td>The amateur stations of the LoRa <abbr class="gl" tabindex="0" title="Automatic Packet Reporting System: positions and short messages shared between amateur stations." data-more="13-aprs.html">APRS</abbr> network on 433.775 MHz. It also sends your position and messages. <a href="18-listening-tools.html#lora-aprs">More</a></td>
+<td>A LoRa APRS gateway nearby; to send, a license and your callsign</td>
+</tr>
+<tr>
+<td><strong>Pager</strong></td>
+<td>A pager of DAPNET, the amateur paging network: messages for you, news and the time. <a href="18-pager.html">More</a></td>
+<td>A DAPNET transmitter in range and your pager number</td>
+</tr>
+</tbody>
+</table></div>
+<p>A radio next to a computer or a charger hears much less: move it away, near a window or outdoors.</p>
+<h2 id="explore">Explore</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Scan</strong></td>
+<td>Goes through the channels of the zone, or the band in the <abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="22-glossary.html#t-vfo">VFO</abbr>, and stops where somebody talks. <a href="12-scan.html">More</a></td>
+</tr>
+<tr>
+<td><strong>DMR monitor</strong></td>
+<td>What the <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="22-glossary.html#t-dmr">DMR</abbr> signal you hear says about itself: who calls whom, privacy type and key number, direct or repeater, slot, <abbr class="gl" tabindex="0" title="A number from 0 to 15 a DMR channel uses. Radios only hear calls with their color code." data-more="22-glossary.html#t-color-code">color code</abbr>, signal and bit errors. The last call stays on screen. It does not decrypt anything. <strong><abbr class="gl" tabindex="0" title="Playing every talkgroup on the timeslot (promiscuous mode; &quot;hear all&quot; in older RadioFoundry builds)." data-more="22-glossary.html#t-digital-monitor">Digital monitor</abbr></strong>, its last row, lets in other color codes and slots. Not on every radio: see the <a href="../feature-matrix.html">feature matrix</a></td>
+</tr>
+<tr>
+<td><strong>Panorama</strong></td>
+<td>The spectrum and waterfall around your frequency, to see where the signals are. <a href="12-scan.html#panorama">More</a></td>
+</tr>
+<tr>
+<td><strong>Satellite</strong></td>
+<td>When each FM satellite passes and where to look; it corrects the frequency (Doppler) while you follow one. Load the satellites from the web site first. <a href="18-satellite.html">More</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="position-repeaters-and-links">Position, repeaters and links</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Position</strong></td>
+<td>What the GPS knows: coordinates, altitude, speed, satellites and your grid locator. <a href="13-aprs.html#gps-status">More</a></td>
+</tr>
+<tr>
+<td><strong>APRS</strong></td>
+<td>Sends your position to other amateurs and shows theirs. <a href="13-aprs.html">More</a></td>
+</tr>
+<tr>
+<td><strong>Roaming</strong></td>
+<td>Changes by itself to the <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="22-glossary.html#t-dmr">DMR</abbr> repeater of your network that you hear best. <a href="09-dmr.html#roaming">More</a></td>
+</tr>
+<tr>
+<td><strong>Hotspot</strong></td>
+<td>The radio as the modem of a <abbr class="gl" tabindex="0" title="A small DMR modem that connects radios nearby to a DMR network over the internet." data-more="14-hotspot.html">hotspot</abbr>, connected to a computer. <a href="14-hotspot.html">More</a></td>
+</tr>
+<tr>
+<td><strong>Single-freq repeater</strong></td>
+<td>The radio repeats DMR on one frequency: it hears in one <abbr class="gl" tabindex="0" title="One of the two time slots of a DMR channel, TS1 and TS2." data-more="22-glossary.html#t-timeslot">timeslot</abbr> and repeats in the other. Experimental. <a href="14-hotspot.html#standalone-sfr">More</a></td>
+</tr>
+<tr>
+<td><strong>USB network</strong></td>
+<td>The USB connection as a network instead of a serial port. <a href="15-usb-network.html">More</a></td>
+</tr>
+<tr>
+<td><strong>Zones/Chs Received</strong></td>
+<td>The zone or channels another radio has sent you. It shows only while there is something to accept</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="utilities">Utilities</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OOK remote</strong></td>
+<td>A simple 433 MHz remote with a fixed code, for a lamp, a relay or a gate of yours. On radios with the clock it can send at a set time. <a href="18-ook-remote.html">More</a></td>
+</tr>
+<tr>
+<td><strong>Clock</strong></td>
+<td>The time of day in the top bar. FT8 and the remote's timers need it. Set it by hand; the GPS quick start page, an FM station with RDS or the pager network can set it too</td>
+</tr>
+<tr>
+<td><strong>Diagnostics</strong></td>
+<td>Raw readings to look for a fault. <a href="20-troubleshooting.html#diagnostics">More</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="where-to-start">Where to start</h2>
+<ul>
+<li><strong>Nothing to prepare:</strong> FM radio, Panorama and Weather 433.</li>
+<li><strong>By the sea or an airport:</strong> Ships AIS and Aircraft ACARS, on a balcony with the radio's own antenna.</li>
+<li><strong>With a few minutes on the web site:</strong> Satellite, after you load the satellites.</li>
+<li><strong>With an antenna for 10 or 6 meters:</strong> SSB and CW, and FT8.</li>
+<li><strong>To keep what you received:</strong> the site's <strong>Tools &gt; What your radio heard</strong> page saves the SSTV pictures and the FT8
+log. <a href="18-listening-tools.html#take-it-to-your-computer">More</a></li>
+</ul>
+
+		<nav class="prev-next"><a class="prev" href="18-satellite.html">Satellite Tracking</a><a class="next" href="19-moving-from-stock-dm32.html">Moving from Stock DM-32UV Firmware</a></nav>
+		<p class="muted small"><a href="https://github.com/pyopower/M17Forge/blob/main/docs/user/18-tools.md">View the source of this page</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="On this page">
+		<p class="eyebrow">On this page</p>
+		<ul><li class="l2"><a href="#listen-to-something-else">Listen to something else</a></li><li class="l2"><a href="#receive-data">Receive data</a></li><li class="l2"><a href="#explore">Explore</a></li><li class="l2"><a href="#position-repeaters-and-links">Position, repeaters and links</a></li><li class="l2"><a href="#utilities">Utilities</a></li><li class="l2"><a href="#where-to-start">Where to start</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer">
+	<div class="wrap footer-help">
+		<a class="help-card" href="https://t.me/+LKcCbWGRnoU4ODg0" target="_blank" rel="noopener">
+			<span class="icon icon-telegram help-card-icon" aria-hidden="true"></span>
+			<span><strong>Join the M17Forge community</strong><span class="small muted">Questions, help with your radio and news, on Telegram.</span></span>
+		</a>
+		<a class="help-card" href="https://github.com/pyopower/M17Forge/issues/new/choose" target="_blank" rel="noopener">
+			<span class="icon icon-github help-card-icon" aria-hidden="true"></span>
+			<span><strong>Found a bug? Want your radio supported?</strong><span class="small muted">Open an issue on GitHub.</span></span>
+		</a>
+		<div class="help-card share-card">
+			<div>
+				<strong>Share M17Forge</strong>
+				<div class="share-links" data-url="https://pyopower.github.io/M17Forge/">
+					<button type="button" class="share-native" hidden>Share…</button>
+					<a href="https://wa.me/?text=https://pyopower.github.io/M17Forge/" target="_blank" rel="noopener">WhatsApp</a>
+					<a href="https://t.me/share/url?url=https://pyopower.github.io/M17Forge/" target="_blank" rel="noopener">Telegram</a>
+					<a href="https://www.facebook.com/sharer/sharer.php?u=https://pyopower.github.io/M17Forge/" target="_blank" rel="noopener">Facebook</a>
+					<a href="https://x.com/intent/post?url=https://pyopower.github.io/M17Forge/" target="_blank" rel="noopener">X</a>
+					<button type="button" class="share-copy" data-done="Copied" hidden>Copy link</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+	<p class="wrap small muted">M17Forge is an independent project, not affiliated with or endorsed by the M17 Foundation or the M17 Project. Provided as is, without warranty: you use it at your own risk. <a href="../../flash/index.html#disclaimer">Disclaimer</a></p>
+	<div class="wrap footer-row">
+		<p>RadioFoundry is MIT licensed · <a href="https://github.com/pyopower/M17Forge">Source Code</a> · <a href="https://t.me/+LKcCbWGRnoU4ODg0" target="_blank" rel="noopener">Community</a> · <a href="../../docs/index.html">Docs</a></p>
+		<p class="build-stamp"><a href="https://github.com/pyopower/M17Forge/releases/tag/v26.12.49">Firmware v26.12.49</a> · <a href="https://github.com/pyopower/M17Forge/releases">Changelog</a> · <a href="https://github.com/pyopower/M17Forge/commit/eee25685c3ddad7c8e1e60a3f48068abaebdb875">eee25685</a> · <time datetime="2027-01-02T18:42Z">2027-01-02 18:42 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../static/js/site.js?v=60ee5f14a7"></script>
+
+</body>
+</html>
