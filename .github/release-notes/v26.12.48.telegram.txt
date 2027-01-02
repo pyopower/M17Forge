@@ -1,0 +1,5 @@
+TETRA en la DM-32UV: menos microcortes durante las llamadas, y la pantalla se enciende cuando suena una (se puede quitar en las opciones de TETRA)
+Entre dos células de nivel parecido, se queda con la que recibe más limpia
+La doble escucha (DUAL) se pausa sola al abrir una herramienta que usa el receptor, y ya no abandona una llamada digital que se desvanece un momento
+MD-UV390 Plus 10 W: arreglo de la recepción en P25 y NXDN, sin probar todavía en una radio. Si tienes una, cuéntanos
+Editor de codeplug: clave de Basic Privacy propia en cada canal DMR
