@@ -345,14 +345,25 @@ static void draw_receiver(const tetra_view_t *v, int y)
 		if (lines) {
 			gfx_hline(0, foot - 1, w, ui_col.line);
 			if (v->last_ssi) {
+				char line[64], when[8];
+
+				// The age's short form; a long name takes the place of the word before it
 				sb_init(&b, buf, sizeof buf);
-				sb_str(&b, TR(TETRA_LABEL_LAST, "Last "));
-				if (!sb_name(&b, v->last_ssi, ""))
-					sb_u32(&b, v->last_ssi, 1);
-				gfx_text(sm, 0, foot + 1, buf, ui_col.fg);
+				sb_age(&b, hal_millis() - v->last_ms);
+				gfx_text_fit(sm, buf, gfx_text_width(sm, "0000"), when, sizeof when);
+				int x = w - gfx_text_width(sm, when);
+
+				gfx_text(sm, x, foot + 1, when, ui_col.dim);
 				sb_init(&b, buf, sizeof buf);
-				sb_age_long(&b, hal_millis() - v->last_ms);
-				gfx_text(sm, w - gfx_text_width(sm, buf), foot + 1, buf, ui_col.dim);
+				sb_str(&b, TEXT_ALT_OPEN);
+				for (unsigned i = 0; i < 2; i++) {
+					sb_str(&b, i ? TEXT_ALT_NEXT : TR(TETRA_LABEL_LAST, "Last "));
+					if (!sb_name(&b, v->last_ssi, ""))
+						sb_u32(&b, v->last_ssi, 1);
+				}
+				sb_str(&b, TEXT_ALT_CLOSE);
+				gfx_text_fit(sm, buf, x - gfx_text_width(sm, " "), line, sizeof line);
+				gfx_text(sm, 0, foot + 1, line, ui_col.fg);
 			}
 			sb_init(&b, buf, sizeof buf);
 			if (v->voice)
