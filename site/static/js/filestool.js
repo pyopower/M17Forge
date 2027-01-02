@@ -3,7 +3,7 @@
 // The page of what the radio heard (templates/radio_files.html). The pictures carry their credit in a band under them,
 // never over them
 
-import { readFiles, clearFiles, localText, csv, adif, farthest, band, rgba } from "./radio-files.js";
+import { readFiles, clearFiles, writeBook, checkBook, BOOK_LIMITS, localText, csv, adif, farthest, band, rgba } from "./radio-files.js";
 import { Link, SerialStream, RFOUNDRY_USB, CABLES, browserErrorKey, probe, serialApi, serialSupported } from "./flasher/link.js";
 import { download, h } from "./flasher/dom.js";
 import { page } from "./i18n.js";
@@ -11,8 +11,9 @@ import { page } from "./i18n.js";
 const { t } = page;
 const $ = (id) => document.getElementById(id);
 const read = $("files-read"), status = $("files-status"), home = $("files-home"), clear = $("files-clear").querySelector("button");
+const write = $("files-groups-write");
 const SITE = "pyopower.github.io/M17Forge", SCALE = 4, BAND = 44;
-let port, files = { log: [], pictures: [] };
+let port, files = { log: [], pictures: [], groups: [] }, was = [];	// was: the groups as they were read
 
 const say = (key, args) => { status.textContent = t(`tools.files.status.${key}`, args); };
 const stamp = () => new Date().toISOString().slice(0, 10);
@@ -92,6 +93,60 @@ function card() {
 	return c;
 }
 
+// --- TETRA's groups: a row each, its boxes written to the group as they change ---
+
+function groupRow(g) {
+	const box = (label, value, put, attrs = {}) => {
+		const i = h("input", { type: "text", value, "aria-label": t(`tools.files.groups.${label}`), autocomplete: "off", ...attrs });
+		i.addEventListener("input", () => put(i.value.trim()));
+		return h("td", {}, i);
+	};
+	const number = (s) => (/^\d+$/.test(s) ? Number(s) : NaN);
+	const del = h("button", { class: "btn", type: "button" }, t("tools.files.groups.delete"));
+	const row = h("tr", {},
+		box("number", g.ssi || "", (s) => { g.ssi = number(s); }, { inputmode: "numeric", maxlength: 8, size: 9 }),
+		box("name", g.name, (s) => { g.name = s; }, { maxlength: BOOK_LIMITS.name, size: 13 }),
+		box("network", g.mcc ? `${g.mcc}/${g.mnc}` : "", (s) => {
+			const [mcc, mnc, more] = s.split("/");
+			[g.mcc, g.mnc] = s === "" ? [0, 0] : more === undefined ? [number(mcc), number(mnc ?? "")] : [NaN, NaN];
+		}, { maxlength: 10, size: 10, placeholder: "214/1" }),
+		h("td", {}, del));
+	del.addEventListener("click", () => {
+		files.groups.splice(files.groups.indexOf(g), 1);
+		row.remove();
+	});
+	return row;
+}
+
+function showGroups(known) {
+	$("files-groups").hidden = !known;
+	$("files-groups-list").replaceChildren(...files.groups.map(groupRow));
+}
+
+$("files-groups-add").addEventListener("click", () => {
+	const g = { ssi: 0, mcc: 0, mnc: 0, name: "" }, row = groupRow(g);
+	files.groups.unshift(g);
+	$("files-groups-list").prepend(row);
+	row.querySelector("input").focus();
+});
+
+const copy = (groups) => groups.map((g) => ({ ...g }));
+
+write.addEventListener("click", () => {
+	const wrong = checkBook(files.groups);
+	if (wrong) return say("failed", { error: t(`tools.files.groups.err.${wrong}`) });
+	return withRadio(async (link) => {
+		say("writing");
+		const got = await writeBook(link, files.groups, was);
+		if (!got) return say("unsupported");
+		if (got.error) return say("failed", { error: t(`tools.files.groups.err.${got.error}`) });
+		files.groups = got.groups;
+		was = copy(got.groups);
+		showGroups(true);
+		return say("written");
+	});
+});
+
 function show() {
 	showPictures();
 	showLog();
@@ -101,7 +156,7 @@ function show() {
 // work(link) with the radio, its errors on the page
 async function withRadio(work) {
 	let stream;
-	read.disabled = clear.disabled = true;
+	read.disabled = clear.disabled = write.disabled = true;
 	try {
 		if (!serialSupported()) throw new Error(t("flash.err.no_serial"));
 		say("connecting");
@@ -116,16 +171,18 @@ async function withRadio(work) {
 		say("failed", { error: key ? t(key) : error.message });
 	} finally {
 		if (stream) await stream.close();
-		read.disabled = clear.disabled = false;
+		read.disabled = clear.disabled = write.disabled = false;
 	}
 }
 
 read.addEventListener("click", () => withRadio(async (link) => {
 	say("reading", { n: 0 });
 	const got = await readFiles(link, (a, b) => say("reading", { n: Math.round(a * 100 / b) }));
-	files = got || { log: [], pictures: [] };
+	files = got || { log: [], pictures: [], groups: [] };
+	was = copy(files.groups);
 	show();
-	say(!got ? "unsupported" : got.log.length || got.pictures.length ? "done" : "empty");
+	showGroups(!!got);
+	say(!got ? "unsupported" : got.log.length || got.pictures.length || got.groups.length ? "done" : "empty");
 }));
 
 clear.addEventListener("click", () => {

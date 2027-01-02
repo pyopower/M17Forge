@@ -20,7 +20,7 @@ typedef struct {
 
 typedef enum { TETRA_BOOK_OK, TETRA_BOOK_FULL, TETRA_BOOK_FAILED } tetra_book_res_t;
 
-bool tetra_book_open(void);		// at start-up, once the storage is ready. False: this radio keeps none
+bool tetra_book_open(void);		// at start-up, once the storage is ready, and when a host wrote it. False: this radio keeps none
 // ssi on net is there from now on: one kept for no network counts as it. name NULL: as it was, or none
 tetra_book_res_t tetra_book_put(uint32_t ssi, uint32_t net, const char *name);
 bool tetra_book_remove(uint32_t ssi, uint32_t net);

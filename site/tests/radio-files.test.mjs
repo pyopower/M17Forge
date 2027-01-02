@@ -4,7 +4,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseLog, parsePicture, localText, csv, adif, km, farthest, rgba } from "../static/js/radio-files.js";
+import { parseBook, encodeBook, checkBook, mergeBook, parseLog, parsePicture, localText, csv, adif, km, farthest, rgba } from "../static/js/radio-files.js";
 import { crc32 } from "../static/js/flasher/bytes.js";
 
 const TIME = Date.UTC(2026, 11, 26, 19, 1) / 1000;
@@ -69,4 +69,41 @@ test("a picture, and one whose bytes are not all there", () => {
 	d[70] = 0;
 	assert.equal(parsePicture(d), null);
 	assert.equal(parsePicture(new Uint8Array(0x5000).fill(0xFF)), null);
+});
+
+test("TETRA's groups: as written, the newer half, nothing deleted or damaged", () => {
+	const list = [{ ssi: 701, mcc: 901, mnc: 9999, name: "Montaña" }, { ssi: 0xFFFFFE, mcc: 0, mnc: 0, name: "" }, { ssi: 5, mcc: 214, mnc: 1, name: "ABCDEFGHIJKL" }];
+	const d = new Uint8Array(0x4000).fill(0xFF);
+	assert.deepEqual(parseBook(d), { seq: 0, half: 0, groups: [] });
+	d.set(encodeBook(list, 7), 0);
+	assert.deepEqual(parseBook(d), { seq: 7, half: 0, groups: list });
+	d.set(encodeBook(list.slice(1), 8), 0x2000);
+	assert.deepEqual(parseBook(d), { seq: 8, half: 1, groups: list.slice(1) });
+	d[0x2000] = 0;		// its header not written: the other one
+	assert.equal(parseBook(d).groups.length, 3);
+	d[20 + 3] = 0;		// deleted: the last of the list is the first record
+	d[40 + 9] ^= 1;		// damaged
+	assert.deepEqual(parseBook(d).groups, [list[0]]);
+	const full = Array.from({ length: 256 }, (_, i) => ({ ssi: i + 1, mcc: 1, mnc: 1, name: "x" }));
+	assert.equal(checkBook(full), null);
+	d.set(encodeBook(full, 9), 0);
+	assert.deepEqual(parseBook(d).groups, full);
+});
+
+// As core/tetra/tetra_book.c writes it (tests/host/tetraBookTest.c has the same record)
+test("a record's bytes", () => {
+	assert.equal(Buffer.from(encodeBook([{ ssi: 701, mcc: 901, mnc: 9999, name: "Mountain" }], 1).subarray(0, 40)).toString("hex"),
+		"5447424b01000000feffffffffffffffffffffffbd0200ff0f67e1244d6f756e7461696e00000000");
+});
+
+test("the list before it is written", () => {
+	const g = (ssi, more) => ({ ssi, mcc: 1, mnc: 1, name: "", ...more });
+	assert.equal(checkBook([g(1), g(1, { mnc: 2 })]), null);
+	assert.equal(checkBook([g(1), g(1)]), "twice");
+	assert.equal(checkBook([g(NaN)]), "number");
+	assert.equal(checkBook([g(0xFFFFFF)]), "number");
+	assert.equal(checkBook([g(1, { mnc: NaN })]), "network");
+	assert.equal(checkBook([g(1, { name: "ABCDEFGHIJKLM" })]), "name");
+	assert.equal(checkBook(Array.from({ length: 257 }, (_, i) => g(i + 1))), "full");
+	assert.deepEqual(mergeBook([g(2)], [g(1), g(2)], [g(3), g(1), g(2)]).map((x) => x.ssi), [3, 2]);	// 3 heard since, 1 deleted
 });

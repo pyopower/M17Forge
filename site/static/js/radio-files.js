@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (c) 2026 M17Forge contributors
-// What the tools keep in the radio's data flash (core/apps/app_store.h): FT8's stations and SSTV's pictures, read over the
-// fast codeplug protocol, and the files made of them. No page: tests/radio-files.test.mjs
+// What the tools keep in the radio's data flash (core/apps/app_store.h): FT8's stations, SSTV's pictures and TETRA's
+// groups, read over the fast codeplug protocol, and the files made of them. No page: tests/radio-files.test.mjs
 
 import { FastLink, FastError, BLOCK } from "./codeplug/fastlink.js";
-import { concat, crc32, u16le, u32le } from "./flasher/bytes.js";
+import { concat, crc32, le32, u16le, u32le } from "./flasher/bytes.js";
+import { getName, nameBytes, putName } from "./codeplug/fields.js";
 
 const AREA = 0x880000;		// from the image's start, what the protocol addresses
 const PICS = AREA + 0x20000, SLOT = 0x5000, SLOTS = 12, PIC_MAGIC = 0x43495037, PIC_HEAD = 64;
 const LOG = AREA + 0x60000, LOG_BLOCKS = 16, RECORD = 32;
+const BOOK = AREA + 0x5C000, HALF = 0x2000, BOOK_REC = 20, BOOK_MAGIC = 0x4B424754;
+export const BOOK_LIMITS = { groups: 256, name: 12, ssi: 0xFFFFFE, mcc: 1023, mnc: 16383 };
 const BLANK = new Uint8Array(BLOCK).fill(0xFF);
 
 const ascii = (d) => { let s = ""; for (const c of d) { if (c < 0x20 || c > 0x7E) break; s += String.fromCharCode(c); } return s; };
@@ -32,6 +35,91 @@ export function parsePicture(d) {
 	return { seq: u32le(d, 4), time: u32le(d, 8), hz: u32le(d, 12), w, h, linesDone: u16le(d, 20), lines: u16le(d, 22), mode: ascii(d.subarray(24, 40)), pixels };
 }
 
+// --- TETRA's groups (docs/spec/tetra.md "The group list") ---
+
+const u24 = (b, o) => b[o] | b[o + 1] << 8 | b[o + 2] << 16;
+
+function bookSum(r) {
+	let c = 0xA5;
+	for (let i = 0; i < BOOK_REC; i++) if (i !== 3 && i !== 7) c = ((c << 1 | c >> 7) & 0xFF) ^ r[i];
+	return c === 0xFF ? 0 : c;
+}
+
+const halfSeq = (d) => (u32le(d, 0) === BOOK_MAGIC && (u32le(d, 4) ^ u32le(d, 8)) === -1 && u32le(d, 4) !== 0xFFFFFFFF ? u32le(d, 4) : 0);
+
+// The 16 KB: {seq, half (the one in use), groups: [{ssi, mcc, mnc, name}]}, the last one kept first. mcc 0: every network
+export function parseBook(d) {
+	const seqs = [halfSeq(d.subarray(0, HALF)), halfSeq(d.subarray(HALF, 2 * HALF))], half = seqs[1] > seqs[0] ? 1 : 0, seen = new Map();
+	if (seqs[half]) {
+		for (let o = half * HALF + BOOK_REC; o + BOOK_REC <= (half + 1) * HALF; o += BOOK_REC) {
+			const r = d.subarray(o, o + BOOK_REC), ssi = u24(r, 0), net = u24(r, 4);
+			if (r[3] !== 0xFF || r[7] !== bookSum(r) || !ssi || ssi > BOOK_LIMITS.ssi) continue;
+			seen.delete(`${net}:${ssi}`);		// two after a power cut: the later one
+			seen.set(`${net}:${ssi}`, { ssi, mcc: net >>> 14, mnc: net & 0x3FFF, name: getName(r, 8, BOOK_LIMITS.name) });
+		}
+	}
+	return { seq: seqs[half], half, groups: [...seen.values()].reverse() };
+}
+
+// A half of the list
+export function encodeBook(groups, seq) {
+	const d = new Uint8Array(HALF).fill(0xFF);
+	d.set([...le32(BOOK_MAGIC), ...le32(seq), ...le32(~seq >>> 0)]);
+	[...groups].reverse().forEach((g, i) => {
+		const r = d.subarray((i + 1) * BOOK_REC, (i + 2) * BOOK_REC), net = g.mcc << 14 | g.mnc;
+		putName(r, 8, BOOK_LIMITS.name, g.name);
+		for (let k = 8; k < BOOK_REC; k++) if (r[k] === 0xFF) r[k] = 0;
+		r.set([g.ssi & 0xFF, g.ssi >>> 8 & 0xFF, g.ssi >>> 16, 0xFF, net & 0xFF, net >>> 8 & 0xFF, net >>> 16]);
+		r[7] = bookSum(r);
+	});
+	return d;
+}
+
+// The first thing wrong, as the end of a "tools.files.groups.err" key, or null
+export function checkBook(groups) {
+	const whole = (n, min, max) => Number.isInteger(n) && n >= min && n <= max, seen = new Set();
+	if (groups.length > BOOK_LIMITS.groups) return "full";
+	for (const g of groups) {
+		const key = `${g.mcc}/${g.mnc}/${g.ssi}`;
+		if (!whole(g.ssi, 1, BOOK_LIMITS.ssi)) return "number";
+		if (!whole(g.mcc, 0, BOOK_LIMITS.mcc) || !whole(g.mnc, 0, BOOK_LIMITS.mnc)) return "network";
+		if (nameBytes(g.name) > BOOK_LIMITS.name) return "name";
+		if (seen.has(key)) return "twice";
+		seen.add(key);
+	}
+	return null;
+}
+
+// What to write: the page's list, and before it what the radio has heard since the page read was
+export function mergeBook(page, was, now) {
+	const key = (g) => `${g.mcc}/${g.mnc}/${g.ssi}`, known = new Set([...was, ...page].map(key));
+	return [...now.filter((g) => !known.has(key(g))), ...page];
+}
+
+async function bookNow(fast) {
+	let d = new Uint8Array(0);
+	for (let o = 0; o < 2 * HALF; o += BLOCK) d = concat(d, await fast.read(BOOK + o));
+	return parseBook(d);
+}
+
+// The list the radio has after it. The half in use stays until the other one is whole: its header is in the last block
+export async function writeBook(link, page, was) {
+	const fast = await open(link);
+	if (!fast) return null;
+	const now = await bookNow(fast), groups = mergeBook(page, was, now.groups), to = now.seq ? 1 - now.half : 0;
+	if (checkBook(groups)) return { error: checkBook(groups) };
+	const d = encodeBook(groups, now.seq + 1);
+	await fast.begin(false);
+	try {
+		for (let o = HALF - BLOCK; o >= 0; o -= BLOCK) await fast.write(BOOK + to * HALF + o, d.subarray(o, o + BLOCK));
+		await fast.commit();
+	} catch (e) {
+		await fast.abort();
+		throw e;
+	}
+	return { groups };
+}
+
 async function open(link) {
 	const fast = new FastLink(link);
 	if (!await fast.info()) return null;
@@ -44,7 +132,7 @@ async function open(link) {
 	return fast;
 }
 
-// {log, pictures}, or null from a radio that keeps none
+// {log, pictures, groups}, or null from a radio that keeps none
 export async function readFiles(link, progress = () => {}) {
 	const fast = await open(link);
 	if (!fast) return null;
@@ -68,10 +156,10 @@ export async function readFiles(link, progress = () => {}) {
 		const p = parsePicture(all);
 		if (p) pictures.push(p);
 	}
-	return { log: parseLog(log), pictures: pictures.sort((a, b) => a.seq - b.seq) };
+	return { log: parseLog(log), pictures: pictures.sort((a, b) => a.seq - b.seq), groups: (await bookNow(fast)).groups };
 }
 
-// Everything of both off the radio
+// The pictures and the log off the radio
 export async function clearFiles(link) {
 	const fast = await open(link);
 	if (!fast) return;

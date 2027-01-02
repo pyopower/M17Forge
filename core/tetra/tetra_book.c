@@ -103,13 +103,15 @@ bool tetra_book_open(void)
 	const hal_flash_map_t *m = storage_map();
 	uint8_t b[CHUNK * REC];
 
+	storage_lock();				// also later, when the site wrote the list: nothing is kept in between
 	base = storage_ready() && m != NULL && m->apps_size >= APP_STORE_AREA ? m->apps_addr + APP_BOOK_AT : 0;
 	next = live = 0;
 	seq = 0;
 	gen++;
-	if (!base)
+	if (!base) {
+		storage_unlock();
 		return false;
-	storage_lock();
+	}
 	uint32_t s0 = header(0), s1 = header(1);
 
 	half = s1 > s0;

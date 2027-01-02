@@ -80,6 +80,6 @@ leaves it as it is:
 | 0x5C000 | 16 KB | TETRA's groups ([tetra.md](tetra.md#the-group-list)), kept by the firmware itself |
 | 0x60000 | 64 KB | FT8's stations ([ft8.md](ft8.md)): a ring of records of 32 bytes |
 
-The site's **Tools > What your radio heard** page (`site/static/js/radio-files.js`) reads both over the fast codeplug
-protocol, as it reads any block (the pictures and the log). It makes PNG, CSV and ADIF of them. The credit goes in a band under a picture, never
+The site's **Tools > What your radio heard** page (`site/static/js/radio-files.js`) reads them over the fast codeplug
+protocol, as it reads any block, and writes the group list back in the half not in use. It makes PNG, CSV and ADIF of them. The credit goes in a band under a picture, never
 over it. It can delete them.

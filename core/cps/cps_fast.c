@@ -26,6 +26,9 @@
 #if CONFIG_TFTP
 #include "net/tftp_codeplug.h"
 #endif
+#if CONFIG_TETRA && CONFIG_APPS
+#include "tetra/tetra_book.h"
+#endif
 
 #define REC_VERSION	1u
 #define REC_HDR		16u	// magic, version, count, CRC-32 of the staged bytes
@@ -287,6 +290,9 @@ static void end_session(uint8_t state)
 	drop_block();
 	if (s.written) {
 		codeplug_written();	// the radio core follows codeplug_serial()
+#if CONFIG_TETRA && CONFIG_APPS
+		(void)tetra_book_open();	// the site writes the group list too
+#endif
 		stats.commits++;
 	}
 	s.written = false;

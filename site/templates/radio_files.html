@@ -28,6 +28,20 @@
 		</div>
 		<p class="small muted">{{t tools.files.heard}}</p>
 	</div>
+	<div id="files-groups" hidden>
+		<h2>{{t tools.files.groups.title}}</h2>
+		<p class="small muted">{{t tools.files.groups.help}}</p>
+		<div class="tle-submit-actions">
+			<button class="btn" type="button" id="files-groups-add">{{t tools.files.groups.add}}</button>
+			<button class="btn" type="button" id="files-groups-write">{{t tools.files.groups.write}}</button>
+		</div>
+		<div style="overflow-x:auto">
+			<table>
+				<thead><tr><th>{{t tools.files.groups.number}}</th><th>{{t tools.files.groups.name}}</th><th>{{t tools.files.groups.network}}</th><th></th></tr></thead>
+				<tbody id="files-groups-list"></tbody>
+			</table>
+		</div>
+	</div>
 	<div id="files-clear" class="tle-submit-actions" hidden>
 		<button class="btn" type="button">{{t tools.files.clear}}</button>
 	</div>

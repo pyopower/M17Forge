@@ -36,6 +36,22 @@ static void fresh(const hal_flash_map_t *m)
 	CHECK(storage_init());
 }
 
+// The bytes site/tests/radio-files.test.mjs has of the same group: the site writes the list too
+static void testBytes(void)
+{
+	static const char want[] = "5447424b01000000feffffffffffffffffffffffbd0200ff0f67e1244d6f756e7461696e00000000";
+	uint8_t d[40];
+	char hex[2 * sizeof d + 1];
+
+	fresh(&map);
+	CHECK(tetra_book_open() && tetra_book_put(701, TETRA_BOOK_NET(901, 9999), "Mountain") == TETRA_BOOK_OK);
+	CHECK(sim_flash.read(APPS + APP_BOOK_AT, d, sizeof d));
+	for (unsigned i = 0; i < sizeof d; i++)
+		sprintf(hex + 2 * i, "%02x", d[i]);
+	CHECK(strcmp(hex, want) == 0);
+	sim_flash_free();
+}
+
 static void testBasic(void)
 {
 	tetra_book_t b;
@@ -148,6 +164,7 @@ static void testCut(void)
 
 int main(void)
 {
+	testBytes();
 	testBasic();
 	testFull();
 	testCut();
