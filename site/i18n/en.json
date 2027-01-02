@@ -210,7 +210,7 @@
  "tools.files.clear": "Delete them from the radio",
  "tools.files.clear_ask": "Delete the pictures and the stations from the radio? Save them first.",
  "tools.files.groups.title": "TETRA groups",
- "tools.files.groups.help": "The groups your radio keeps: give them names, add or delete them, then write the list. Which ones are marked is chosen on the radio. Network: MCC/MNC, empty for every one. Groups heard since you read the list are kept.",
+ "tools.files.groups.help": "The groups your radio keeps: give them names, add or delete them, then write the list. Which ones are marked is chosen on the radio. Network: MCC/MNC, empty for every one. Groups heard since you read the list are kept. A marked one that you delete comes back until it is unmarked on the radio.",
  "tools.files.groups.add": "Add a group",
  "tools.files.groups.write": "Write the list to the radio",
  "tools.files.groups.number": "Number",

@@ -210,7 +210,7 @@
  "tools.files.clear": "Borrarlas de la radio",
  "tools.files.clear_ask": "¿Borrar las imágenes y las estaciones de la radio? Guárdalas antes.",
  "tools.files.groups.title": "Grupos TETRA",
- "tools.files.groups.help": "Los grupos que guarda tu radio: ponles nombre, añade o borra, y después escribe la lista. Cuáles están marcados se elige en la radio. Red: MCC/MNC, vacía para todas. Los grupos oídos desde que leíste la lista se conservan.",
+ "tools.files.groups.help": "Los grupos que guarda tu radio: ponles nombre, añade o borra, y después escribe la lista. Cuáles están marcados se elige en la radio. Red: MCC/MNC, vacía para todas. Los grupos oídos desde que leíste la lista se conservan. Uno marcado que borres vuelve mientras no lo desmarques en la radio.",
  "tools.files.groups.add": "Añadir un grupo",
  "tools.files.groups.write": "Escribir la lista en la radio",
  "tools.files.groups.number": "Número",

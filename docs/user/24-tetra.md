@@ -152,6 +152,9 @@ since TETRA was opened are dim.
 
 In direct mode the list shows the groups of every network, and **Empty the list** empties all of it.
 
+The site's **Tools > What your radio heard** page reads the list over the cable, to name, add and delete groups with a
+keyboard, and writes it back.
+
 Opening a memory marks the memory's groups instead of yours, which stay in the list. One saved without groups leaves
 your marks as they are. Private calls are off until turned on.
 
