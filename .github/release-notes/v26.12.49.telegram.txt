@@ -1,0 +1,4 @@
+TETRA en la DM-32UV: lista de grupos propia. Guarda todos los que se reciben, les puedes poner nombre y no se borra nada hasta que tú lo borres
+Los grupos también se pueden nombrar, añadir y borrar desde la web, con el cable
+Los grupos marcados ya no se pierden al abrir una memoria o al desmarcar uno
+DMR: monitor digital propio en cada canal, se activa en el editor de codeplug
