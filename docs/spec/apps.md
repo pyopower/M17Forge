@@ -71,14 +71,15 @@ differ, the first block last, so a write cut short leaves no list rather than a 
 
 ## 4. What the tools keep
 
-The apps take the first 128 KB of their area. The rest is what two of them keep (`core/apps/app_store.h`), and an install
+The apps take the first 128 KB of their area. The rest is what some tools keep (`core/apps/app_store.h`), and an install
 leaves it as it is:
 
 | From | Size | What |
 |---|---|---|
 | 0x20000 | 12 slots of 20 KB | SSTV pictures ([sstv.md](sstv.md)): a header of 64 bytes, then RGB332. The oldest is written over |
+| 0x5C000 | 16 KB | TETRA's groups ([tetra.md](tetra.md#the-group-list)), kept by the firmware itself |
 | 0x60000 | 64 KB | FT8's stations ([ft8.md](ft8.md)): a ring of records of 32 bytes |
 
 The site's **Tools > What your radio heard** page (`site/static/js/radio-files.js`) reads both over the fast codeplug
-protocol, as it reads any block. It makes PNG, CSV and ADIF of them. The credit goes in a band under a picture, never
+protocol, as it reads any block (the pictures and the log). It makes PNG, CSV and ADIF of them. The credit goes in a band under a picture, never
 over it. It can delete them.

@@ -32,6 +32,7 @@
 #include "tetra/tetra_rx.h"
 #include "tetra/tetra_scan.h"
 #include "tetra/tetra_mem.h"
+#include "tetra/tetra_book.h"
 #endif
 
 // The UI services' one radio view copy (the UI task's only; too big for its stack). A service fetches it with
@@ -278,10 +279,17 @@ bool ui_svc_tetra_resume(void);		// at start-up, once: TETRA was open at power o
 bool ui_svc_tetra_lights(void);		// a call is playing, as the green LED shows it, and is to light the screen
 void ui_svc_tetra_light(bool on);	// whether they do (at first)
 bool ui_svc_tetra_view(tetra_view_t *v);
-bool ui_svc_tetra_group(uint8_t i, tetra_heard_t *g);
+// The groups: the marked ones, those heard since TETRA was opened, and the rest of the list of this network (tetra_book.h)
+uint16_t ui_svc_tetra_groups(void);		// how many
+bool ui_svc_tetra_group(uint16_t i, tetra_heard_t *g, char name[TETRA_BOOK_NAME + 1]);
+void ui_svc_tetra_name(uint32_t ssi, char name[TETRA_BOOK_NAME + 1]);	// of a marked or heard one, "" none
+// False: the storage is busy, nothing was done
+bool ui_svc_tetra_rename(uint32_t ssi, const char *name);
+bool ui_svc_tetra_forget(uint32_t ssi);		// out of the list
+bool ui_svc_tetra_forget_all(void);
+void ui_svc_tetra_unmark_all(void);
 bool ui_svc_tetra_mark(uint32_t ssi, bool on);
 bool ui_svc_tetra_raise(uint32_t ssi);		// a marked group one place up: the first ones cut in on the others
-void ui_svc_tetra_forget(uint32_t ssi);	// out of the list
 void ui_svc_tetra_filter(bool on);
 // The network's key into the codeplug, in place of the one it had, and into the receiver: alg 1-3 (TEA), key 10 bytes; alg
 // 0 removes it (key NULL). false: busy saving, try again; a write that fails later raises UI_EV_SAVE_FAILED

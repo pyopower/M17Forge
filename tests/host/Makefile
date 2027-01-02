@@ -183,6 +183,11 @@ tetraScanTest: tetraScanTest.c $(TETRA) $(CORE)/tetra/tetra_follow.c $(TETRA_RX)
 tetraDmoTest: tetraDmoTest.c tetraSignal.h tetraRawPulse.h $(TETRA) $(CORE)/tetra/tetra_follow.c $(TETRA_RX) $(wildcard $(CORE)/tetra/*.h)
 	$(CC) $(CFLAGS) -Wshadow -o $@ tetraDmoTest.c $(TETRA) $(CORE)/tetra/tetra_follow.c $(TETRA_RX) -lm
 
+TESTS   += tetraBookTest
+TETRA_BOOK = $(CORE)/tetra/tetra_book.c $(CORE)/storage/storage.c sim/sim_flash.c
+tetraBookTest: tetraBookTest.c $(TETRA_BOOK) $(CORE)/tetra/tetra_book.h $(CORE)/apps/app_store.h
+	$(CC) $(CFLAGS) -I$(ROOT)/hal -I. -Wshadow -o $@ tetraBookTest.c $(TETRA_BOOK)
+
 tetraFollowTest: tetraFollowTest.c $(TETRA) $(CORE)/tetra/tetra_follow.c $(wildcard $(CORE)/tetra/*.h)
 	$(CC) $(CFLAGS) -Wshadow -o $@ tetraFollowTest.c $(TETRA) $(CORE)/tetra/tetra_follow.c -lm
 
@@ -844,10 +849,11 @@ TESTS += wallclockTest
 wallclockTest: wallclockTest.c $(CORE)/clock/wallclock.c $(CORE)/clock/calendar.c $(wildcard $(CORE)/clock/*.h) $(ROOT)/hal/hal_rtc.h
 	$(CC) $(CFLAGS) -I$(ROOT)/hal -Wshadow -DCONFIG_CLOCK=1 -o $@ wallclockTest.c $(CORE)/clock/calendar.c
 .PHONY: run-ook
-run-tetra: tetraScanTest tetraTest tetraFollowTest tetraRxTest tetraVoiceTest tetraDmoTest tetraTeaTest
+run-tetra: tetraScanTest tetraTest tetraFollowTest tetraBookTest tetraRxTest tetraVoiceTest tetraDmoTest tetraTeaTest
 	./tetraScanTest | tail -1
 	./tetraTest | tail -1
 	./tetraFollowTest | tail -1
+	./tetraBookTest | tail -1
 	./tetraRxTest | tail -1
 	./tetraVoiceTest | tail -1
 	./tetraDmoTest | tail -1

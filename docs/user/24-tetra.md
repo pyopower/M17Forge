@@ -135,12 +135,24 @@ The web Codeplug Editor has them too, on its **TETRA** tab: name, frequency, mod
 
 ## Groups and private calls
 
-The options list the groups heard, also from other days (dim until heard again). OK marks
-one, and it stays in the list when unmarked. The number between brackets is its place: **a call of a group higher in the
-list cuts in on one of a lower group**, and the lower one is heard again after it. Hold OK to move a marked group one
-place up. A call on another carrier cuts in only when it is announced on the one being heard. **Add group**, or just digits, adds one by number, marked. The context key
-removes the one selected; it comes back when heard again.
-**Hear** chooses between all groups and the marked ones. Private calls are off until turned on.
+**OK > Groups** is the list of this network's groups. Every group heard goes there a few seconds later and stays, also
+after the radio is switched off, until you delete it. It holds 256, of all networks together; when it is full the radio says so and adds no
+more. Those not heard since TETRA was opened are dim.
+
+- **OK** marks a group or unmarks it: an unmarked one stays in the list. Up to 48 can be marked.
+- The number between brackets is its place: **a call of a group higher in the list cuts in on one of a lower group**, and
+  the lower one is heard again after it. Hold OK to move a marked group one place up. A call on another carrier cuts in
+  only when it is announced on the one being heard.
+- **Hear**, the first row, chooses between all groups and the marked ones. It never changes the marks.
+- **Add group**, or just digits, adds one by number, marked. One typed before it was heard shows on every network.
+- **#** opens the group's page: its **Name** (12 characters, also shown while it talks), **One place up**, **Delete**,
+  and two for the whole list, **Unmark all** and **Empty the list**. The last three ask for a second OK. A deleted group
+  comes back, without its name, when it is heard again.
+
+In direct mode the list shows the groups of every network, and **Empty the list** empties all of it.
+
+Opening a memory marks the memory's groups instead of yours, which stay in the list. One saved without groups leaves
+your marks as they are. Private calls are off until turned on.
 
 Encrypted calls can't be heard without the network's key, and the radio never waits on one: a clear call to hear plays
 meanwhile. **Encrypted calls** in the options, **Hide**, keeps them off the screen but for a small line; **Show** is how

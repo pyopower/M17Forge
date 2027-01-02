@@ -49,6 +49,7 @@ typedef enum {
 	SCR_OOK, SCR_OOK_EDIT, SCR_OOK_CODE, SCR_OOK_TIMER,	// Tools > OOK remote: memories, one memory, its code, a timer (CONFIG_OOK)
 	SCR_CLOCK,			// Tools > Clock (CONFIG_CLOCK)
 	SCR_TETRA, SCR_TETRA_GROUPS, SCR_TETRA_VOICE, SCR_TETRA_SEARCH, SCR_TETRA_MEMS, SCR_TETRA_MEM, SCR_TETRA_KEY,
+	SCR_TETRA_LIST, SCR_TETRA_GROUP,	// the groups, one of them
 	SCR_TETRA_INFO,			// Tools > TETRA: the system, its options and groups, why no call is heard, searches,
 					// memories, one memory, the network (CONFIG_TETRA)
 	SCR_YSF_WX,			// WIRES-X: the node's rooms (Quick tile 3 in YSF, CONFIG_YSF)

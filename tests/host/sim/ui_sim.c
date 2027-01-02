@@ -2899,10 +2899,90 @@ bool ui_svc_tetra_view(tetra_view_t *v)
 	return true;
 }
 
-bool ui_svc_tetra_group(uint8_t i, tetra_heard_t *g) { return tetra_rx_group(&sim_tetra, i, g); }
+// The list beside what was heard: two groups of other days, and the names
+static struct {
+	uint32_t ssi;
+	char name[TETRA_BOOK_NAME + 1];
+} sim_book[4];
+static void sim_book_reset(void)
+{
+	memset(sim_book, 0, sizeof sim_book);
+	sim_book[0].ssi = 30101;
+	sim_book[1].ssi = 30102;
+	strcpy(sim_book[1].name, "Mountain");
+}
+static bool sim_heard(uint32_t ssi)
+{
+	for (unsigned i = 0; i < TETRA_HEARD_MAX; i++)
+		if (ssi && sim_tetra.heard[i].ssi == ssi)
+			return true;
+	return false;
+}
+void ui_svc_tetra_name(uint32_t ssi, char name[TETRA_BOOK_NAME + 1])
+{
+	name[0] = '\0';
+	for (unsigned i = 0; i < 4; i++)
+		if (ssi && sim_book[i].ssi == ssi)
+			strcpy(name, sim_book[i].name);
+}
+bool ui_svc_tetra_group(uint16_t i, tetra_heard_t *g, char name[TETRA_BOOK_NAME + 1])
+{
+	uint16_t n = 0;
+
+	if (i < TETRA_HEARD_MAX && tetra_rx_group(&sim_tetra, (uint8_t)i, g)) {
+		ui_svc_tetra_name(g->ssi, name);
+		return true;
+	}
+	for (unsigned k = 0; k < TETRA_HEARD_MAX; k++)
+		n = (uint16_t)(n + (sim_tetra.heard[k].ssi != 0));
+	for (unsigned k = 0; k < 4; k++)
+		if (sim_book[k].ssi && !sim_heard(sim_book[k].ssi) && n++ == i) {
+			memset(g, 0, sizeof *g);
+			g->ssi = sim_book[k].ssi;
+			strcpy(name, sim_book[k].name);
+			return true;
+		}
+	return false;
+}
+uint16_t ui_svc_tetra_groups(void)
+{
+	char name[TETRA_BOOK_NAME + 1];
+	tetra_heard_t g;
+	uint16_t n = 0;
+
+	while (ui_svc_tetra_group(n, &g, name))
+		n++;
+	return n;
+}
+bool ui_svc_tetra_rename(uint32_t ssi, const char *name)
+{
+	unsigned at = 3;
+
+	for (unsigned i = 0; i < 4; i++)
+		if (sim_book[i].ssi == ssi)
+			at = i;
+	sim_book[at].ssi = ssi;
+	strcpy(sim_book[at].name, name);
+	return true;
+}
+void ui_svc_tetra_unmark_all(void) { tetra_rx_unmark_all(&sim_tetra); }
+bool ui_svc_tetra_forget_all(void)
+{
+	tetra_rx_unmark_all(&sim_tetra);
+	memset(sim_tetra.heard, 0, sizeof sim_tetra.heard);
+	memset(sim_book, 0, sizeof sim_book);
+	return true;
+}
 bool ui_svc_tetra_mark(uint32_t ssi, bool on) { return tetra_rx_mark(&sim_tetra, ssi, on); }
 bool ui_svc_tetra_raise(uint32_t ssi) { return tetra_rx_raise(&sim_tetra, ssi); }
-void ui_svc_tetra_forget(uint32_t ssi) { tetra_rx_forget(&sim_tetra, ssi); }
+bool ui_svc_tetra_forget(uint32_t ssi)
+{
+	tetra_rx_forget(&sim_tetra, ssi);
+	for (unsigned i = 0; i < 4; i++)
+		if (sim_book[i].ssi == ssi)
+			sim_book[i].ssi = 0;
+	return true;
+}
 void ui_svc_tetra_filter(bool on) { tetra_rx_filter(&sim_tetra, on); }
 bool ui_svc_tetra_key(uint16_t mcc, uint16_t mnc, uint8_t alg, const uint8_t *key)
 {
@@ -3353,6 +3433,7 @@ void sim_reset(const sim_geom_t *g, sim_map_t map)
 	memset(&sim_tetra, 0, sizeof sim_tetra);
 	sim_tetra.follow.roam = true;		// as tetra_follow_init leaves it
 	sim_tetra_none = sim_tetra_dark = false;
+	sim_book_reset();
 #endif
 	board.bands = bands;
 	board.band_count = sizeof bands / sizeof bands[0];

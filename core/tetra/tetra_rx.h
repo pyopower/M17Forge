@@ -38,7 +38,7 @@ typedef struct {
 	bool heard;			// since the start (else only marked)
 	uint8_t mark;			// the filter lets it through: its place among them from 1 on, the most wanted first; 0 not marked
 	bool enc;			// its last call was encrypted
-	bool before;			// in the list from an earlier session
+	bool kept;			// in the group list (tetra_book.h), or too many there
 } tetra_heard_t;
 
 typedef struct {
@@ -191,7 +191,7 @@ bool tetra_rx_raise(tetra_rx_t *m, uint32_t ssi);
 // Whether there is time to read bad bursts again (at first there is): a busy CPU hears more without it
 void tetra_rx_spare(tetra_rx_t *m, bool spare);
 void tetra_rx_forget(tetra_rx_t *m, uint32_t ssi);	// out of the list, until it is heard again
-void tetra_rx_remember(tetra_rx_t *m, uint32_t ssi, bool enc);	// a group heard in an earlier session
+void tetra_rx_unmark_all(tetra_rx_t *m);	// they stay in the list
 void tetra_rx_filter(tetra_rx_t *m, bool on);
 // The network's key (SCK or CCK) and its cipher, after tetra_rx_open; NULL ck: none. Encrypted calls are heard with it
 void tetra_rx_key(tetra_rx_t *m, tetra_tea_t alg, const uint8_t *ck);

@@ -94,18 +94,33 @@ static void testAll(void)
 	CHECK(!v.ssi, "gone: nothing to say");
 }
 
+// In the list without having been heard nor being marked
+static void remember(uint32_t ssi)
+{
+	for (unsigned i = 0; i < TETRA_HEARD_MAX; i++)
+		if (ssi && m.heard[i].ssi == ssi)
+			return;
+	tetra_rx_mark(&m, ssi, true);
+	tetra_rx_mark(&m, ssi, false);
+}
+
 static void testBefore(void)
 {
 	start();
 	tetra_rx_mark(&m, 10201, true);
-	tetra_rx_remember(&m, 12001, false);
-	tetra_rx_remember(&m, 10201, false);
-	tetra_rx_remember(&m, 0, false);
+	remember(12001);
+	remember(10201);
+	remember(0);
 	CHECK(tetra_rx_group(&m, 0, &g) && g.ssi == 10201 && g.mark, "the marked one stays so");
 	CHECK(tetra_rx_group(&m, 1, &g) && g.ssi == 12001 && !g.mark && !g.heard && !tetra_rx_group(&m, 2, &g), "remembered");
 	tetra_rx_mark(&m, 12001, true);
 	tetra_rx_mark(&m, 12001, false);
 	CHECK(tetra_rx_group(&m, 1, &g) && g.ssi == 12001, "unmarked, still there");
+	tetra_rx_mark(&m, 12001, true);
+	tetra_rx_filter(&m, true);
+	tetra_rx_unmark_all(&m);
+	CHECK(!m.filter && !m.follow.groups_n && tetra_rx_group(&m, 1, &g) && !g.mark && !tetra_rx_group(&m, 2, &g), "none marked, all there");
+	tetra_rx_mark(&m, 10201, true);
 	// The marked ones' order
 	tetra_rx_mark(&m, 500, true);
 	tetra_rx_mark(&m, 400, true);
@@ -125,7 +140,7 @@ static void testBefore(void)
 	for (unsigned i = 0; i < 3; i++) {
 		static const struct { uint32_t ssi, ms; bool heard; } was[3] = { { 5, 900, true }, { 3, 0, false }, { 1, 800, true } };
 
-		tetra_rx_remember(&m, was[i].ssi, false);
+		remember(was[i].ssi);
 		for (unsigned k = 0; k < TETRA_HEARD_MAX; k++)
 			if (m.heard[k].ssi == was[i].ssi) {
 				m.heard[k].heard = was[i].heard;

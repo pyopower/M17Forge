@@ -84,6 +84,18 @@ static const font_t *big_font(const char *s)
 	return gfx_text_width(ui_layout.medium, s) <= gfx_width() ? ui_layout.medium : ui_layout.small;
 }
 
+// A group by its name; false: it has none
+static bool sb_name(sbuf_t *b, uint32_t ssi, const char *sep)
+{
+	char name[TETRA_BOOK_NAME + 1];
+
+	ui_svc_tetra_name(ssi, name);
+	sb_str(b, name);
+	if (name[0])
+		sb_str(b, sep);
+	return name[0] != '\0';
+}
+
 static void sb_talker(sbuf_t *b, uint32_t party)
 {
 	if (party) {
@@ -293,8 +305,10 @@ static void draw_receiver(const tetra_view_t *v, int y)
 				sb_str(&b, TR(TETRA_STATE_NO_VOICE, "No sound: no tables"));
 			else if (v->playing && v->individual)
 				sb_pair(&b, v->party, v->ssi);
-			else if (v->playing)
+			else if (v->playing) {
+				(void)sb_name(&b, v->ssi, v->party ? "  " : "");
 				sb_talker(&b, v->party);
+			}
 			else if (v->enc)
 				sb_str(&b, TR(TETRA_STATE_ENCRYPTED, "Encrypted: not played"));
 			else if (v->held)
@@ -333,7 +347,8 @@ static void draw_receiver(const tetra_view_t *v, int y)
 			if (v->last_ssi) {
 				sb_init(&b, buf, sizeof buf);
 				sb_str(&b, TR(TETRA_LABEL_LAST, "Last "));
-				sb_u32(&b, v->last_ssi, 1);
+				if (!sb_name(&b, v->last_ssi, ""))
+					sb_u32(&b, v->last_ssi, 1);
 				gfx_text(sm, 0, foot + 1, buf, ui_col.fg);
 				sb_init(&b, buf, sizeof buf);
 				sb_age_long(&b, hal_millis() - v->last_ms);
@@ -555,89 +570,134 @@ bool ui_tetra_from_vfo(uint32_t hz)
 	return true;
 }
 
-// --- The options: the mode, the filter, private calls; then the groups: marked ones, then the latest heard. Digits type one, as "Add group" does ---
+// --- The options ---
 
-enum { G_MODE, G_SEARCH, G_MEMS, G_HEAR, G_PRIVATE, G_ROAM, G_ADD, G_KEY, G_ENC, G_LIGHT, G_FIRST };	// the rows above the groups
+enum { G_MODE, G_SEARCH, G_MEMS, G_GROUPS, G_PRIVATE, G_ROAM, G_KEY, G_ENC, G_LIGHT, G_ROWS };
+
+static uint16_t options_count(void) { return G_ROWS; }
+
+static void sb_hear(sbuf_t *b, const tetra_view_t *v)
+{
+	sb_str(b, v->filter ? TR(TETRA_VALUE_MARKED, "Marked") : TR(TETRA_VALUE_ALL_GROUPS, "All groups"));
+}
+
+static void options_item(uint16_t i, ui_item_t *it)
+{
+	static const tr_id_t names[G_ROWS] = { TRN(TETRA_LABEL_MODE, "Mode"), TRN(TETRA_LABEL_SEARCH, "Search"), TRN(TETRA_TITLE_MEMS, "Memories"),
+		TRN(TETRA_TITLE_LIST, "Groups"), TRN(TETRA_LABEL_PRIVATE, "Private calls"), TRN(TETRA_LABEL_CHANGE_CELL, "Change cell"),
+		TRN(TETRA_TITLE_KEY, "Encryption key"), TRN(TETRA_LABEL_ENC_CALLS, "Encrypted calls"), TRN(TETRA_LABEL_LIGHT, "Light on calls") };
+	tetra_view_t v;
+	sbuf_t b;
+
+	if (i >= G_ROWS || !ui_svc_tetra_view(&v))
+		return;
+	str_copy(it->label, sizeof it->label, tr(names[i]));
+	sb_init(&b, it->value, sizeof it->value);
+	switch (i) {
+	case G_MODE:
+		sb_str(&b, v.direct ? TR(TETRA_VALUE_DIRECT, "Direct (DMO)") : TR(TETRA_VALUE_NETWORK, "Network (TMO)"));
+		break;
+	case G_SEARCH:
+		if (v.direct)
+			str_copy(it->label, sizeof it->label, TR(TETRA_LABEL_SCAN, "Scan"));
+		if (searching(&v))
+			sb_str(&b, TR(TETRA_VALUE_RUNNING, "Running"));
+		else if (!v.direct && v.search && v.roam)
+			sb_str(&b, TR(TETRA_VALUE_AUTO, "Automatic"));
+		break;
+	case G_GROUPS:
+		sb_hear(&b, &v);
+		break;
+	case G_PRIVATE:
+		sb_str(&b, !v.private_calls ? TR(VALUE_OFF, "Off") : v.filter ? TR(TETRA_VALUE_OF_GROUPS, "Of my groups") : TR(TETRA_VALUE_ALL, "All"));
+		break;
+	case G_ROAM:		// off: stays on this cell, for a network whose cells carry different calls
+		sb_str(&b, v.roam ? TR(VALUE_ON, "On") : TR(VALUE_OFF, "Off"));
+		break;
+	case G_KEY:
+		if (v.key)
+			sb_enc(&b, &v);
+		break;
+	case G_ENC:
+		sb_str(&b, v.hide_enc ? TR(TETRA_VALUE_HIDE, "Hide") : TR(TETRA_VALUE_SHOW, "Show"));
+		break;
+	case G_LIGHT:
+		sb_str(&b, v.light ? TR(VALUE_ON, "On") : TR(VALUE_OFF, "Off"));
+		break;
+	default:
+		break;
+	}
+}
+
+static void options_select(uint16_t i, bool hold)
+{
+	tetra_view_t v;
+
+	(void)hold;
+	if (!ui_svc_tetra_view(&v))
+		return;
+	switch (i) {
+	case G_MODE:
+		if (!ui_svc_tetra_direct(!v.direct))
+			ui_toast(TR(TETRA_WHY_NO_RECEIVER, "Not on this radio"));
+		break;
+	case G_SEARCH: ui_push(SCR_TETRA_SEARCH, 0); return;
+	case G_MEMS: ui_push(SCR_TETRA_MEMS, 0); return;
+	case G_GROUPS: ui_push(SCR_TETRA_LIST, 0); return;
+	case G_KEY: ui_push(SCR_TETRA_KEY, 0); return;
+	case G_PRIVATE: ui_svc_tetra_private(!v.private_calls); break;
+	case G_ENC: ui_svc_tetra_hide_enc(!v.hide_enc); break;
+	case G_LIGHT: ui_svc_tetra_light(!v.light); break;
+	case G_ROAM: ui_svc_tetra_roam(!v.roam); break;
+	default: break;
+	}
+	ui_dirty();
+}
+
+const ui_scr_def_t ui_tetra_groups_screen = {
+	.name = "tetra-groups", .flags = SF_LIST | SF_FIELD, .prefix = TRN(TETRA_TITLE_GROUPS, "TETRA options"),
+	.hint = TRN(OOK_HINT_EDIT, "OK change  Back"), .count = options_count, .item = options_item, .select = options_select,
+};
+
+// --- The groups: the filter, then the marked ones, those heard now and the rest of this network's list (tetra_book.h).
+// Digits type one, as "Add group" does ---
+
+enum { L_HEAR, L_ADD, L_FIRST };
 
 static char digits[8 + 1];
 static uint8_t ndigits;
 static bool adding;			// the entry is open, with no digit yet
 
-static uint16_t groups_count(void)
-{
-	tetra_heard_t g;
-	uint16_t n = 0;
+static uint16_t list_count(void) { return (uint16_t)(ui_svc_tetra_groups() + L_FIRST); }
 
-	while (n < TETRA_HEARD_MAX && ui_svc_tetra_group((uint8_t)n, &g))
-		n++;
-	return (uint16_t)(n + G_FIRST);
-}
-
-static void groups_item(uint16_t i, ui_item_t *it)
+static void list_item_of(uint16_t i, ui_item_t *it)
 {
+	char name[TETRA_BOOK_NAME + 1];
 	tetra_view_t v;
 	tetra_heard_t g;
 	sbuf_t b;
 
-	if (i < G_FIRST) {
-		if (!ui_svc_tetra_view(&v))
-			return;
-		sb_init(&b, it->value, sizeof it->value);
-		if (i == G_MODE) {
-			str_copy(it->label, sizeof it->label, TR(TETRA_LABEL_MODE, "Mode"));
-			sb_str(&b, v.direct ? TR(TETRA_VALUE_DIRECT, "Direct (DMO)") : TR(TETRA_VALUE_NETWORK, "Network (TMO)"));
-			return;
-		}
-		if (i == G_SEARCH) {
-			str_copy(it->label, sizeof it->label, v.direct ? TR(TETRA_LABEL_SCAN, "Scan") : TR(TETRA_LABEL_SEARCH, "Search"));
-			if (searching(&v))
-				sb_str(&b, TR(TETRA_VALUE_RUNNING, "Running"));
-			else if (!v.direct && v.search && v.roam)
-				sb_str(&b, TR(TETRA_VALUE_AUTO, "Automatic"));
-			return;
-		}
-		if (i == G_MEMS) {
-			str_copy(it->label, sizeof it->label, TR(TETRA_TITLE_MEMS, "Memories"));
-			return;
-		}
-		if (i == G_ADD) {
-			str_copy(it->label, sizeof it->label, TR(TETRA_ROW_ADD, "Add group"));
-			return;
-		}
-		if (i == G_KEY) {
-			str_copy(it->label, sizeof it->label, TR(TETRA_TITLE_KEY, "Encryption key"));
-			if (v.key)
-				sb_enc(&b, &v);
-			return;
-		}
-		if (i == G_ENC) {
-			str_copy(it->label, sizeof it->label, TR(TETRA_LABEL_ENC_CALLS, "Encrypted calls"));
-			sb_str(&b, v.hide_enc ? TR(TETRA_VALUE_HIDE, "Hide") : TR(TETRA_VALUE_SHOW, "Show"));
-			return;
-		}
-		if (i == G_LIGHT) {
-			str_copy(it->label, sizeof it->label, TR(TETRA_LABEL_LIGHT, "Light on calls"));
-			sb_str(&b, v.light ? TR(VALUE_ON, "On") : TR(VALUE_OFF, "Off"));
-			return;
-		}
-		if (i == G_PRIVATE) {
-			str_copy(it->label, sizeof it->label, TR(TETRA_LABEL_PRIVATE, "Private calls"));
-			sb_str(&b, !v.private_calls ? TR(VALUE_OFF, "Off") : v.filter ? TR(TETRA_VALUE_OF_GROUPS, "Of my groups") :
-				TR(TETRA_VALUE_ALL, "All"));
-			return;
-		}
-		if (i == G_ROAM) {
-			// Off: stays on this cell, for a network whose cells carry different calls
-			str_copy(it->label, sizeof it->label, TR(TETRA_LABEL_CHANGE_CELL, "Change cell"));
-			sb_str(&b, v.roam ? TR(VALUE_ON, "On") : TR(VALUE_OFF, "Off"));
-			return;
-		}
+	sb_init(&b, it->value, sizeof it->value);
+	if (i == L_HEAR) {
 		str_copy(it->label, sizeof it->label, TR(TETRA_LABEL_HEAR, "Hear"));
-		sb_str(&b, v.filter ? TR(TETRA_VALUE_MARKED, "Marked") : TR(TETRA_VALUE_ALL_GROUPS, "All groups"));
+		if (ui_svc_tetra_view(&v))
+			sb_hear(&b, &v);
 		return;
 	}
-	if (!ui_svc_tetra_group((uint8_t)(i - G_FIRST), &g))
+	if (i == L_ADD) {
+		str_copy(it->label, sizeof it->label, TR(TETRA_ROW_ADD, "Add group"));
 		return;
+	}
+	if (!ui_svc_tetra_group((uint16_t)(i - L_FIRST), &g, name))
+		return;
+	if (g.enc)
+		sb_str(&b, TR(TETRA_CHIP_ENCRYPTED, "Encr."));
+	else if (g.heard)
+		sb_age(&b, hal_millis() - g.ms);
+	else
+		sb_chr(&b, '-');
+	if (!g.heard)
+		it->flags |= UI_ITEM_DIM;
 	sb_init(&b, it->label, sizeof it->label);
 	sb_chr(&b, '[');			// a marked one's place: the first ones cut in on the others
 	if (g.mark)
@@ -645,85 +705,65 @@ static void groups_item(uint16_t i, ui_item_t *it)
 	else
 		sb_chr(&b, ' ');
 	sb_str(&b, "] ");
-	sb_u32(&b, g.ssi, 1);
-	sb_init(&b, it->value, sizeof it->value);
-	if (!g.heard)
-		it->flags |= UI_ITEM_DIM;
-	if (g.enc) {
-		sb_str(&b, TR(TETRA_CHIP_ENCRYPTED, "Encr."));
-	} else if (!g.heard) {
-		sb_chr(&b, '-');
-	} else {
-		sb_age(&b, hal_millis() - g.ms);
+	if (name[0]) {
+		sb_str(&b, name);
+		sb_chr(&b, ' ');
 	}
+	sb_u32(&b, g.ssi, 1);
 }
 
 // The list is in order of marks: the focus goes with the group
 static void focus_group(uint32_t ssi)
 {
+	char name[TETRA_BOOK_NAME + 1];
 	tetra_heard_t at;
 
-	for (uint8_t k = 0; k < TETRA_HEARD_MAX && ui_svc_tetra_group(k, &at); k++)
+	for (uint16_t k = 0; k < TETRA_HEARD_MAX && ui_svc_tetra_group(k, &at, name); k++)
 		if (at.ssi == ssi)
-			ui_frame()->focus = (uint16_t)(k + G_FIRST);
+			ui_frame()->focus = (uint16_t)(k + L_FIRST);
 }
 
-static void groups_select(uint16_t i, bool hold)
+static void list_select(uint16_t i, bool hold)
 {
+	char name[TETRA_BOOK_NAME + 1];
 	tetra_view_t v;
 	tetra_heard_t g;
 
 	if (!ui_svc_tetra_view(&v))
 		return;
-	if (i == G_MODE) {
-		if (!ui_svc_tetra_direct(!v.direct))
-			ui_toast(TR(TETRA_WHY_NO_RECEIVER, "Not on this radio"));
-	} else if (i == G_SEARCH) {
-		ui_push(SCR_TETRA_SEARCH, 0);
-		return;
-	} else if (i == G_MEMS) {
-		ui_push(SCR_TETRA_MEMS, 0);
-		return;
-	} else if (i == G_KEY) {
-		ui_push(SCR_TETRA_KEY, 0);
-		return;
-	} else if (i == G_ADD) {
+	if (i == L_ADD) {
 		adding = true;
-	} else if (i == G_PRIVATE) {
-		ui_svc_tetra_private(!v.private_calls);
-	} else if (i == G_ENC) {
-		ui_svc_tetra_hide_enc(!v.hide_enc);
-	} else if (i == G_LIGHT) {
-		ui_svc_tetra_light(!v.light);
-	} else if (i == G_ROAM) {
-		ui_svc_tetra_roam(!v.roam);
-	} else if (i == G_HEAR) {
+	} else if (i == L_HEAR) {
 		if (!v.filter && !v.marks)
 			ui_toast(TR(TETRA_TOAST_MARK_FIRST, "Mark a group first"));
 		else
 			ui_svc_tetra_filter(!v.filter);
-	} else if (ui_svc_tetra_group((uint8_t)(i - G_FIRST), &g)) {
+	} else if (ui_svc_tetra_group((uint16_t)(i - L_FIRST), &g, name)) {
 		if (hold && g.mark)
 			(void)ui_svc_tetra_raise(g.ssi);	// one place up
-		else
-			ui_svc_tetra_mark(g.ssi, !g.mark);
+		else if (!ui_svc_tetra_mark(g.ssi, !g.mark))
+			ui_toast(TR(TETRA_TOAST_MARKS_FULL, "48 marked: no more"));
 		focus_group(g.ssi);
 	}
 	ui_dirty();
 }
 
-static void groups_context(uint16_t i)
+static uint32_t one_ssi;		// the group of the next screen
+static char one_name[TETRA_BOOK_NAME + 1];
+static uint8_t one_sure;		// the row that waits for its second OK, 0 none
+
+static void list_context(uint16_t i)
 {
 	tetra_heard_t g;
 
-	if (i < G_FIRST || !ui_svc_tetra_group((uint8_t)(i - G_FIRST), &g))
+	if (i < L_FIRST || !ui_svc_tetra_group((uint16_t)(i - L_FIRST), &g, one_name))
 		return;
-	ui_svc_tetra_forget(g.ssi);
-	ui_toast(TR(OOK_TOAST_DELETED, "Deleted"));
-	ui_dirty();
+	one_ssi = g.ssi;
+	one_sure = 0;
+	ui_push(SCR_TETRA_GROUP, 0);
 }
 
-static const char *groups_body(void)
+static const char *list_body(void)
 {
 	static char t[32];
 	sbuf_t b;
@@ -737,7 +777,7 @@ static const char *groups_body(void)
 	return t;
 }
 
-static bool groups_key(const input_event_t *ev)
+static bool list_key(const input_event_t *ev)
 {
 	bool press = ev->gesture == GESTURE_PRESS;
 
@@ -763,10 +803,10 @@ static bool groups_key(const input_event_t *ev)
 
 		for (uint8_t k = 0; k < ndigits; k++)
 			ssi = ssi * 10u + (uint32_t)(digits[k] - '0');
-		if (ssi == 0 || ssi > 0xFFFFFFu)
-			ui_toast(TR(TETRA_TOAST_RANGE, "1 to 16777215"));
+		if (ssi == 0 || ssi > 0xFFFFFEu)
+			ui_toast(TR(TETRA_TOAST_RANGE, "1 to 16777214"));
 		else if (!ui_svc_tetra_mark(ssi, true))
-			ui_toast(TR(TETRA_TOAST_FULL, "The list is full"));
+			ui_toast(TR(TETRA_TOAST_MARKS_FULL, "48 marked: no more"));
 		else {
 			ndigits = 0;
 			adding = false;
@@ -778,24 +818,102 @@ static bool groups_key(const input_event_t *ev)
 		digits[0] = '\0';
 		adding = false;
 		ui_dirty();
-		return ev->action == ACT_CONTEXT;	// not the focused group's removal
+		return ev->action == ACT_CONTEXT;	// not the focused group's page
 	}
 	ui_dirty();
 	return true;
 }
 
-static void groups_enter(void)
+static void list_enter(void)
 {
 	ndigits = 0;
 	digits[0] = '\0';
 	adding = false;
 }
 
-const ui_scr_def_t ui_tetra_groups_screen = {
-	.name = "tetra-groups", .flags = SF_LIST | SF_FIELD, .prefix = TRN(TETRA_TITLE_GROUPS, "TETRA options"),
-	.hint = TRN(TETRA_HINT_GROUPS, "OK mark  # remove  Back"),
-	.count = groups_count, .item = groups_item, .select = groups_select, .context = groups_context, .key = groups_key, .body = groups_body,
-	.enter = groups_enter,
+const ui_scr_def_t ui_tetra_list_screen = {
+	.name = "tetra-list", .flags = SF_LIST | SF_FIELD, .prefix = TRN(TETRA_TITLE_LIST, "Groups"),
+	.hint = TRN(TETRA_HINT_LIST, "OK mark  # edit  Back"),
+	.count = list_count, .item = list_item_of, .select = list_select, .context = list_context, .key = list_key, .body = list_body,
+	.enter = list_enter,
+};
+
+// --- One group, and what is done to all of them ---
+
+enum { O_NAME, O_UP, O_DELETE, O_UNMARK, O_CLEAR, O_ROWS };
+
+static uint16_t one_count(void) { return O_ROWS; }
+
+static void one_item(uint16_t i, ui_item_t *it)
+{
+	static const tr_id_t rows[O_ROWS] = { TRN(LABEL_NAME, "Name"), TRN(TETRA_ROW_UP, "One place up"), TRN(OOK_ROW_DELETE, "Delete"),
+		TRN(TETRA_ROW_UNMARK, "Unmark all"), TRN(TETRA_ROW_CLEAR, "Empty the list") };
+
+	if (i >= O_ROWS)
+		return;
+	it->num = (char)('1' + i);
+	str_copy(it->label, sizeof it->label, tr(rows[i]));
+	if (i == O_NAME)
+		str_copy(it->value, sizeof it->value, one_name);
+}
+
+static const char *one_title(void)
+{
+	static char t[12];
+	sbuf_t b;
+
+	sb_init(&b, t, sizeof t);
+	sb_u32(&b, one_ssi, 1);
+	return t;
+}
+
+static void one_named(void)
+{
+	one_name[TETRA_BOOK_NAME] = '\0';
+	ui_toast(ui_svc_tetra_rename(one_ssi, one_name) ? TR(TOAST_SAVED, "Saved") : TR(OOK_WHY_BUSY, "Busy saving: try again"));
+	ui_dirty();
+}
+
+static void one_select(uint16_t i, bool hold)
+{
+	bool sure = one_sure == i + 1u;
+
+	(void)hold;
+	one_sure = 0;
+	if (i == O_NAME) {
+		ui_menus_name_text(one_name, TETRA_BOOK_NAME, one_named);
+	} else if (i == O_UP) {
+		if (!ui_svc_tetra_raise(one_ssi))
+			return;
+		ui_pop();
+		focus_group(one_ssi);
+	} else if (!sure) {
+		one_sure = (uint8_t)(i + 1u);
+		ui_toast(TR(TETRA_TOAST_SURE, "OK again to do it"));
+	} else if (i == O_UNMARK) {
+		ui_svc_tetra_unmark_all();
+		ui_pop();
+	} else if (!(i == O_DELETE ? ui_svc_tetra_forget(one_ssi) : ui_svc_tetra_forget_all())) {
+		ui_toast(TR(OOK_WHY_BUSY, "Busy saving: try again"));
+	} else {
+		ui_toast(TR(OOK_TOAST_DELETED, "Deleted"));
+		ui_pop();
+	}
+	ui_dirty();
+}
+
+static bool one_key(const input_event_t *ev)
+{
+	if (ev->action != ACT_SELECT && (ev->gesture == GESTURE_PRESS || ev->action == ACT_ENC_STEP) &&
+	    !(ev->action >= ACT_DIGIT_0 && ev->action <= ACT_DIGIT_9))
+		one_sure = 0;
+	return false;
+}
+
+const ui_scr_def_t ui_tetra_group_screen = {
+	.name = "tetra-group", .flags = SF_LIST | SF_NUMBERED, .prefix = TRN(TETRA_LABEL_GROUP, "Group "), .title = one_title,
+	.hint = TRN(OOK_HINT_EDIT, "OK change  Back"),
+	.count = one_count, .item = one_item, .select = one_select, .key = one_key,
 };
 
 // --- The network's key, typed: 20 hexadecimal digits. The keypad has 0-9; Up / Down and the knob step the last one 0-F,

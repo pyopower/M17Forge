@@ -249,6 +249,28 @@ radio tunes except one inside another (390-395 and 395-400 inside 390-400), one 
 until one answers, and the known cells again each time round; the list goes through every band; a direct mode scan goes
 round each band twice (the levels, then the strong channels) before the next. A frequency typed, recalled or taken from the VFO stops the search, and there is none by itself until a cell was kept there.
 
+## The group list
+
+`core/tetra/tetra_book.c`: the groups known, in 16 KB of the apps' area ([apps.md](apps.md) 4, `APP_BOOK_AT`), little endian. Two
+halves of 8 KB, one in use: the one with a good header and the higher sequence. A header is the magic `TGBK`, the
+sequence and its complement (32 bits each), in a slot of 20 bytes; records of 20 bytes follow:
+
+| Bytes | |
+|---|---|
+| 0-2 | the group |
+| 3 | 0xFF in use, 0 deleted or replaced (programmed in place) |
+| 4-6 | its network, MCC << 14 \| MNC; 0 not known |
+| 7 | a check of the others but byte 3 |
+| 8-19 | the name, NUL padded |
+
+A change is a new record, and then the old one's flag; a cut between them leaves two. A full half is copied to the other
+one, erased first, whose header is written last. Nothing is written for a group that is there. 256 groups at most.
+
+The receiver keeps its own table of 48 (the marked ones and the latest heard). Every 5 s the UI's task picks those not
+kept yet: marked, or heard with a talker known, or quiet for 10 s (a number that may still be a radio's is not kept
+before). The housekeeping task writes them. The screen reads the whole half only when the list, the network or the table
+changed, and then a record a row.
+
 ## Memories
 
 16, in the codeplug's keys 0x1E10-0x1E1F ([codeplug-settings.md](codeplug-settings.md)), so they go with its backups.

@@ -523,6 +523,16 @@ msgid "OK frequency"
 msgstr "OK frequenza"
 
 #: core/radio/radio_tetra.c
+msgctxt "TETRA_WHY_BOOK_FULL"
+msgid "TETRA: the group list is full"
+msgstr "TETRA: la lista dei gruppi è piena"
+
+#: core/radio/radio_tetra.c
+msgctxt "TETRA_WHY_BOOK_WRITE"
+msgid "TETRA: couldn't write the group list"
+msgstr "TETRA: impossibile salvare la lista dei gruppi"
+
+#: core/radio/radio_tetra.c
 msgctxt "TETRA_WHY_KEY_FULL"
 msgid "No room for another network's key: not saved"
 msgstr "Nessuno spazio per la chiave di un'altra rete: non salvata"
@@ -7628,9 +7638,54 @@ msgid "No sound yet: the TETRA speech tables are missing. To add them, install a
 msgstr "Ancora senza audio: mancano le tabelle vocali TETRA. Per aggiungerle, installa di nuovo dal sito web e scegli il file di ETSI quando richiesto. La radio funziona: mostra le chiamate. Le tabelle sono di ETSI e il firmware non può includerle."
 
 #: core/ui/ui_tetra.c
+msgctxt "TETRA_VALUE_MARKED"
+msgid "Marked"
+msgstr "Segnati"
+
+#: core/ui/ui_tetra.c
 msgctxt "TETRA_LABEL_MODE"
 msgid "Mode"
 msgstr "Modo"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_LABEL_SEARCH"
+msgid "Search"
+msgstr "Ricerca"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_TITLE_MEMS"
+msgid "Memories"
+msgstr "Memorie"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_TITLE_LIST"
+msgid "Groups"
+msgstr "Gruppi"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_LABEL_PRIVATE"
+msgid "Private calls"
+msgstr "Private"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_LABEL_CHANGE_CELL"
+msgid "Change cell"
+msgstr "Cambia cella"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_TITLE_KEY"
+msgid "Encryption key"
+msgstr "Chiave di cifratura"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_LABEL_ENC_CALLS"
+msgid "Encrypted calls"
+msgstr "Cifrate"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_LABEL_LIGHT"
+msgid "Light on calls"
+msgstr "Schermo in ricezione"
 
 #: core/ui/ui_tetra.c
 msgctxt "TETRA_VALUE_DIRECT"
@@ -7648,11 +7703,6 @@ msgid "Scan"
 msgstr "Scansione"
 
 #: core/ui/ui_tetra.c
-msgctxt "TETRA_LABEL_SEARCH"
-msgid "Search"
-msgstr "Ricerca"
-
-#: core/ui/ui_tetra.c
 msgctxt "TETRA_VALUE_RUNNING"
 msgid "Running"
 msgstr "In corso"
@@ -7661,46 +7711,6 @@ msgstr "In corso"
 msgctxt "TETRA_VALUE_AUTO"
 msgid "Automatic"
 msgstr "Automatica"
-
-#: core/ui/ui_tetra.c
-msgctxt "TETRA_TITLE_MEMS"
-msgid "Memories"
-msgstr "Memorie"
-
-#: core/ui/ui_tetra.c
-msgctxt "TETRA_ROW_ADD"
-msgid "Add group"
-msgstr "Aggiungi gruppo"
-
-#: core/ui/ui_tetra.c
-msgctxt "TETRA_TITLE_KEY"
-msgid "Encryption key"
-msgstr "Chiave di cifratura"
-
-#: core/ui/ui_tetra.c
-msgctxt "TETRA_LABEL_ENC_CALLS"
-msgid "Encrypted calls"
-msgstr "Cifrate"
-
-#: core/ui/ui_tetra.c
-msgctxt "TETRA_VALUE_HIDE"
-msgid "Hide"
-msgstr "Nascondi"
-
-#: core/ui/ui_tetra.c
-msgctxt "TETRA_VALUE_SHOW"
-msgid "Show"
-msgstr "Mostra"
-
-#: core/ui/ui_tetra.c
-msgctxt "TETRA_LABEL_LIGHT"
-msgid "Light on calls"
-msgstr "Schermo in ricezione"
-
-#: core/ui/ui_tetra.c
-msgctxt "TETRA_LABEL_PRIVATE"
-msgid "Private calls"
-msgstr "Private"
 
 #: core/ui/ui_tetra.c
 msgctxt "TETRA_VALUE_OF_GROUPS"
@@ -7713,9 +7723,19 @@ msgid "All"
 msgstr "Tutte"
 
 #: core/ui/ui_tetra.c
-msgctxt "TETRA_LABEL_CHANGE_CELL"
-msgid "Change cell"
-msgstr "Cambia cella"
+msgctxt "TETRA_VALUE_HIDE"
+msgid "Hide"
+msgstr "Nascondi"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_VALUE_SHOW"
+msgid "Show"
+msgstr "Mostra"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_TITLE_GROUPS"
+msgid "TETRA options"
+msgstr "Opzioni TETRA"
 
 #: core/ui/ui_tetra.c
 msgctxt "TETRA_LABEL_HEAR"
@@ -7723,14 +7743,19 @@ msgid "Hear"
 msgstr "Ascolta"
 
 #: core/ui/ui_tetra.c
-msgctxt "TETRA_VALUE_MARKED"
-msgid "Marked"
-msgstr "Segnati"
+msgctxt "TETRA_ROW_ADD"
+msgid "Add group"
+msgstr "Aggiungi gruppo"
 
 #: core/ui/ui_tetra.c
 msgctxt "TETRA_TOAST_MARK_FIRST"
 msgid "Mark a group first"
 msgstr "Segna prima un gruppo"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_TOAST_MARKS_FULL"
+msgid "48 marked: no more"
+msgstr "48 segnati: non di più"
 
 #: core/ui/ui_tetra.c
 msgctxt "TETRA_LABEL_GROUP"
@@ -7739,23 +7764,33 @@ msgstr "Gruppo "
 
 #: core/ui/ui_tetra.c
 msgctxt "TETRA_TOAST_RANGE"
-msgid "1 to 16777215"
-msgstr "Da 1 a 16777215"
+msgid "1 to 16777214"
+msgstr "Da 1 a 16777214"
 
 #: core/ui/ui_tetra.c
-msgctxt "TETRA_TOAST_FULL"
-msgid "The list is full"
-msgstr "La lista è piena"
+msgctxt "TETRA_HINT_LIST"
+msgid "OK mark  # edit  Back"
+msgstr "OK segna  # modifica  Indietro"
 
 #: core/ui/ui_tetra.c
-msgctxt "TETRA_TITLE_GROUPS"
-msgid "TETRA options"
-msgstr "Opzioni TETRA"
+msgctxt "TETRA_ROW_UP"
+msgid "One place up"
+msgstr "Su di un posto"
 
 #: core/ui/ui_tetra.c
-msgctxt "TETRA_HINT_GROUPS"
-msgid "OK mark  # remove  Back"
-msgstr "OK segna  # togli  Indietro"
+msgctxt "TETRA_ROW_UNMARK"
+msgid "Unmark all"
+msgstr "Togli tutti i segni"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_ROW_CLEAR"
+msgid "Empty the list"
+msgstr "Svuota la lista"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_TOAST_SURE"
+msgid "OK again to do it"
+msgstr "Ancora OK per farlo"
 
 #: core/ui/ui_tetra.c
 msgctxt "TETRA_LABEL_CIPHER"

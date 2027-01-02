@@ -12,6 +12,8 @@
 #define APP_PICS_AT	0x20000u	// SSTV pictures, a slot each, the oldest written over
 #define APP_PIC_SLOT	0x5000u
 #define APP_PICS	12u
+#define APP_BOOK_AT	0x5C000u	// TETRA's groups (core/tetra/tetra_book.c)
+#define APP_BOOK_SIZE	0x4000u
 #define APP_LOG_AT	0x60000u	// FT8's stations, a ring of records of 32 bytes
 #define APP_LOG_SIZE	0x10000u
 

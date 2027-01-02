@@ -29,6 +29,7 @@
 #include "ui/i18n.h"
 #include "dsp/rx_agc.h"
 #include "radio/radio_air_mem.h"
+#include "tetra/tetra_book.h"
 
 #define RING		4096u	// samples, a power of two: 128 ms at 32 kHz; a call and a redraw together take their time
 #define BLOCK		128u	// samples a turn
@@ -86,8 +87,6 @@ static struct {
 	uint8_t band;			// tetra_bands[], or TETRA_BAND_ALL
 	bool by_hand;			// no search by itself
 	bool vfo_freq;			// from the VFO: on the VFO's frequency, not the last cell
-	uint8_t heard_n;
-	uint32_t heard[TETRA_HEARD_MAX];	// not marked, the latest first; HEARD_ENC
 	bool open;			// a TETRA screen is open
 	bool resume;			// it was at the last power off: opened again at start-up (ui_svc_tetra_resume)
 } keep;
@@ -101,12 +100,12 @@ static bool at_off;			// saving at power off: only then does the blob say that i
 
 // The blob: version, flags (bit 0 direct, 1 filter, 2 private calls, 3 by hand, 4 VFO's frequency, 5 open at power off,
 // 6 stays on its cell, 7 hides encrypted calls), the count, the band (bit 7: calls don't light the screen); the two frequencies,
-// the marked groups and the cells used, 32 bits little endian. After the marked groups the ones only heard, up to 48
-// in all (32 before v26.12.25: the cells are the last ones of the record): bits 24 and 25 tell them and an encrypted one. The cells were appended: an older one ends before them
+// the marked groups and the cells used, 32 bits little endian. Up to v26.12.48 the ones only heard came after the marked
+// ones, 48 in all (bit 24; they go to tetra_book.h); up to v26.12.24 32 in all, the cells the last ones of the record. The
+// cells were appended: an older one ends before them
 #define BLOB_VERSION	1u
 #define BLOB_NO_LIGHT	0x80u
 #define HEARD_ONLY	0x01000000u
-#define HEARD_ENC	0x02000000u
 #define SSI(x)		((x) & 0xFFFFFFu)
 #define BLOB_HEAD	12u
 #define BLOB_KNOWN	(BLOB_HEAD + 4u * TETRA_HEARD_MAX)
@@ -134,21 +133,18 @@ static void blob_fill(uint8_t *p, uint16_t len, void *ctx)
 {
 	(void)ctx;
 	const uint32_t *hz = own.on ? own.hz : keep.hz;
-	uint8_t n = keep.n, h = keep.heard_n;	// the UI may change it meanwhile: unsaved is then set again
+	uint8_t n = keep.n;			// the UI may change it meanwhile: unsaved is then set again
 
 	memset(p, 0, len);
 	p[0] = BLOB_VERSION;
 	p[1] = (uint8_t)((own.on ? own.direct : keep.direct) | keep.filter << 1 | keep.individual << 2 | keep.by_hand << 3 | keep.vfo_freq << 4 |
 			 (at_off && keep.open) << 5 | keep.no_roam << 6 | keep.hide_enc << 7);
-	h = h < TETRA_HEARD_MAX - n ? h : (uint8_t)(TETRA_HEARD_MAX - n);
-	p[2] = (uint8_t)(n + h);
+	p[2] = n;
 	p[3] = (uint8_t)(keep.band | (keep.no_light ? BLOB_NO_LIGHT : 0u));
 	put32(p + 4, hz[0]);
 	put32(p + 8, hz[1]);
 	for (unsigned i = 0; i < n; i++)
 		put32(p + BLOB_HEAD + 4u * i, keep.mark[i]);
-	for (unsigned i = 0; i < h; i++)
-		put32(p + BLOB_HEAD + 4u * (n + i), keep.heard[i] | HEARD_ONLY);
 	for (unsigned i = 0; i < TETRA_SCAN_KNOWN; i++)
 		put32(p + BLOB_KNOWN + 4u * i, keep.known[i]);
 }
@@ -170,46 +166,117 @@ static void blob_parse(const uint8_t *p, uint16_t len, void *ctx)
 	keep.band = (p[3] & ~BLOB_NO_LIGHT) <= TETRA_BAND_ALL ? (uint8_t)(p[3] & ~BLOB_NO_LIGHT) : 0;
 	keep.hz[0] = get32(p + 4);
 	keep.hz[1] = get32(p + 8);
-	keep.n = keep.heard_n = 0;
+	keep.n = 0;
 	for (unsigned i = 0; i < p[2]; i++) {
 		uint32_t g = get32(p + BLOB_HEAD + 4u * i);
 
-		if (g & HEARD_ONLY)
-			keep.heard[keep.heard_n++] = g & ~HEARD_ONLY;
-		else
+		if (!(g & HEARD_ONLY))
 			keep.mark[keep.n++] = g;
+		else if (tetra_book_put(SSI(g), 0, NULL) != TETRA_BOOK_FAILED)
+			unsaved = true;		// then the record goes without it: once deleted it doesn't come back
 	}
 	unsigned at = len >= BLOB_LEN ? BLOB_KNOWN : len >= BLOB_KNOWN_32 + 4u * TETRA_SCAN_KNOWN ? BLOB_KNOWN_32 : 0;
 	for (unsigned i = 0; i < TETRA_SCAN_KNOWN && at != 0; i++)
 		keep.known[i] = get32(p + at + 4u * i);
 }
 
-void radio_tetra_load(void) { (void)settings_blob_load(SETTINGS_BLOB_TETRA, blob_parse, NULL); }
-
-// The groups heard, for the next time
-static void note_heard(const tetra_rx_t *rx)
+void radio_tetra_load(void)
 {
-	uint32_t was[TETRA_HEARD_MAX];
-	uint8_t n = keep.heard_n;
-	tetra_heard_t g;
+	(void)tetra_book_open();
+	(void)settings_blob_load(SETTINGS_BLOB_TETRA, blob_parse, NULL);
+}
 
-	memcpy(was, keep.heard, sizeof was);
-	keep.heard_n = 0;
-	for (uint8_t i = 0; i < TETRA_HEARD_MAX && tetra_rx_group(rx, i, &g); i++)
-		if (!g.mark)
-			keep.heard[keep.heard_n++] = g.ssi | (g.enc ? HEARD_ENC : 0);
-	if (n != keep.heard_n || memcmp(was, keep.heard, n * sizeof *was) != 0)
-		unsaved = true;
+// --- The group list (tetra_book.h): what the receiver hears goes there a few seconds later, by the housekeeping task ---
+
+#define DUE_MAX		8u
+#define DUE_MS		5000u
+#define DUE_QUIET_MS	10000u
+static struct {
+	uint32_t ssi, net;
+	bool typed;			// not heard: perhaps another network's, already there
+} due[DUE_MAX];				// the UI's while 0, then the housekeeping task's
+static volatile uint8_t due_n;
+static uint32_t due_ms;
+static bool full_told;
+static uint32_t list_net;		// the last network received: its groups are the ones listed
+
+// The network it receives, 0 not known
+static uint32_t net_now(const tetra_rx_t *rx)
+{
+	return rx->direct ? TETRA_BOOK_NET(rx->d.mcc, rx->d.mnc) : TETRA_BOOK_NET(rx->dl.mcc, rx->dl.mnc);
+}
+
+static void book_due(void)
+{
+	for (uint8_t i = 0; i < due_n; i++) {
+		tetra_book_t b;
+
+		if (due[i].typed && tetra_book_find(due[i].ssi, 0, &b))
+			continue;
+		if (tetra_book_put(due[i].ssi, due[i].net, NULL) == TETRA_BOOK_FULL && !full_told) {
+			ui_event_t ev;
+
+			full_told = true;
+			memset(&ev, 0, sizeof ev);
+			ev.kind = UI_EV_SAVE_FAILED;
+			ev.why = TRN(TETRA_WHY_BOOK_FULL, "TETRA: the group list is full");
+			ui_notify(&ev);
+		}
+	}
+	__atomic_thread_fence(__ATOMIC_RELEASE);
+	due_n = 0;
+}
+
+static void book_job(void *ctx)
+{
+	(void)ctx;
+	book_due();
+}
+
+// With the receiver's lock: the groups not in the list yet. One that may still turn out to be a radio waits for a
+// talker, or for its call to be over
+static uint8_t book_pick(tetra_rx_t *rx, bool closing)
+{
+	uint32_t now = hal_millis(), net = net_now(rx);
+	uint8_t n = 0;
+
+	if (due_n)
+		return 0;
+	for (unsigned i = 0; i < TETRA_HEARD_MAX && n < DUE_MAX; i++) {
+		tetra_heard_t *h = &rx->heard[i];
+
+		if (!h->ssi || h->kept || !(h->mark || (h->heard && net && (h->party || closing || now - h->ms >= DUE_QUIET_MS))))
+			continue;
+		h->kept = true;
+		due[n].ssi = h->ssi;
+		due[n].net = net;
+		due[n++].typed = !h->heard;
+	}
+	return n;
+}
+
+// The UI's task: the one that posts storage jobs
+static void book_poll(void)
+{
+	tetra_rx_t *rx;
+	uint8_t n;
+
+	if (hal_millis() - due_ms < DUE_MS || due_n || storage_job_busy())
+		return;
+	due_ms = hal_millis();
+	rx = take();
+	if (rx == NULL)
+		return;
+	n = book_pick(rx, false);
+	xSemaphoreGive(lock);
+	due_n = n;
+	if (n && !storage_job_post(book_job, NULL))
+		due_n = 0;
 }
 
 void radio_tetra_save(void)
 {
-	tetra_rx_t *rx = take();
-
-	if (rx != NULL) {
-		note_heard(rx);
-		xSemaphoreGive(lock);
-	}
+	book_due();
 	if (!unsaved)
 		return;
 	unsaved = false;
@@ -586,8 +653,6 @@ bool radio_tetra_begin(void)
 	tetra_rx_ring(&m->rx, m->ring, RING - 1u);
 	for (unsigned i = 0; i < keep.n; i++)
 		(void)tetra_rx_mark(&m->rx, keep.mark[i], true);
-	for (unsigned i = 0; i < keep.heard_n && keep.n + i < TETRA_HEARD_MAX; i++)
-		tetra_rx_remember(&m->rx, SSI(keep.heard[i]), (keep.heard[i] & HEARD_ENC) != 0);
 	tetra_rx_filter(&m->rx, keep.filter);
 	tetra_rx_private(&m->rx, keep.individual);
 	tetra_rx_roam(&m->rx, !keep.no_roam);
@@ -644,8 +709,6 @@ void radio_tetra_end(void)
 	while (!stopped)			// its stack and state are in the borrowed memory: never given back under it
 		vTaskDelay(1);
 	xSemaphoreTake(lock, portMAX_DELAY);
-	if (own.on)
-		note_heard(&mem->rx);	// the tool saves its own on closing
 	mem = NULL;
 	costly = false;
 	task = NULL;
@@ -750,11 +813,14 @@ void ui_svc_tetra_run(bool on)
 
 	keep.open = on;
 	if (rx != NULL) {
-		note_heard(rx);
+		uint8_t n = book_pick(rx, true);
+
+		if (n)
+			due_n = n;
 		xSemaphoreGive(lock);
 	}
 	radio_req_tetra(on);
-	if (!on && unsaved)
+	if (!on && (unsaved || due_n))
 		(void)storage_job_post(save_job, NULL);	// refused: at power off
 }
 
@@ -782,6 +848,7 @@ bool ui_svc_tetra_view(tetra_view_t *v)
 	if (!radio_tetra_view(v))
 		return false;
 	ask_key(v);				// the UI's task: the one that posts storage jobs
+	book_poll();
 	return true;
 }
 
@@ -893,14 +960,148 @@ bool radio_tetra_ev(radio_tetra_ev_t *e)
 	return true;
 }
 
-bool ui_svc_tetra_group(uint8_t i, tetra_heard_t *g)
+// The list as it was last read: the receiver's groups, with their place in it, and the rest. Only the UI's task
+static struct {
+	bool ok;
+	uint8_t n;			// the receiver's
+	uint16_t rest;
+	uint32_t gen, net, sum;
+	uint16_t where[TETRA_HEARD_MAX];	// by their entry
+} list;
+
+// Reads the list again when something changed. With the lock, which it gives
+static void list_sync(const tetra_rx_t *rx)
+{
+	uint32_t ssi[TETRA_HEARD_MAX], sum = 0, gen, net = net_now(rx);
+
+	list.n = 0;
+	for (unsigned i = 0; i < TETRA_HEARD_MAX; i++) {
+		ssi[i] = rx->heard[i].ssi;
+		sum = sum * 31u + ssi[i];
+		list.n = (uint8_t)(list.n + (ssi[i] != 0));
+	}
+	if (net)
+		list_net = net;
+	net = rx->direct ? 0 : list_net;
+	xSemaphoreGive(lock);
+	gen = tetra_book_gen();
+	if (list.ok && list.gen == gen && list.net == net && list.sum == sum)
+		return;
+	list.rest = tetra_book_show(net, ssi, list.where, TETRA_HEARD_MAX);
+	list.ok = true;
+	list.gen = gen;
+	list.net = net;
+	list.sum = sum;
+}
+
+static void name_of(const tetra_rx_t *rx, uint32_t ssi, char name[TETRA_BOOK_NAME + 1])
+{
+	tetra_book_t b;
+
+	name[0] = '\0';
+	for (unsigned i = 0; i < TETRA_HEARD_MAX; i++)
+		if (rx->heard[i].ssi == ssi && tetra_book_at(list.where[i], &b) && b.ssi == ssi)
+			memcpy(name, b.name, sizeof b.name);
+}
+
+bool ui_svc_tetra_group(uint16_t i, tetra_heard_t *g, char name[TETRA_BOOK_NAME + 1])
 {
 	tetra_rx_t *rx = take();
-	bool ok = rx != NULL && tetra_rx_group(rx, i, g);
+	tetra_book_t b;
+	bool ok;
 
-	if (rx != NULL)
-		xSemaphoreGive(lock);
+	if (rx == NULL)
+		return false;
+	list_sync(rx);
+	if (i >= list.n) {
+		if (!tetra_book_get((uint16_t)(i - list.n), &b))
+			return false;
+		memset(g, 0, sizeof *g);
+		g->ssi = b.ssi;
+		memcpy(name, b.name, sizeof b.name);
+		return true;
+	}
+	rx = take();
+	if (rx == NULL)
+		return false;
+	ok = tetra_rx_group(rx, (uint8_t)i, g);
+	if (ok)
+		name_of(rx, g->ssi, name);
+	xSemaphoreGive(lock);
 	return ok;
+}
+
+uint16_t ui_svc_tetra_groups(void)
+{
+	tetra_rx_t *rx = take();
+
+	if (rx == NULL)
+		return 0;
+	list_sync(rx);
+	return (uint16_t)(list.n + list.rest);
+}
+
+void ui_svc_tetra_name(uint32_t ssi, char name[TETRA_BOOK_NAME + 1])
+{
+	tetra_rx_t *rx = take();
+
+	name[0] = '\0';
+	if (rx == NULL)
+		return;
+	list_sync(rx);
+	rx = take();
+	if (rx == NULL)
+		return;
+	name_of(rx, ssi, name);
+	xSemaphoreGive(lock);
+}
+
+// What the UI changes in the list: filled in by its task while no job is pending
+static struct {
+	enum { EDIT_NAME, EDIT_REMOVE, EDIT_CLEAR } what;
+	uint32_t ssi, net;
+	char name[TETRA_BOOK_NAME + 1];
+} edit;
+
+static void edit_job(void *ctx)
+{
+	bool ok;
+
+	(void)ctx;
+	if (edit.what == EDIT_NAME)
+		ok = tetra_book_put(edit.ssi, edit.net, edit.name) == TETRA_BOOK_OK;
+	else if (edit.what == EDIT_REMOVE)
+		ok = tetra_book_remove(edit.ssi, edit.net) || true;	// perhaps not there yet
+	else
+		ok = tetra_book_clear(edit.net);
+	full_told = false;
+	if (!ok) {
+		ui_event_t ev;
+
+		memset(&ev, 0, sizeof ev);
+		ev.kind = UI_EV_SAVE_FAILED;
+		ev.why = TRN(TETRA_WHY_BOOK_WRITE, "TETRA: couldn't write the group list");
+		ui_notify(&ev);
+	}
+}
+
+static bool edit_free(void) { return !due_n && !storage_job_busy(); }
+
+static bool edit_post(uint32_t ssi)
+{
+	edit.ssi = ssi;
+	edit.net = list.net;
+	return storage_job_post(edit_job, NULL);
+}
+
+bool ui_svc_tetra_rename(uint32_t ssi, const char *name)
+{
+	if (!edit_free())
+		return false;
+	edit.what = EDIT_NAME;
+	memset(edit.name, 0, sizeof edit.name);
+	strncpy(edit.name, name, TETRA_BOOK_NAME);
+	return edit_post(ssi);
 }
 
 // --- The network's key: a codeplug system of type 14 with the cell's MCC and MNC (tetra.md, Air interface encryption).
@@ -1013,15 +1214,52 @@ bool ui_svc_tetra_raise(uint32_t ssi)
 	return ok;
 }
 
-void ui_svc_tetra_forget(uint32_t ssi)
+bool ui_svc_tetra_forget(uint32_t ssi)
+{
+	tetra_rx_t *rx;
+
+	if (!edit_free())
+		return false;
+	edit.what = EDIT_REMOVE;
+	if (!edit_post(ssi))
+		return false;
+	rx = take();
+	if (rx != NULL) {
+		tetra_rx_forget(rx, ssi);
+		note_marks(rx);
+		xSemaphoreGive(lock);
+	}
+	return true;
+}
+
+void ui_svc_tetra_unmark_all(void)
 {
 	tetra_rx_t *rx = take();
 
 	if (rx == NULL)
 		return;
-	tetra_rx_forget(rx, ssi);
+	tetra_rx_unmark_all(rx);
 	note_marks(rx);
 	xSemaphoreGive(lock);
+}
+
+bool ui_svc_tetra_forget_all(void)
+{
+	tetra_rx_t *rx;
+
+	if (!edit_free())
+		return false;
+	edit.what = EDIT_CLEAR;
+	if (!edit_post(0))
+		return false;
+	rx = take();
+	if (rx != NULL) {
+		tetra_rx_unmark_all(rx);
+		memset(rx->heard, 0, sizeof rx->heard);
+		note_marks(rx);
+		xSemaphoreGive(lock);
+	}
+	return true;
 }
 
 void ui_svc_tetra_filter(bool on)
@@ -1242,15 +1480,16 @@ void ui_svc_tetra_recall(const tetra_mem_t *m)
 	keep.direct = m->direct;
 	keep.hz[m->direct] = m->hz;
 	keep.individual = m->private_calls;
-	keep.n = m->n;
-	memcpy(keep.mark, m->group, m->n * sizeof *keep.mark);
-	keep.filter = m->filter;
+	if (m->n) {			// one without groups leaves the marked ones as they are
+		keep.n = m->n;
+		memcpy(keep.mark, m->group, m->n * sizeof *keep.mark);
+	}
+	keep.filter = m->filter && keep.n;
 	unsaved = true;
 	if (rx == NULL)
 		return;
-	for (unsigned i = 0; i < TETRA_HEARD_MAX; i++)
-		if (rx->heard[i].mark)
-			(void)tetra_rx_mark(rx, rx->heard[i].ssi, false);
+	if (m->n)
+		tetra_rx_unmark_all(rx);
 	for (unsigned i = 0; i < keep.n; i++)
 		(void)tetra_rx_mark(rx, keep.mark[i], true);
 	tetra_rx_filter(rx, keep.filter);

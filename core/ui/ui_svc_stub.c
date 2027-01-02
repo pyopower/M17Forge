@@ -37,11 +37,16 @@ WEAK void ui_svc_tetra_run(bool on) { (void)on; }
 WEAK bool ui_svc_tetra_lights(void) { return false; }
 WEAK void ui_svc_tetra_light(bool on) { (void)on; }
 WEAK bool ui_svc_tetra_view(tetra_view_t *v) { (void)v; return false; }
-WEAK bool ui_svc_tetra_group(uint8_t i, tetra_heard_t *g) { (void)i; (void)g; return false; }
+WEAK uint16_t ui_svc_tetra_groups(void) { return 0; }
+WEAK bool ui_svc_tetra_group(uint16_t i, tetra_heard_t *g, char name[TETRA_BOOK_NAME + 1]) { (void)i; (void)g; (void)name; return false; }
+WEAK void ui_svc_tetra_name(uint32_t ssi, char name[TETRA_BOOK_NAME + 1]) { (void)ssi; name[0] = '\0'; }
+WEAK bool ui_svc_tetra_rename(uint32_t ssi, const char *name) { (void)ssi; (void)name; return false; }
+WEAK bool ui_svc_tetra_forget_all(void) { return false; }
+WEAK void ui_svc_tetra_unmark_all(void) { }
 WEAK bool ui_svc_tetra_mark(uint32_t ssi, bool on) { (void)ssi; (void)on; return false; }
 WEAK bool ui_svc_tetra_raise(uint32_t ssi) { (void)ssi; return false; }
 WEAK bool ui_svc_tetra_resume(void) { return false; }
-WEAK void ui_svc_tetra_forget(uint32_t ssi) { (void)ssi; }
+WEAK bool ui_svc_tetra_forget(uint32_t ssi) { (void)ssi; return false; }
 WEAK void ui_svc_tetra_filter(bool on) { (void)on; }
 WEAK void ui_svc_tetra_private(bool on) { (void)on; }
 WEAK void ui_svc_tetra_hide_enc(bool on) { (void)on; }

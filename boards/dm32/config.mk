@@ -97,6 +97,9 @@ CONFIG_DIAG ?= n
 CONFIG_BACKLIGHT_TEST ?= n
 CONFIG_HOTSPOT_SPLIT ?= n
 
+# Sending the crash log over DMR: no flash left for it beside the text of the other languages. Its screen stays, with the
+# record and Clear
+CONFIG_CRASH_REPORT ?= $(if $(filter en,$(or $(UI_LANG),$(BOARD_UI_LANG))),y,n)
 # One language in the image, English unless UI_LANG=<code> says another: the flash has no room for two beside the voice
 # modes (docs/build-config.md)
 BOARD_UI_LANG := en

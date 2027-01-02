@@ -732,14 +732,11 @@ void tetra_rx_forget(tetra_rx_t *m, uint32_t ssi)
 	apply(m);
 }
 
-void tetra_rx_remember(tetra_rx_t *m, uint32_t ssi, bool enc)
+void tetra_rx_unmark_all(tetra_rx_t *m)
 {
-	tetra_heard_t *h = ssi ? entry(m, ssi) : NULL;
-
-	if (h) {
-		h->before = true;
-		h->enc = enc;
-	}
+	for (unsigned i = 0; i < TETRA_HEARD_MAX; i++)
+		m->heard[i].mark = 0;
+	apply(m);
 }
 
 void tetra_rx_filter(tetra_rx_t *m, bool on)

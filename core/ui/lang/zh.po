@@ -525,6 +525,16 @@ msgid "OK frequency"
 msgstr "OK 频率"
 
 #: core/radio/radio_tetra.c
+msgctxt "TETRA_WHY_BOOK_FULL"
+msgid "TETRA: the group list is full"
+msgstr "TETRA：群组列表已满"
+
+#: core/radio/radio_tetra.c
+msgctxt "TETRA_WHY_BOOK_WRITE"
+msgid "TETRA: couldn't write the group list"
+msgstr "TETRA：无法写入群组列表"
+
+#: core/radio/radio_tetra.c
 msgctxt "TETRA_WHY_KEY_FULL"
 msgid "No room for another network's key: not saved"
 msgstr "无空间存放其他网络的密钥：未保存"
@@ -7630,9 +7640,54 @@ msgid "No sound yet: the TETRA speech tables are missing. To add them, install a
 msgstr "无声音：未加载 TETRA 语音数据。请从网页重新写入固件，选择 ETSI 文件。电台正常，可显示呼叫。"
 
 #: core/ui/ui_tetra.c
+msgctxt "TETRA_VALUE_MARKED"
+msgid "Marked"
+msgstr "已标记"
+
+#: core/ui/ui_tetra.c
 msgctxt "TETRA_LABEL_MODE"
 msgid "Mode"
 msgstr "模式"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_LABEL_SEARCH"
+msgid "Search"
+msgstr "搜索"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_TITLE_MEMS"
+msgid "Memories"
+msgstr "存储"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_TITLE_LIST"
+msgid "Groups"
+msgstr "群组"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_LABEL_PRIVATE"
+msgid "Private calls"
+msgstr "单呼"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_LABEL_CHANGE_CELL"
+msgid "Change cell"
+msgstr "切换小区"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_TITLE_KEY"
+msgid "Encryption key"
+msgstr "加密密钥"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_LABEL_ENC_CALLS"
+msgid "Encrypted calls"
+msgstr "加密呼叫"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_LABEL_LIGHT"
+msgid "Light on calls"
+msgstr "来电亮屏"
 
 #: core/ui/ui_tetra.c
 msgctxt "TETRA_VALUE_DIRECT"
@@ -7650,11 +7705,6 @@ msgid "Scan"
 msgstr "扫描"
 
 #: core/ui/ui_tetra.c
-msgctxt "TETRA_LABEL_SEARCH"
-msgid "Search"
-msgstr "搜索"
-
-#: core/ui/ui_tetra.c
 msgctxt "TETRA_VALUE_RUNNING"
 msgid "Running"
 msgstr "运行中"
@@ -7663,46 +7713,6 @@ msgstr "运行中"
 msgctxt "TETRA_VALUE_AUTO"
 msgid "Automatic"
 msgstr "自动"
-
-#: core/ui/ui_tetra.c
-msgctxt "TETRA_TITLE_MEMS"
-msgid "Memories"
-msgstr "存储"
-
-#: core/ui/ui_tetra.c
-msgctxt "TETRA_ROW_ADD"
-msgid "Add group"
-msgstr "添加组"
-
-#: core/ui/ui_tetra.c
-msgctxt "TETRA_TITLE_KEY"
-msgid "Encryption key"
-msgstr "加密密钥"
-
-#: core/ui/ui_tetra.c
-msgctxt "TETRA_LABEL_ENC_CALLS"
-msgid "Encrypted calls"
-msgstr "加密呼叫"
-
-#: core/ui/ui_tetra.c
-msgctxt "TETRA_VALUE_HIDE"
-msgid "Hide"
-msgstr "隐藏"
-
-#: core/ui/ui_tetra.c
-msgctxt "TETRA_VALUE_SHOW"
-msgid "Show"
-msgstr "显示"
-
-#: core/ui/ui_tetra.c
-msgctxt "TETRA_LABEL_LIGHT"
-msgid "Light on calls"
-msgstr "来电亮屏"
-
-#: core/ui/ui_tetra.c
-msgctxt "TETRA_LABEL_PRIVATE"
-msgid "Private calls"
-msgstr "单呼"
 
 #: core/ui/ui_tetra.c
 msgctxt "TETRA_VALUE_OF_GROUPS"
@@ -7715,9 +7725,19 @@ msgid "All"
 msgstr "全部"
 
 #: core/ui/ui_tetra.c
-msgctxt "TETRA_LABEL_CHANGE_CELL"
-msgid "Change cell"
-msgstr "切换小区"
+msgctxt "TETRA_VALUE_HIDE"
+msgid "Hide"
+msgstr "隐藏"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_VALUE_SHOW"
+msgid "Show"
+msgstr "显示"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_TITLE_GROUPS"
+msgid "TETRA options"
+msgstr "TETRA 选项"
 
 #: core/ui/ui_tetra.c
 msgctxt "TETRA_LABEL_HEAR"
@@ -7725,14 +7745,19 @@ msgid "Hear"
 msgstr "收听"
 
 #: core/ui/ui_tetra.c
-msgctxt "TETRA_VALUE_MARKED"
-msgid "Marked"
-msgstr "已标记"
+msgctxt "TETRA_ROW_ADD"
+msgid "Add group"
+msgstr "添加组"
 
 #: core/ui/ui_tetra.c
 msgctxt "TETRA_TOAST_MARK_FIRST"
 msgid "Mark a group first"
 msgstr "请先标记群组"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_TOAST_MARKS_FULL"
+msgid "48 marked: no more"
+msgstr "已标记48个：不能再多"
 
 #: core/ui/ui_tetra.c
 msgctxt "TETRA_LABEL_GROUP"
@@ -7741,23 +7766,33 @@ msgstr "群组 "
 
 #: core/ui/ui_tetra.c
 msgctxt "TETRA_TOAST_RANGE"
-msgid "1 to 16777215"
-msgstr "1 至 16777215"
+msgid "1 to 16777214"
+msgstr "1 至 16777214"
 
 #: core/ui/ui_tetra.c
-msgctxt "TETRA_TOAST_FULL"
-msgid "The list is full"
-msgstr "列表已满"
+msgctxt "TETRA_HINT_LIST"
+msgid "OK mark  # edit  Back"
+msgstr "OK标记  #编辑  返回"
 
 #: core/ui/ui_tetra.c
-msgctxt "TETRA_TITLE_GROUPS"
-msgid "TETRA options"
-msgstr "TETRA 选项"
+msgctxt "TETRA_ROW_UP"
+msgid "One place up"
+msgstr "上移一位"
 
 #: core/ui/ui_tetra.c
-msgctxt "TETRA_HINT_GROUPS"
-msgid "OK mark  # remove  Back"
-msgstr "OK标记  #删除  返回"
+msgctxt "TETRA_ROW_UNMARK"
+msgid "Unmark all"
+msgstr "全部取消标记"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_ROW_CLEAR"
+msgid "Empty the list"
+msgstr "清空列表"
+
+#: core/ui/ui_tetra.c
+msgctxt "TETRA_TOAST_SURE"
+msgid "OK again to do it"
+msgstr "再按OK确认"
 
 #: core/ui/ui_tetra.c
 msgctxt "TETRA_LABEL_CIPHER"

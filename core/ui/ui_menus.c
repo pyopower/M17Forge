@@ -93,7 +93,7 @@ extern const ui_scr_def_t ui_sstv_screen;	// ui_sstv.c
 #endif
 #if CONFIG_TETRA
 extern const ui_scr_def_t ui_tetra_screen, ui_tetra_groups_screen, ui_tetra_voice_screen,
-	ui_tetra_info_screen, ui_tetra_search_screen, ui_tetra_mems_screen, ui_tetra_mem_screen, ui_tetra_key_screen;	// ui_tetra.c
+	ui_tetra_info_screen, ui_tetra_search_screen, ui_tetra_mems_screen, ui_tetra_mem_screen, ui_tetra_key_screen, ui_tetra_list_screen, ui_tetra_group_screen;	// ui_tetra.c
 #endif
 #if CONFIG_POSITION
 extern const ui_scr_def_t ui_fixed_pos_screen;	// ui_position.c
@@ -9080,7 +9080,7 @@ const ui_scr_def_t *const ui_scr[SCR_COUNT] = {
 	[SCR_TETRA] = &ui_tetra_screen, [SCR_TETRA_GROUPS] = &ui_tetra_groups_screen,
 	[SCR_TETRA_VOICE] = &ui_tetra_voice_screen, [SCR_TETRA_INFO] = &ui_tetra_info_screen,
 	[SCR_TETRA_KEY] = &ui_tetra_key_screen, [SCR_TETRA_SEARCH] = &ui_tetra_search_screen, [SCR_TETRA_MEMS] = &ui_tetra_mems_screen,
-	[SCR_TETRA_MEM] = &ui_tetra_mem_screen,
+	[SCR_TETRA_MEM] = &ui_tetra_mem_screen, [SCR_TETRA_LIST] = &ui_tetra_list_screen, [SCR_TETRA_GROUP] = &ui_tetra_group_screen,
 #endif
 #if CONFIG_REF_TRIM
 	[SCR_REF_TRIM] = &trim_screen,
